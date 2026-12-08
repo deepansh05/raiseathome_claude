@@ -26,6 +26,9 @@ REEL = "https://www.instagram.com/raiseathome/reel/DdLKm9TTQMu/"
 IG_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
 IG_BTN = f'<a class="btn btn-ig" href="{INSTA}" target="_blank" rel="noopener">{IG_ICON}<span>Follow us on Instagram</span></a>'
 E = html.escape
+import hashlib
+_here = os.path.dirname(os.path.abspath(__file__))
+VER = hashlib.sha1(b"".join(open(os.path.join(_here, f), "rb").read() for f in ("site.css", "site.js", "content.py"))).hexdigest()[:8]
 
 def upi(label, amt):
     q = urllib.parse.urlencode({"pa": VPA, "pn": PAYEE, "am": f"{amt:.2f}", "cu": "INR",
@@ -59,7 +62,7 @@ def page(fname, title, desc, body):
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">
 <link rel="icon" href="img/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css"></head>
+<link rel="stylesheet" href="css/site.css?v={VER}"></head>
 <body>
 <header class="top"><div class="wrap top-in">
   <a class="brand" href="index.html"><img src="img/logo.png" alt="" width="44" height="44"><span><b>Raise at Home</b><small>Learning for every child</small></span></a>
@@ -83,8 +86,8 @@ def page(fname, title, desc, body):
 <form class="chat-in" id="chat-in"><input name="q" placeholder="Type your question" autocomplete="off" aria-label="Type your question"><button class="btn btn-main" type="submit">Ask</button></form>
 <a class="chat-wa" href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.5 4.9 2 .9 2.8.9 3.8.8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.8-.5z"/></svg>Talk to a person on WhatsApp</a>
 </section></div>
-<script src="js/chat-data.js"></script>
-<script src="js/site.js"></script>
+<script src="js/chat-data.js?v={VER}"></script>
+<script src="js/site.js?v={VER}"></script>
 </body></html>'''
 
 PROGRAMS = [
