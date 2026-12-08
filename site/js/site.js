@@ -206,6 +206,7 @@ function rahSend(subject, fields) {
       try { localStorage.setItem('rah-lead', JSON.stringify(who)); } catch (err) {}
       go.href = cur.href;
       form.hidden = true; done.hidden = false;
+      go.click();   // start the download straight away; the button stays as a fallback
       go.focus();
     });
   }

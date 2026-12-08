@@ -236,7 +236,7 @@ def dl_dialog():
   <button class="btn btn-main" type="submit">Get the PDF</button>
   <p class="small">We use these details only to send you resources and tips from Raise at Home. See our <a href="privacy.html">privacy policy</a>.</p>
 </form>
-<div id="dl-done" class="dl-done" hidden><h2 class="h3">Thank you!</h2><p>Your printable is ready.</p><a class="btn btn-main" id="dl-go" href="#" target="_blank" rel="noopener" download>Download the PDF</a></div>
+<div id="dl-done" class="dl-done" hidden><h2 class="h3">Thank you!</h2><p>Your download has started. If it didn't, tap below.</p><a class="btn btn-main" id="dl-go" href="#" target="_blank" rel="noopener" download>Download the PDF</a></div>
 </dialog>'''
 
 def build_pdfs():
