@@ -168,3 +168,10 @@ input,select,textarea{font:16px "Nunito Sans",sans-serif;padding:12px 14px;borde
 @media(max-width:960px){.mag-in{grid-template-columns:1fr}.mag-side{position:static;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
 @media(max-width:700px){.slide{grid-template-columns:1fr}.slide img{min-height:0;aspect-ratio:16/10}.sarrow{top:32%}.sarrow.prev{left:6px}.sarrow.next{right:6px}}
 .tlist{margin:0 0 1.2em;padding-left:1.3em}.tlist li{margin-bottom:6px}.prose h2.h3{margin-top:1.6em}
+
+.dl-dialog{border:0;border-radius:22px;padding:26px 24px 20px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.dl-dialog::backdrop{background:rgba(14,42,31,.55)}
+.dl-dialog .form{box-shadow:none;padding:0;border:0;background:none}
+.dl-x{position:absolute;top:10px;right:12px;width:38px;height:38px;border:0;border-radius:50%;background:var(--gs);color:var(--g);font-size:24px;line-height:1;cursor:pointer}
+.check{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;font-weight:600}.check input{width:20px;height:20px;accent-color:var(--g)}
+.dl-done{text-align:center;padding:10px 0}

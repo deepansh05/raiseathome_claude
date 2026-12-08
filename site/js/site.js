@@ -1,3 +1,11 @@
+// Send a lead to the Google Sheet and/or Web3Forms (help@raiseathome.com). Keys come from js/chat-data.js.
+function rahSend(subject, fields) {
+  const cfg = window.RAH_FORMS || {};
+  const data = Object.assign({ subject, from_name: 'Raise at Home website' }, fields, { 'Page': location.href });
+  if (fields['Email'] && fields['Email'].includes('@')) data.replyto = fields['Email'];
+  if (cfg.sheet) fetch(cfg.sheet, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(data) }).catch(() => {});
+  if (cfg.key) fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({ access_key: cfg.key }, data)) }).catch(() => {});
+}
 {
   const form = document.getElementById('demo-form');
   if (form) {
@@ -31,15 +39,11 @@
         f.note.value.trim() ? 'Note: ' + f.note.value.trim() : '',
         'Payment screenshot attached.'
       ].filter(Boolean);
-      // email the enquiry to help@raiseathome.com (Web3Forms), so no lead is lost if WhatsApp isn't sent
-      const key = form.dataset.key;
-      const sheet = form.dataset.sheet;
-      if ((key || sheet) && !f.botcheck.checked) {
+      // send the enquiry to the Google Sheet / help@ email, so no lead is lost if WhatsApp isn't sent
+      if (!f.botcheck.checked) {
         const v = n => f[n].value.trim();
-        const data = {
-          access_key: key,
-          subject: 'New demo class enquiry: ' + v('name'),
-          from_name: 'Raise at Home website',
+        rahSend('New demo class enquiry: ' + v('name'), {
+          'Lead type': 'Demo class enquiry',
           'Name': v('name'),
           'Phone': v('phone'),
           'Email': v('email') || 'not given',
@@ -48,12 +52,8 @@
           'Mode of teaching': v('mode'),
           "Child's age": v('age'),
           'Interested in': v('program'),
-          'Message': v('note') || '-',
-          'Page': location.href
-        };
-        if (v('email')) data.replyto = v('email');
-        if (sheet) fetch(sheet, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(data) }).catch(() => {});
-        if (key) fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
+          'Message': v('note') || '-'
+        });
       }
       const wa = document.getElementById('wa-send');
       wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n'));
@@ -167,6 +167,46 @@
       const link = waBase + '?text=' + encodeURIComponent('Hi RAH, I have a question: ' + q);
       add('bot', 'Good question! I don\'t have a ready answer for that. Our team will reply on WhatsApp: <a href="' + link + '" target="_blank" rel="noopener">send this question on WhatsApp</a>.');
       chips(faq.map((_, j) => j).slice(0, 6));
+    });
+  }
+}
+// Free resources: ask for parent details before the PDF download (remembered on this device)
+{
+  const dlg = document.getElementById('dl-dialog');
+  if (dlg) {
+    const form = document.getElementById('dl-form'), done = document.getElementById('dl-done');
+    const go = document.getElementById('dl-go');
+    let cur = null;
+    const saved = () => { try { return JSON.parse(localStorage.getItem('rah-lead') || 'null'); } catch (e) { return null; } };
+    for (const a of document.querySelectorAll('a.dl-gate')) {
+      a.addEventListener('click', e => {
+        const who = saved();
+        if (who) {   // already shared details: log the download and let it go
+          rahSend('Free resource downloaded: ' + a.dataset.title, Object.assign({}, who, { 'Lead type': 'Free resource download (returning)', 'Resource': a.dataset.title }));
+          return;
+        }
+        e.preventDefault();
+        cur = a;
+        document.getElementById('dl-title').textContent = a.dataset.title;
+        form.hidden = false; done.hidden = true;
+        dlg.showModal();
+      });
+    }
+    document.getElementById('dl-x').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      let ok = true;
+      for (const el of form.querySelectorAll('[required]')) { const bad = !el.value.trim(); el.classList.toggle('bad', bad); if (bad) ok = false; }
+      form.querySelector('.err').hidden = ok;
+      if (!ok) return;
+      const f = form.elements, v = n => f[n].value.trim();
+      const who = { 'Name': v('name'), 'Phone': v('phone'), 'Email': v('email') || 'not given', 'Country and city': v('place'), "Child's age": v('age'), 'Weekly tips': f.tips.checked ? 'Yes' : 'No' };
+      if (!f.botcheck.checked) rahSend('Free resource download: ' + cur.dataset.title + ' (' + who.Name + ')', Object.assign({ 'Lead type': 'Free resource download', 'Resource': cur.dataset.title }, who));
+      try { localStorage.setItem('rah-lead', JSON.stringify(who)); } catch (err) {}
+      go.href = cur.href;
+      form.hidden = true; done.hidden = false;
+      go.focus();
     });
   }
 }

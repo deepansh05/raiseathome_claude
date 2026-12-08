@@ -32,7 +32,7 @@ IG_BTN = f'<a class="btn btn-ig" href="{INSTA}" target="_blank" rel="noopener">{
 E = html.escape
 import hashlib
 _here = os.path.dirname(os.path.abspath(__file__))
-VER = hashlib.sha1(b"".join(open(os.path.join(_here, f), "rb").read() for f in ("site.css", "site.js", "content.py"))).hexdigest()[:8]
+VER = hashlib.sha1(b"".join(open(os.path.join(_here, f), "rb").read() for f in ("site.css", "site.js", "content.py", "build.py"))).hexdigest()[:8]
 
 def upi(label, amt):
     q = urllib.parse.urlencode({"pa": VPA, "pn": PAYEE, "am": f"{amt:.2f}", "cu": "INR",
@@ -216,9 +216,29 @@ def resources():
     for r in C.RESOURCES:
         ask = wa(f"Hi RAH, please send me the free '{r['title']}'. My child's age is: ")
         cards += f'''<article class="res" id="{r['slug']}" style="--c:{r['color']}"><div class="res-top"><span class="dot"></span><p class="tagline">{E(r['ages'])} &middot; {E(r['pages'])} &middot; Printable PDF</p></div>
-<h3>{E(r['title'])}</h3><p>{E(r['desc'])}</p><div class="res-btns"><a class="btn btn-main" href="{E(ask)}" target="_blank" rel="noopener">Get it free on WhatsApp</a><a class="linkbtn" href="resources/{r['slug']}.pdf" target="_blank" rel="noopener">or download the PDF</a></div></article>'''
+<h3>{E(r['title'])}</h3><p>{E(r['desc'])}</p><div class="res-btns"><a class="btn btn-main" href="{E(ask)}" target="_blank" rel="noopener">Get it free on WhatsApp</a><a class="linkbtn dl-gate" href="resources/{r['slug']}.pdf" data-title="{E(r['title'])}" target="_blank" rel="noopener">or download the PDF</a></div></article>'''
     return f'''<section class="pagehead"><div class="wrap"><h1>Free resources</h1><p class="lead">Printable activities for home, made by Raise at Home teachers. Ask for any of them on WhatsApp and we'll send it to you, along with our weekly tips if you'd like them.</p></div></section>
-<section class="band"><div class="wrap res-grid">{cards}</div></section>{tips_band()}'''
+<section class="band"><div class="wrap res-grid">{cards}</div></section>{tips_band()}{dl_dialog()}'''
+
+def dl_dialog():
+    ages = "".join(f"<option>{a}</option>" for a in range(3, 16))
+    return f'''<dialog id="dl-dialog" class="dl-dialog" aria-labelledby="dl-h">
+<button class="dl-x" id="dl-x" type="button" aria-label="Close">&times;</button>
+<form id="dl-form" class="form" novalidate>
+  <h2 class="h3" id="dl-h">Get your free printable</h2><p class="small">&ldquo;<span id="dl-title"></span>&rdquo;. Tell us a little about you and the download starts right away.</p>
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <label>Parent's name<input name="name" required autocomplete="name"></label>
+  <label>Phone / WhatsApp<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+  <label><span>Email <span class="opt">(optional)</span></span><input name="email" type="email" autocomplete="email"></label>
+  <div class="two"><label>Country and city<input name="place" required autocomplete="address-level2" placeholder="e.g. Dubai, UAE"></label>
+  <label>Child's age<select name="age" required><option value="">Choose</option>{ages}</select></label></div>
+  <label class="check"><input type="checkbox" name="tips" checked> Send me free weekly parenting tips on WhatsApp</label>
+  <p class="err" role="alert" hidden>Please fill in the highlighted fields.</p>
+  <button class="btn btn-main" type="submit">Get the PDF</button>
+  <p class="small">We use these details only to send you resources and tips from Raise at Home. See our <a href="privacy.html">privacy policy</a>.</p>
+</form>
+<div id="dl-done" class="dl-done" hidden><h2 class="h3">Thank you!</h2><p>Your printable is ready.</p><a class="btn btn-main" id="dl-go" href="#" target="_blank" rel="noopener" download>Download the PDF</a></div>
+</dialog>'''
 
 def build_pdfs():
     outdir = os.path.join(OUT, "resources"); os.makedirs(outdir)
@@ -302,7 +322,7 @@ def demo():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Book a demo class, &#8377;1,000</h1><p class="lead">Tell us a little about your child and where you are. After paying, we call or WhatsApp you within a day to fix a time in your time zone.</p></div></section>
 <section class="band"><div class="wrap demo">
-<form id="demo-form" class="form" novalidate data-key="{E(FORM_KEY)}" data-sheet="{E(SHEET_URL)}">
+<form id="demo-form" class="form" novalidate>
   <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
   <ol class="formsteps"><li class="on">Your details</li><li>Pay &#8377;1,000</li><li>Send on WhatsApp</li></ol>
   <label>Parent's name<input name="name" required autocomplete="name"></label>
@@ -405,6 +425,7 @@ def main():
     shutil.copy(os.path.join(HERE, "site.js"), os.path.join(OUT, "js", "site.js"))
     import json
     with open(os.path.join(OUT, "js", "chat-data.js"), "w") as fh:
+        fh.write("window.RAH_FORMS=" + json.dumps({"key": FORM_KEY, "sheet": SHEET_URL}) + ";\n")
         fh.write("window.RAH_FAQ=" + json.dumps([{"q": q, "k": k, "a": a} for q, k, a in C.FAQ], ensure_ascii=False) + ";\n")
     os.makedirs(os.path.join(OUT, "media"))
     for m in ("founder-intro.mp4", "founder-intro-poster.jpg"):
