@@ -72,3 +72,85 @@
     for (const c of document.querySelectorAll('#arts .art')) c.hidden = !(t.dataset.tag === 'all' || c.dataset.tag === t.dataset.tag);
   }));
 }
+// "Chat with us": quick answers from the FAQ in js/chat-data.js, hand-off to WhatsApp
+{
+  const box = document.getElementById('chat');
+  const faq = window.RAH_FAQ || [];
+  if (box && faq.length) {
+    const btn = document.getElementById('chat-btn'), panel = document.getElementById('chat-panel');
+    const log = document.getElementById('chat-log'), form = document.getElementById('chat-in');
+    const waBase = document.querySelector('.chat-wa').href.split('?')[0];
+    let started = false;
+    const add = (who, html) => {
+      const d = document.createElement('div');
+      d.className = 'msg ' + who;
+      if (who === 'me') d.textContent = html; else d.innerHTML = html;
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+      return d;
+    };
+    const chips = (list) => {
+      const w = document.createElement('div');
+      w.className = 'chips';
+      for (const i of list) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = faq[i].q;
+        b.addEventListener('click', () => answer(i, faq[i].q));
+        w.appendChild(b);
+      }
+      log.appendChild(w);
+      log.scrollTop = log.scrollHeight;
+    };
+    const answer = (i, asked) => {
+      add('me', asked);
+      add('bot', faq[i].a);
+      const w = document.createElement('div');
+      w.className = 'chips';
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'Ask something else';
+      b.addEventListener('click', () => { w.remove(); chips(faq.map((_, j) => j)); });
+      w.appendChild(b);
+      log.appendChild(w);
+      log.scrollTop = log.scrollHeight;
+    };
+    const stop = new Set('a an the is are am do does did you your yours i me my we our us of in on at to for and or it its this that what which how when where who why can could will would should be have has with from there any some about please tell want know'.split(' '));
+    const words = s => s.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter(w => w.length > 1 && !stop.has(w));
+    const find = (text) => {
+      const ws = words(text);
+      let best = -1, score = 0;
+      faq.forEach((f, i) => {
+        const keys = new Set(words(f.k));
+        let s = 0;
+        for (const w of ws) if (keys.has(w) || keys.has(w.replace(/s$/, ''))) s += 1;
+        if (s > score) { score = s; best = i; }
+      });
+      return score > 0 ? best : -1;
+    };
+    const open = () => {
+      panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); box.classList.add('on');
+      if (!started) {
+        started = true;
+        add('bot', 'Hi! I can answer common questions about Raise at Home. Pick one below or type your own.');
+        chips(faq.map((_, i) => i));
+      }
+      if (matchMedia('(min-width: 701px)').matches) form.q.focus();
+    };
+    const close = () => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); box.classList.remove('on'); btn.focus(); };
+    btn.addEventListener('click', () => panel.hidden ? open() : close());
+    document.getElementById('chat-x').addEventListener('click', close);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) close(); });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const q = form.q.value.trim();
+      if (!q) return;
+      form.q.value = '';
+      log.querySelectorAll('.chips').forEach(c => c.remove());
+      const i = find(q);
+      if (i >= 0) { answer(i, q); return; }
+      add('me', q);
+      const link = waBase + '?text=' + encodeURIComponent('Hi RAH, I have a question: ' + q);
+      add('bot', 'Good question! I don\'t have a ready answer for that. Our team will reply on WhatsApp: <a href="' + link + '" target="_blank" rel="noopener">send this question on WhatsApp</a>.');
+      chips(faq.map((_, j) => j).slice(0, 6));
+    });
+  }
+}

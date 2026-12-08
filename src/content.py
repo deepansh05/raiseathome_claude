@@ -210,3 +210,56 @@ REFUND_TERMS = [
  ("Make-up classes", "Up to 2 make-up classes a month, only if pre-approved by Raise at Home. Please ask on WhatsApp before the class you will miss."),
  ("Unsafe or inappropriate behaviour", "If a teacher ends classes because the behaviour of the child or guardian is inappropriate, or the teacher is not safe at the class location, no refund is given."),
 ]
+
+# "Chat with us" FAQ box. Each entry: (question shown as a button, keywords for typed questions, answer HTML).
+# Links are relative to the site root. Class fees stay private: never add them here.
+WA_LINK = "https://wa.me/917983755846"
+FAQ = [
+ ("What is Raise at Home?", "about raise home rah what who company do does",
+  "Raise at Home offers live learning for children aged 3 to 15: online for families anywhere in the world, or at home with a teacher. "
+  "We build the skills school often has no time for: vocabulary, storytelling, creative writing, handwriting, communication, social skills and public speaking, plus homework help. "
+  "<a href=\"about.html\">More about us</a>"),
+ ("How can you help my child?", "help child kid son daughter shy confidence struggle improve benefit",
+  "We start with what your child needs most:<ul>"
+  "<li><b>Shy or afraid to speak up?</b> Social Skills &amp; Public Speaking and Effective Communication.</li>"
+  "<li><b>Struggling with words?</b> Vocabulary and Storytelling.</li>"
+  "<li><b>Finds writing hard?</b> Creative Writing and Handwriting.</li>"
+  "<li><b>Needs help with school work?</b> Homework Help.</li>"
+  "<li><b>Worried about anxiety or attention?</b> Our <a href=\"counselling.html\">counselling sessions</a>.</li></ul>"
+  "The plan fits your child's age, pace and goals. <a href=\"programs.html\">See all programs</a>"),
+ ("What ages do you teach?", "age ages old year years toddler teen 3 15",
+  "We teach children aged <b>3 to 15</b>. Activities are matched to your child's age and level."),
+ ("Which programs do you offer?", "program programs course courses subject subjects offer vocabulary storytelling writing handwriting communication speaking homework",
+  "Vocabulary, Storytelling, Creative Writing, Handwriting, Effective Communication, Social Skills &amp; Public Speaking, and Homework Help. "
+  "<a href=\"programs.html\">See the programs</a>"),
+ ("Online or at home?", "online home offline mode where country location city abroad zoom live visit",
+  "Both. <b>Live online</b> classes are open to families anywhere in the world, at a time that suits your time zone. "
+  "<b>At-home</b> classes are available where our teachers are based. Tell us your city on WhatsApp and we'll confirm."),
+ ("How much are the fees?", "fee fees price prices cost costs charge charges much rate rates expensive",
+  "Class fees depend on your child's plan: the program, hours per week, and online or at home. We share them after understanding your child's needs.<ul>"
+  "<li><b>Demo class:</b> &#8377;1,000</li>"
+  "<li><b>Counselling:</b> &#8377;200 to &#8377;1,000 per session (<a href=\"counselling.html\">details</a>)</li>"
+  "<li><b>Creative Writing books:</b> &#8377;2,400 for the set of 5</li></ul>"
+  "For class fee options, message us on WhatsApp with your child's age and program."),
+ ("How do I book a demo class?", "demo trial book booking start join enrol enroll register first",
+  "The demo class is &#8377;1,000. A teacher meets your child and suggests a plan.<ol>"
+  "<li>Fill in the <a href=\"book-demo.html\">demo form</a>.</li><li>Pay &#8377;1,000 by UPI.</li>"
+  "<li>Send the payment screenshot on WhatsApp.</li></ol>We then call or WhatsApp you within a day to fix a time."),
+ ("How do I pay?", "pay payment upi gpay phonepe paytm card qr bank transfer international abroad dollars",
+  "We take payments by <b>UPI</b> (Google Pay, PhonePe, Paytm or any UPI app). Scan the QR code on the page, or tap the pay button on your phone, then send the screenshot on WhatsApp. "
+  "Paying from outside India? Message us on WhatsApp and we'll help."),
+ ("What if my child misses a class?", "miss missed missing absent makeup make-up reschedule leave sick holiday",
+  "Missed classes are not refunded. Your child can take <b>up to 2 make-up classes a month</b>, only if pre-approved by Raise at Home. Please ask on WhatsApp before the class you will miss."),
+ ("What is your refund policy?", "refund refunds money back cancel cancellation",
+  "Fees once paid are non-refundable, except in special cases at our discretion. If we cancel a program, we offer a refund or an alternative. "
+  "<a href=\"refunds.html\">Read the refund policy</a>"),
+ ("Do you offer counselling?", "counselling counseling counsellor anxiety stage fear attention behaviour behavior therapy session sessions",
+  "Yes, online sessions: a 10-minute skill consult (&#8377;200), a 1-hour communication session (&#8377;400), 40-minute 1:1 counselling (&#8377;1,000) and a 1-hour Know Your Child session (&#8377;1,000). "
+  "<a href=\"counselling.html\">Book a session</a>"),
+ ("Do you sell books?", "book books workbook workbooks buy shop set",
+  "Yes. Our Creative Writing books come as a set of 5 levels for &#8377;2,400. <a href=\"books-events.html\">See books and events</a>"),
+ ("Any free resources?", "free resource resources printable printables pdf worksheet worksheets tips parent corner article articles",
+  "Yes. Download free printables on our <a href=\"resources.html\">Free Resources</a> page, and read ideas for home in the <a href=\"parent-corner.html\">Parent Corner</a>."),
+ ("Talk to a person", "talk person human call phone contact whatsapp number speak someone",
+  "Happy to help. Message us on WhatsApp at <b>+91 79837 55846</b>. Use the green button below."),
+]
