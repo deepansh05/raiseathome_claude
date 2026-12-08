@@ -31,13 +31,27 @@
         f.note.value.trim() ? 'Note: ' + f.note.value.trim() : '',
         'Payment screenshot attached.'
       ].filter(Boolean);
-      // email a copy of the enquiry (Formspree), so no lead is lost if WhatsApp isn't sent
-      const ep = form.dataset.endpoint;
-      if (ep && !f._gotcha.value) {
-        const data = { _subject: 'Demo enquiry: ' + f.name.value.trim() };
-        for (const n of ['name', 'phone', 'email', 'place', 'age', 'program', 'mode', 'area', 'note']) data[n] = f[n].value.trim();
-        if (data.email) data._replyto = data.email;
-        fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
+      // email the enquiry to help@raiseathome.com (Web3Forms), so no lead is lost if WhatsApp isn't sent
+      const key = form.dataset.key;
+      if (key && !f.botcheck.checked) {
+        const v = n => f[n].value.trim();
+        const data = {
+          access_key: key,
+          subject: 'New demo class enquiry: ' + v('name'),
+          from_name: 'Raise at Home website',
+          'Name': v('name'),
+          'Phone': v('phone'),
+          'Email': v('email') || 'not given',
+          'Country and city': v('place'),
+          'Locality': (!area.hidden && v('area')) || '-',
+          'Mode of teaching': v('mode'),
+          "Child's age": v('age'),
+          'Interested in': v('program'),
+          'Message': v('note') || '-',
+          'Page': location.href
+        };
+        if (v('email')) data.replyto = v('email');
+        fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
       }
       const wa = document.getElementById('wa-send');
       wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n'));

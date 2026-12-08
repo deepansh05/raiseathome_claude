@@ -17,8 +17,9 @@ LOGO_SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "photos", "l
 VPA = "vyapar.171295124316@hdfcbank"
 PAYEE = "Raise at Home"
 WA = "917983755846"
-# Formspree form URL (https://formspree.io/f/xxxx). Empty = WhatsApp only, no email copy.
-FORM_ENDPOINT = ""
+# Web3Forms access key for emailing demo enquiries to help@raiseathome.com
+# (get it free at web3forms.com; the key is public by design). Empty = WhatsApp only, no email.
+FORM_KEY = ""
 PHONE = "+91 79837 55846"
 INSTA = "https://www.instagram.com/raiseathome/"
 VIDEO = "https://www.instagram.com/p/DdFrky3TSDR/"
@@ -298,8 +299,8 @@ def demo():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Book a demo class, &#8377;1,000</h1><p class="lead">Tell us a little about your child and where you are. After paying, we call or WhatsApp you within a day to fix a time in your time zone.</p></div></section>
 <section class="band"><div class="wrap demo">
-<form id="demo-form" class="form" novalidate data-endpoint="{E(FORM_ENDPOINT)}">
-  <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<form id="demo-form" class="form" novalidate data-key="{E(FORM_KEY)}">
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
   <ol class="formsteps"><li class="on">Your details</li><li>Pay &#8377;1,000</li><li>Send on WhatsApp</li></ol>
   <label>Parent's name<input name="name" required autocomplete="name"></label>
   <label>Phone / WhatsApp<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
