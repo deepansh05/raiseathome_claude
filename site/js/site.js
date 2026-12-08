@@ -31,6 +31,14 @@
         f.note.value.trim() ? 'Note: ' + f.note.value.trim() : '',
         'Payment screenshot attached.'
       ].filter(Boolean);
+      // email a copy of the enquiry (Formspree), so no lead is lost if WhatsApp isn't sent
+      const ep = form.dataset.endpoint;
+      if (ep && !f._gotcha.value) {
+        const data = { _subject: 'Demo enquiry: ' + f.name.value.trim() };
+        for (const n of ['name', 'phone', 'email', 'place', 'age', 'program', 'mode', 'area', 'note']) data[n] = f[n].value.trim();
+        if (data.email) data._replyto = data.email;
+        fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
+      }
       const wa = document.getElementById('wa-send');
       wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n'));
       form.hidden = true; pay.hidden = false;
