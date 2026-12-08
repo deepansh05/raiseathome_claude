@@ -33,7 +33,8 @@
       ].filter(Boolean);
       // email the enquiry to help@raiseathome.com (Web3Forms), so no lead is lost if WhatsApp isn't sent
       const key = form.dataset.key;
-      if (key && !f.botcheck.checked) {
+      const sheet = form.dataset.sheet;
+      if ((key || sheet) && !f.botcheck.checked) {
         const v = n => f[n].value.trim();
         const data = {
           access_key: key,
@@ -51,7 +52,8 @@
           'Page': location.href
         };
         if (v('email')) data.replyto = v('email');
-        fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
+        if (sheet) fetch(sheet, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(data) }).catch(() => {});
+        if (key) fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
       }
       const wa = document.getElementById('wa-send');
       wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n'));

@@ -20,6 +20,9 @@ WA = "917983755846"
 # Web3Forms access key for emailing demo enquiries to help@raiseathome.com
 # (get it free at web3forms.com; the key is public by design). Empty = WhatsApp only, no email.
 FORM_KEY = ""
+# Google Sheet web-app URL (script in google-sheet/enquiries-script.gs). Saves each enquiry as a row
+# and emails help@. Use this OR FORM_KEY. Empty = off.
+SHEET_URL = ""
 PHONE = "+91 79837 55846"
 INSTA = "https://www.instagram.com/raiseathome/"
 VIDEO = "https://www.instagram.com/p/DdFrky3TSDR/"
@@ -299,7 +302,7 @@ def demo():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Book a demo class, &#8377;1,000</h1><p class="lead">Tell us a little about your child and where you are. After paying, we call or WhatsApp you within a day to fix a time in your time zone.</p></div></section>
 <section class="band"><div class="wrap demo">
-<form id="demo-form" class="form" novalidate data-key="{E(FORM_KEY)}">
+<form id="demo-form" class="form" novalidate data-key="{E(FORM_KEY)}" data-sheet="{E(SHEET_URL)}">
   <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
   <ol class="formsteps"><li class="on">Your details</li><li>Pay &#8377;1,000</li><li>Send on WhatsApp</li></ol>
   <label>Parent's name<input name="name" required autocomplete="name"></label>
