@@ -214,10 +214,9 @@ def article(a):
 def resources():
     cards = ""
     for r in C.RESOURCES:
-        ask = wa(f"Hi RAH, please send me the free '{r['title']}'. My child's age is: ")
         cards += f'''<article class="res" id="{r['slug']}" style="--c:{r['color']}"><div class="res-top"><span class="dot"></span><p class="tagline">{E(r['ages'])} &middot; {E(r['pages'])} &middot; Printable PDF</p></div>
-<h3>{E(r['title'])}</h3><p>{E(r['desc'])}</p><div class="res-btns"><a class="btn btn-main" href="{E(ask)}" target="_blank" rel="noopener">Get it free on WhatsApp</a><a class="linkbtn dl-gate" href="resources/{r['slug']}.pdf" data-title="{E(r['title'])}" target="_blank" rel="noopener">or download the PDF</a></div></article>'''
-    return f'''<section class="pagehead"><div class="wrap"><h1>Free resources</h1><p class="lead">Printable activities for home, made by Raise at Home teachers. Ask for any of them on WhatsApp and we'll send it to you, along with our weekly tips if you'd like them.</p></div></section>
+<h3>{E(r['title'])}</h3><p>{E(r['desc'])}</p><div class="res-btns"><a class="btn btn-main dl-gate" href="resources/{r['slug']}.pdf" data-title="{E(r['title'])}" target="_blank" rel="noopener">Download free PDF</a></div></article>'''
+    return f'''<section class="pagehead"><div class="wrap"><h1>Free resources</h1><p class="lead">Printable activities for home, made by Raise at Home teachers. Download any of them free. We'll also send you our weekly parenting tips if you'd like them.</p></div></section>
 <section class="band"><div class="wrap res-grid">{cards}</div></section>{tips_band()}{dl_dialog()}'''
 
 def dl_dialog():
