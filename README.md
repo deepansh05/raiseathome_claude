@@ -1,0 +1,29 @@
+# Raise at Home website
+
+Static website for Raise at Home (raiseathome.com): live online and at-home learning for children aged 3 to 15.
+
+## Folders
+
+- `site/` is the finished website. Upload or deploy this folder as it is. `index.html` is the home page.
+- `src/` holds the source used to build `site/`:
+  - `build.py` builds every page, UPI QR codes and the printable PDFs.
+  - `content.py` holds Parent Corner articles, free resources, and the parents' terms and refund policy.
+  - `site.css` and `site.js` are the shared styles and scripts.
+- `photos/` and `media/` hold the original photos and the founder video.
+
+## Updating the site
+
+1. Edit the text in `src/content.py` (articles, resources, terms) or `src/build.py` (pages).
+2. Rebuild: `python3 -I src/build.py` (needs Python 3 with Pillow and qrcode, and Google Chrome for the PDFs).
+3. Commit the changed `site/` folder.
+
+To add a Parent Corner article, add an entry at the top of `ARTICLES` in `src/content.py` and rebuild.
+
+## Payments and forms
+
+- Payments use UPI to the Raise at Home HDFC SmartHub Vyapar account. Each pay button opens a UPI app on phones and shows a QR code on laptops. Families outside India arrange payment on WhatsApp.
+- The demo-class form has no server. It sends the parent's details to the Raise at Home WhatsApp number.
+
+## Hosting
+
+Any static host works. For example, Cloudflare Pages, Netlify or GitHub Pages can publish the `site/` folder for free and connect to the raiseathome.com domain.

@@ -1,0 +1,421 @@
+"""Build the Raise at Home static site into ../site/.
+Run: python3 -I build.py  (needs Pillow and qrcode)
+"""
+import html, io, os, shutil, sys, urllib.parse
+import qrcode, qrcode.image.svg
+from PIL import Image
+import subprocess, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import content as C
+ROOT = os.path.dirname(HERE)
+OUT = os.path.join(ROOT, "site")
+PHOTOS = os.path.join(ROOT, "photos")
+LOGO_SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "photos", "logo.png")
+
+VPA = "vyapar.171295124316@hdfcbank"
+PAYEE = "Raise at Home"
+WA = "917983755846"
+PHONE = "+91 79837 55846"
+INSTA = "https://www.instagram.com/raiseathome/"
+VIDEO = "https://www.instagram.com/p/DdFrky3TSDR/"
+REEL = "https://www.instagram.com/raiseathome/reel/DdLKm9TTQMu/"
+IG_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
+IG_BTN = f'<a class="btn btn-ig" href="{INSTA}" target="_blank" rel="noopener">{IG_ICON}<span>Follow us on Instagram</span></a>'
+E = html.escape
+
+def upi(label, amt):
+    q = urllib.parse.urlencode({"pa": VPA, "pn": PAYEE, "am": f"{amt:.2f}", "cu": "INR",
+                                "tn": f"RAH {label}"[:50]}, quote_via=urllib.parse.quote, safe="@")
+    return "upi://pay?" + q
+
+def qr_svg(data):
+    img = qrcode.make(data, image_factory=qrcode.image.svg.SvgPathImage, box_size=8, border=2)
+    b = io.BytesIO(); img.save(b); s = b.getvalue().decode()
+    return s[s.index("<svg"):]
+
+def wa(text):
+    return f"https://wa.me/{WA}?text=" + urllib.parse.quote(text)
+
+def pay_block(label, amt):
+    u = upi(label, amt)
+    return f'''<div class="pay">
+  <a class="btn btn-main pay-app" href="{E(u)}">Pay &#8377;{amt:,} with UPI app</a>
+  <div class="pay-qr"><div class="qr">{qr_svg(u)}</div><p class="small">Scan with GPay, PhonePe, Paytm or any UPI app</p></div>
+  <a class="btn btn-line" href="{E(wa(f'Hi RAH, I have paid Rs {amt:,} for {label}. Sharing the screenshot.'))}" target="_blank" rel="noopener">Paid? Send screenshot on WhatsApp</a>
+</div>'''
+
+NAV = [("index.html", "Home"), ("about.html", "About"), ("programs.html", "Programs"),
+       ("counselling.html", "Counselling"), ("books-events.html", "Books & Events"),
+       ("parent-corner.html", "Parent Corner"), ("resources.html", "Free Resources")]
+
+def page(fname, title, desc, body):
+    links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == fname else ""}>{t}</a>' for h, t in NAV)
+    return f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(title)}</title><meta name="description" content="{E(desc)}">
+<link rel="icon" href="img/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css"></head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="index.html"><img src="img/logo.png" alt="" width="44" height="44"><span><b>Raise at Home</b><small>Learning for every child</small></span></a>
+  <a class="btn btn-sun top-cta" href="book-demo.html">Book a demo</a>
+  <nav class="nav" aria-label="Main">{links}<a class="btn btn-sun nav-cta" href="book-demo.html">Book a demo</a></nav>
+</div></header>
+<main>
+{body}
+</main>
+<footer class="foot"><div class="wrap foot-in">
+  <div><img src="img/logo.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Nurturing young minds for a skilful future.</p>{IG_BTN}</div>
+  <div><h4>Where we teach</h4><p>Live online for families worldwide<br>At-home classes where our teachers are based</p></div>
+  <div><h4>Talk to us</h4><p><a href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">WhatsApp {PHONE}</a><br><a href="tel:+917983755846">Call {PHONE}</a><br><a href="{INSTA}" target="_blank" rel="noopener">Instagram @raiseathome</a></p></div>
+  <div><h4>Policies</h4><p><a href="terms.html">Terms for parents</a><br><a href="teacher-terms.html">Terms for teachers</a><br><a href="privacy.html">Privacy</a><br><a href="refunds.html">Refunds</a></p></div>
+</div><p class="wrap copy">&copy; 2026 Raise at Home. All rights reserved.</p></footer>
+<a class="wa-float" href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.5 4.9 2 .9 2.8.9 3.8.8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.8-.5z"/></svg></a>
+<script src="js/site.js"></script>
+</body></html>'''
+
+PROGRAMS = [
+    ("vocabulary", "Vocabulary Development", "Learn new words through games and stories, and use them with confidence.", "#ffd43b"),
+    ("storytelling", "Storytelling", "Build imagination, memory and expression by telling and acting out stories.", "#ff8a65"),
+    ("creative-writing", "Creative Writing", "Turn ideas into stories, poems and letters, step by step across 5 levels.", "#7ccfb4"),
+    ("handwriting", "Handwriting Improvement", "Neater, faster, more confident handwriting with guided practice.", "#9fb7ff"),
+    ("communication", "Effective Communication", "Speak clearly, listen well and put feelings into words.", "#ffb3c7"),
+    ("public-speaking", "Social Skills and Public Speaking", "Make friends, work in groups and speak up in class or on stage.", "#c5a3ff"),
+    ("homework", "Homework Help and Catch-up", "Support with homework and catching up in all school subjects.", "#a5e36b"),
+]
+SESSIONS = [
+    ("Skill development consultation", "10 min", 200, "A quick online call to talk through your child's needs and the right program."),
+    ("Communication and expression skills", "1 hr", 400, "A guided online session on speaking, listening and expressing feelings."),
+    ("RAH 1:1 counselling video call", "40 min", 1000, "One-to-one support for anxiety, stage fear, attention or behaviour."),
+    ("Know Your Child", "1 hr", 1000, "An in-depth session to understand your child's strengths, needs and learning style."),
+]
+
+def icon(kind):
+    paths = {
+        "plan": '<circle cx="24" cy="24" r="18"/><path d="M16 24l6 6 11-12"/>',
+        "home": '<path d="M8 22L24 9l16 13"/><path d="M13 19v19h22V19"/><path d="M21 38v-9h6v9"/>',
+        "spark": '<path d="M24 6v8M24 34v8M6 24h8M34 24h8M12 12l5 5M31 31l5 5M36 12l-5 5M17 31l-5 5"/><circle cx="24" cy="24" r="5"/>',
+    }
+    return f'<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{paths[kind]}</svg>'
+
+def home():
+    cards = "".join(f'<a class="prog" href="programs.html#{k}" style="--c:{c}"><span class="dot"></span><h3>{E(n)}</h3><p>{E(d)}</p></a>' for k, n, d, c in PROGRAMS)
+    return f'''
+<section class="hero"><div class="wrap hero-in">
+  <div class="hero-txt">
+    <p class="kicker">Live online and at-home learning for kids</p>
+    <h1>Confident kids, one skill at a time</h1>
+    <p class="lead">Personalised classes at your home or online, for children aged 3 to 15. Vocabulary, writing, storytelling, public speaking and more.</p>
+    <div class="row"><a class="btn btn-sun" href="book-demo.html">Book a demo class</a><a class="btn btn-ghost" href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
+  </div>
+  <figure class="hero-pic"><img src="img/storytelling-session.jpg" alt="An RAH teacher leading a storytelling session with young children seated on cushions" width="968" height="630"></figure>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 class="h2">Why parents choose RAH</h2>
+  <div class="why">
+    <div>{icon("plan")}<h3>One child, one plan</h3><p>We assess your child first, then build lessons around their pace and goals.</p></div>
+    <div>{icon("home")}<h3>Trained teachers, wherever you are</h3><p>Live online classes for families around the world, or at your home.</p></div>
+    <div>{icon("spark")}<h3>Skills textbooks miss</h3><p>Communication, creativity and confidence, alongside schoolwork.</p></div>
+  </div>
+</div></section>
+
+<section class="band band-soft"><div class="wrap">
+  <div class="head-row"><h2 class="h2">Our programs</h2><a href="programs.html" class="more">See all programs</a></div>
+  <div class="progs">{cards}</div>
+</div></section>
+
+<section class="band"><div class="wrap split">
+  <div><h2 class="h2">Is your child anxious, shy on stage, or finding it hard to sit still?</h2>
+  <p>Some children need more than lessons. Our online counselling sessions help with the worries and habits that hold them back.</p>
+  <a class="btn btn-main" href="counselling.html">Explore counselling</a></div>
+  <ol class="steps"><li><b>Book a demo class</b><span>&#8377;1,000, paid by UPI.</span></li><li><b>We assess your child</b><span>and suggest a plan.</span></li><li><b>Choose your classes</b><span>hourly or monthly, at home or online.</span></li></ol>
+</div></section>
+
+<section class="band band-soft"><div class="wrap split">
+  <figure class="pic"><img src="img/coro-ribbon-dance.jpg" alt="An RAH teacher leading a ribbon movement activity with young children while parents watch" width="1400" height="933" loading="lazy"></figure>
+  <div><h2 class="h2">See RAH in action</h2><p>Watch our teachers, our classes and the families we work with.</p>
+  <div class="row"><a class="btn btn-main" href="{REEL}" target="_blank" rel="noopener">Watch our latest reel</a><a class="btn btn-line" href="{VIDEO}" target="_blank" rel="noopener">Our story video</a></div></div>
+</div></section>
+
+{pc_teaser()}
+<section class="cta"><div class="wrap"><h2>Give your child a head start.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
+
+TIPS_WA = wa("Hi RAH, please add me to your weekly parenting tips on WhatsApp.")
+
+def art_card(a):
+    return f'''<a class="art" href="pc-{a['slug']}.html"><img src="img/{a['img']}" alt="" loading="lazy"><div><p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])} &middot; {a['mins']} min read</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>'''
+
+def tips_band():
+    return f'''<section class="tipsband"><div class="wrap tipsband-in"><div><h2 class="h2">Free weekly parenting tips</h2><p>One practical idea every week, on WhatsApp. Games, reading ideas and confidence boosters. Leave any time.</p></div>
+<a class="btn btn-sun" href="{E(TIPS_WA)}" target="_blank" rel="noopener">Join on WhatsApp</a></div></section>'''
+
+def pc_teaser():
+    cards = "".join(art_card(a) for a in C.ARTICLES[:3])
+    return f'''<section class="band"><div class="wrap"><div class="head-row"><h2 class="h2">From the Parent Corner</h2><a href="parent-corner.html" class="more">All articles</a></div>
+<div class="arts">{cards}</div>
+<p class="res-cta">Free printables for home: <a href="resources.html">vocabulary games, a confidence plan and handwriting sheets</a>.</p></div></section>'''
+
+def parent_corner():
+    arts = C.ARTICLES
+    slides = "".join(f'''<a class="slide" href="pc-{a['slug']}.html"><img src="img/{a['img']}" alt=""><div class="slide-txt"><p class="tagline">{E(a['tag'])}</p><h2>{E(a['title'])}</h2><p>{E(a['summary'])}</p><p class="small">{E(a['ages'])} &middot; {a['mins']} min read</p><span class="more">Read article</span></div></a>''' for a in arts[:4])
+    dots = "".join(f'<button type="button" class="sdot" aria-label="Show article {i+1}"></button>' for i in range(min(4, len(arts))))
+    tags = []
+    for a in arts:
+        if a["tag"] not in tags: tags.append(a["tag"])
+    tabs = '<button type="button" class="ctab on" data-tag="all">All</button>' + "".join(f'<button type="button" class="ctab" data-tag="{E(t)}">{E(t)}</button>' for t in tags)
+    cards = "".join(f'''<a class="art" data-tag="{E(a['tag'])}" href="pc-{a['slug']}.html"><img src="img/{a['img']}" alt="" loading="lazy"><div><p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])} &middot; {a['mins']} min read</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>''' for a in arts)
+    latest = "".join(f'''<li><a href="pc-{a['slug']}.html"><img src="img/{a['img']}" alt="" loading="lazy"><span><b>{E(a['title'])}</b><small>{E(a['tag'])}</small></span></a></li>''' for a in arts[:4])
+    res = "".join(f'<li><a href="resources.html#{r["slug"]}">{E(r["title"])}</a></li>' for r in C.RESOURCES)
+    return f'''<section class="mag-head"><div class="wrap"><p class="tagline">From the Raise at Home team</p><h1>Parent Corner</h1><p class="lead">Simple, practical ideas to help your child learn, speak and grow at home.</p></div></section>
+<section class="mag"><div class="wrap mag-in">
+<div class="mag-main">
+  <div class="slider-wrap"><div class="slider" id="slider">{slides}</div>
+  <button type="button" class="sarrow prev" aria-label="Previous article">&#8249;</button><button type="button" class="sarrow next" aria-label="Next article">&#8250;</button>
+  <div class="sdots">{dots}</div></div>
+  <div class="ctabs" role="tablist" aria-label="Topics">{tabs}</div>
+  <div class="arts arts-2" id="arts">{cards}</div>
+</div>
+<aside class="mag-side">
+  <div class="side-box"><h3>Latest</h3><ul class="latest">{latest}</ul></div>
+  <div class="side-box side-g"><h3>Free weekly tips</h3><p>One practical idea every week, on WhatsApp.</p><a class="btn btn-sun" href="{E(TIPS_WA)}" target="_blank" rel="noopener">Join on WhatsApp</a></div>
+  <div class="side-box"><h3>Free printables</h3><ul class="reslist">{res}</ul></div>
+  <div class="side-box side-sun"><h3>Want expert help?</h3><p>Live online or at-home classes for ages 3 to 15.</p><a class="btn btn-main" href="book-demo.html">Book a demo class</a></div>
+</aside>
+</div></section>'''
+
+def article(a):
+    more = "".join(art_card(b) for b in C.ARTICLES if b is not a)[:]
+    return f'''<article class="post"><header class="post-head"><div class="wrap narrow"><p class="tagline"><a href="parent-corner.html">Parent Corner</a> &middot; {E(a['tag'])} &middot; {E(a['ages'])}</p><h1>{E(a['title'])}</h1><p class="small">By the Raise at Home team &middot; {E(a['date'])} &middot; {a['mins']} min read</p></div></header>
+<div class="wrap narrow post-body"><img class="post-img" src="img/{a['img']}" alt="" >{a['body']}
+<aside class="post-cta"><h3>Want an expert to work with your child?</h3><p>Our teachers build these skills through play, at your home or live online, wherever you are.</p><a class="btn btn-main" href="book-demo.html#{a['program']}">Book a demo class</a></aside></div></article>
+{tips_band()}<section class="band band-soft"><div class="wrap"><h2 class="h2">More from the Parent Corner</h2><div class="arts">{more}</div></div></section>'''
+
+def resources():
+    cards = ""
+    for r in C.RESOURCES:
+        ask = wa(f"Hi RAH, please send me the free '{r['title']}'. My child's age is: ")
+        cards += f'''<article class="res" id="{r['slug']}" style="--c:{r['color']}"><div class="res-top"><span class="dot"></span><p class="tagline">{E(r['ages'])} &middot; {E(r['pages'])} &middot; Printable PDF</p></div>
+<h3>{E(r['title'])}</h3><p>{E(r['desc'])}</p><div class="res-btns"><a class="btn btn-main" href="{E(ask)}" target="_blank" rel="noopener">Get it free on WhatsApp</a><a class="linkbtn" href="resources/{r['slug']}.pdf" target="_blank" rel="noopener">or download the PDF</a></div></article>'''
+    return f'''<section class="pagehead"><div class="wrap"><h1>Free resources</h1><p class="lead">Printable activities for home, made by Raise at Home teachers. Ask for any of them on WhatsApp and we'll send it to you, along with our weekly tips if you'd like them.</p></div></section>
+<section class="band"><div class="wrap res-grid">{cards}</div></section>{tips_band()}'''
+
+def build_pdfs():
+    outdir = os.path.join(OUT, "resources"); os.makedirs(outdir)
+    logo = "file://" + os.path.join(OUT, "img", "logo.png")
+    chrome = shutil.which("google-chrome") or shutil.which("chromium")
+    with tempfile.TemporaryDirectory() as td:
+        for r in C.RESOURCES:
+            htm = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><style>{C.PRINT_CSS}</style></head><body>
+<header><img src="{logo}" alt=""><b>Raise at Home</b><span>raiseathome.com &middot; WhatsApp {PHONE}</span></header>
+{C.RESOURCE_PAGES[r['slug']]()}<footer>Free printable from Raise at Home. Personalised learning at home and online for ages 3 to 15. Book a demo class at raiseathome.com</footer></body></html>'''
+            src = os.path.join(td, r["slug"] + ".html")
+            open(src, "w", encoding="utf-8").write(htm)
+            subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
+                            "--print-to-pdf=" + os.path.join(outdir, r["slug"] + ".pdf"), "file://" + src],
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
+
+def about():
+    return f'''
+<section class="pagehead"><div class="wrap"><h1>About Raise at Home</h1><p class="lead">A learning company for children everywhere, building the skills textbooks don't teach.</p></div></section>
+<section class="band"><div class="wrap split">
+  <div><h2 class="h2">Who we are</h2><p>Raise at Home (RAH) is a learning company for children aged 3 to 15, working with families around the world. Our trained teachers meet your child live online, or come to your home where we teach in person, to build practical skills: clear speaking, confident writing, creative thinking and good learning habits.</p>
+  <p><a class="btn btn-main" href="{VIDEO}" target="_blank" rel="noopener">Watch our story on Instagram</a></p></div>
+  <figure class="pic"><img src="img/coro-child.jpg" alt="A young child holding a ribbon wand during an RAH session" width="1400" height="933" loading="lazy"></figure>
+</div></section>
+<section class="band founder"><div class="wrap founder-in">
+  <video class="fvid" controls preload="none" playsinline poster="media/founder-intro-poster.jpg" width="480" height="848"><source src="media/founder-intro.mp4" type="video/mp4">Your browser can't play this video.</video>
+  <div><p class="kicker kicker-g">From the founder's desk</p><h2 class="h2">Why we started Raise at Home</h2><p>Hear from our founder about why RAH exists, how we teach, and what we want for every child we work with.</p><p class="small">About 4 minutes</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
+</div></section>
+<section class="band band-soft"><div class="wrap trio">
+  <div><h3>Our vision</h3><p>Every child learns in a way that suits them, and grows up confident, curious and in love with learning.</p></div>
+  <div><h3>Our mission</h3><p>To replace one-size-fits-all tutoring with lessons built around each child's learning style, pace and goals.</p></div>
+  <div><h3>Our approach</h3><ul class="ticks"><li><b>Child first.</b> Every plan starts with understanding your child.</li><li><b>Learning by doing.</b> Stories, games, music and activities.</li><li><b>Parents in the loop.</b> Regular updates on progress.</li><li><b>Quality education for all.</b> We support UN Sustainable Development Goal 4.</li></ul></div>
+</div></section>
+<section class="cta"><div class="wrap"><h2>See how we work with your child.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
+
+def programs():
+    rows = "".join(f'''<article class="prog-row" id="{k}" style="--c:{c}"><span class="dot"></span><div><h3>{E(n)}</h3><p>{E(d)}</p><p class="small">Live online or at home &middot; Hourly or monthly</p></div><a class="btn btn-line" href="book-demo.html#{k}">Book a demo</a></article>''' for k, n, d, c in PROGRAMS)
+    return f'''
+<section class="pagehead"><div class="wrap"><h1>Programs</h1><p class="lead">Hourly or monthly classes, live online from anywhere in the world or at your home. Every program starts with a 1-hour demo class (&#8377;1,000), where we assess your child and suggest a plan.</p></div></section>
+<section class="band"><div class="wrap split prog-intro">
+  <figure class="pic"><img src="img/coro-vocabulary.jpg" alt="A child smiling while working through an RAH vocabulary worksheet" width="1400" height="933"></figure>
+  <div><h2 class="h2">Learning that feels like play</h2><p>Every class mixes games, stories and hands-on activity sheets, so children build real skills without it feeling like extra school.</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
+</div></section>
+<section class="band band-soft"><div class="wrap list">{rows}</div>
+<p class="wrap small note">Class fees depend on hours and format. We share a plan and fees after the demo.</p></section>'''
+
+def counselling():
+    help_ = [("Social anxiety", "Fear and nervousness when meeting or talking to others."),
+             ("Public speaking and stage fear", "Freezing up when speaking in class or on stage."),
+             ("Sitting behaviour and attention", "Hyperactivity, distraction, finding it hard to sit in one place."),
+             ("Group learning", "Difficulty learning or joining in with other children.")]
+    hl = "".join(f"<div><h3>{E(a)}</h3><p>{E(b)}</p></div>" for a, b in help_)
+    ss = "".join(f'''<article class="sess"><div class="sess-top"><h3>{E(n)}</h3><p class="meta"><span>{t}</span><b>&#8377;{a:,}</b></p><p>{E(d)}</p></div>
+<details><summary class="btn btn-main">Book and pay</summary>{pay_block(n, a)}</details></article>''' for n, t, a, d in SESSIONS)
+    return f'''
+<section class="pagehead"><div class="wrap"><h1>Counselling</h1><p class="lead">Some children need more than lessons. Our online counselling sessions help with the worries and habits that hold them back.</p></div></section>
+<section class="band"><div class="wrap"><h2 class="h2">What we help with</h2><div class="quad">{hl}</div></div></section>
+<section class="band band-soft"><div class="wrap"><h2 class="h2">Online sessions</h2>
+<p>Pay by UPI, then send us the screenshot on WhatsApp. We reply within a day to fix a time.</p>
+<div class="sessions">{ss}</div></div></section>'''
+
+def books():
+    return f'''
+<section class="pagehead"><div class="wrap"><h1>Books &amp; Events</h1><p class="lead">Activity books that build writing and speaking skills, and events where stories come alive.</p></div></section>
+<section class="band"><div class="wrap split">
+  <figure class="pic"><img src="img/creative-writing-books.jpg" alt="RAH Creative Writing activity books" width="948" height="609" loading="lazy"></figure>
+  <div><h2 class="h2">Creative Writing Books, set of 5</h2>
+  <p>Fun, easy activities that spark creativity and build strong writing skills. Available in 5 levels, starting at Level 1 for ages 5 to 7.</p>
+  <p class="price"><s>&#8377;2,500</s> &#8377;2,400 <span class="small">Free shipping</span></p>
+  <details><summary class="btn btn-sun">Buy now</summary>{pay_block("Creative Writing Books set of 5", 2400)}<p class="small">Share your delivery address and preferred level on WhatsApp after paying.</p></details></div>
+</div></section>
+<section class="band band-soft"><div class="wrap split">
+  <div><h2 class="h2">Events</h2><p>Musical storytelling, movement and music workshops, and book fairs, like our Musical Storytelling Time. New events are coming soon.</p>
+  </div>
+  <figure class="pic"><img src="img/coro-book-table.jpg" alt="A parent browsing RAH activity books at an event" width="1400" height="933" loading="lazy"></figure>
+</div></section>'''
+
+def demo():
+    opts = "".join(f'<option value="{E(n)}" data-k="{k}">{E(n)}</option>' for k, n, _, _ in PROGRAMS)
+    ages = "".join(f"<option>{a}</option>" for a in range(3, 16))
+    return f'''
+<section class="pagehead"><div class="wrap"><h1>Book a demo class, &#8377;1,000</h1><p class="lead">Tell us a little about your child and where you are. After paying, we call or WhatsApp you within a day to fix a time in your time zone.</p></div></section>
+<section class="band"><div class="wrap demo">
+<form id="demo-form" class="form" novalidate>
+  <ol class="formsteps"><li class="on">Your details</li><li>Pay &#8377;1,000</li><li>Send on WhatsApp</li></ol>
+  <label>Parent's name<input name="name" required autocomplete="name"></label>
+  <label>Phone / WhatsApp<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+  <label><span>Email <span class="opt">(optional)</span></span><input name="email" type="email" autocomplete="email"></label>
+  <label>Country and city<input name="place" required autocomplete="address-level2" placeholder="For example, Dubai, UAE"></label>
+  <div class="two"><label>Child's age<select name="age" required><option value="">Choose</option>{ages}</select></label>
+  <label>Class mode<select name="mode" required><option value="">Choose</option><option>Online</option><option>At home</option></select></label></div>
+  <label>Interested in<select name="program" required><option value="">Choose</option>{opts}<option>Counselling</option><option>Not sure yet</option></select></label>
+  <label class="area" hidden>Your city and area<input name="area" placeholder="City and area"></label>
+  <label><span>Anything we should know? <span class="opt">(optional)</span></span><textarea name="note" rows="3"></textarea></label>
+  <p class="err" role="alert" hidden>Please fill in the highlighted fields.</p>
+  <button class="btn btn-sun" type="submit">Continue to payment</button>
+</form>
+<div id="demo-pay" class="form" hidden>
+  <ol class="formsteps"><li class="done">Your details</li><li class="on">Pay &#8377;1,000</li><li>Send on WhatsApp</li></ol>
+  <h2 class="h2">Pay &#8377;1,000 for the demo class</h2>
+  {pay_block("Demo class", 1000).replace("Paid? Send screenshot on WhatsApp", "Paid? Send details and screenshot").replace('class="btn btn-line"', 'class="btn btn-line" id="wa-send"')}
+  <button class="linkbtn" type="button" id="demo-back">Edit details</button>
+</div>
+<aside class="contact"><h3>Prefer to talk first?</h3><p><a href="{E(wa('Hi RAH, I have a question about the demo class.'))}" target="_blank" rel="noopener">WhatsApp {PHONE}</a></p><p><a href="tel:+917983755846">Call {PHONE}</a></p><p>Families worldwide, online and at home</p><p class="small">A paid demo means every slot goes to a family that is ready to start. The fee covers a full 1-hour session and assessment.</p></aside>
+</div></section>'''
+
+def policy(title, paras, draft=True):
+    body = "".join(f"<h2 class='h3'>{E(h)}</h2><p>{E(p)}</p>" for h, p in paras)
+    note = "Draft for review by Raise at Home. Last updated December 2026." if draft else "Last updated 8 December 2026. Full details are in our <a href='terms.html'>terms and conditions</a>."
+    return f'<section class="pagehead"><div class="wrap"><h1>{E(title)}</h1><p class="small">{note}</p></div></section><section class="band"><div class="wrap prose">{body}</div></section>'
+
+TERMS = [("Services", "Raise at Home provides tutoring, counselling sessions, activity books and events for children. Class plans and fees are agreed with parents after the demo class."),
+         ("Bookings and payment", "Demo classes, sessions, books and event seats are paid in advance by UPI to Raise at Home. A booking is confirmed once we receive the payment screenshot on WhatsApp and reply with a time."),
+         ("Rescheduling", "Please give at least 24 hours' notice to move a class or session. We will offer the next available slot."),
+         ("Conduct and safety", "A parent or guardian should be at home during home classes for children under 10. Online sessions should be joined from a quiet space."),
+         ("Contact", f"Questions about these terms: WhatsApp or call {PHONE}.")]
+PRIVACY = [("What we collect", "Your name, phone number, optional email, your child's age, your country, city and area, and anything you choose to tell us about your child."),
+           ("How we use it", "Only to arrange and deliver classes, sessions and orders, and to contact you about them. We never sell or share your details for marketing."),
+           ("Where it goes", "Details from the demo form are sent to us on WhatsApp. Payments go through your own UPI app; we never see your bank details."),
+           ("Photos", "We only share photos of children with their parent's permission."),
+           ("Your choices", f"Ask us at any time to update or delete your details: WhatsApp or call {PHONE}.")]
+REFUNDS = [("Demo class", "If we cannot schedule your demo within 14 days of payment, we refund the full ₹1,000."),
+           ("Sessions", "Cancel at least 24 hours before a session for a full refund or a free reschedule."),
+           ("Books", "Damaged or wrong books are replaced free if reported within 7 days of delivery."),
+           ("Events", "Event seats are refundable up to 48 hours before the event."),
+           ("How refunds are paid", "Refunds go back to the UPI ID you paid from, within 7 working days.")]
+
+
+CUST_TERMS = [
+ "You will not use foul language or any kind of bad words with the teacher.",
+ "You will not discuss program packages or fees with the teacher.",
+ "You will not hire the teacher directly or pay them yourself.",
+ "You will not take the teacher's contact details without informing Raise at Home beforehand.",
+ "You will not approach the teacher for others, or share the teacher's number with friends and family.",
+ "You will not share or sell Raise at Home (RAH) study material to anyone.",
+ "Raise at Home may remove you from its list of customers for future classes if these terms are not followed.",
+ "You are responsible for the monetary value of any damage caused by not following these terms.",
+]
+CUST_AFTER = ["By booking with Raise at Home you agree to these terms before starting, and agree to keep any company information shared with you confidential and not disclose it to other customers.",
+ "Raise at Home is always there for its teachers and families, and we work hard to serve you better. We kindly request you to follow these terms."]
+TEACH_TERMS = [
+ "You will not use foul language or any kind of bad words with parents or children.",
+ "You will not take the contact details of customers or parents.",
+ "You will not share your own contact details with customers or parents.",
+ "You will not ask customers or parents about program packages or fees.",
+ "You will not answer questions about program packages or fees, even if a customer or parent asks.",
+ "You will not work with customers or parents directly, even if they ask you to.",
+ "You will not ask customers or parents for work, for themselves or their friends and family. Raise at Home gives you the opportunities to work and earn, and provides proper training.",
+ "You will not spend class time gossiping with the child or asking personal questions beyond the coursework and study material.",
+ "You will not share or sell Raise at Home (RAH) study material to anyone.",
+ "Raise at Home will not provide a character or experience certificate in case of fraudulent activity or not following these terms.",
+ "Raise at Home may remove you from its list of teachers for future work.",
+ "You are responsible for the monetary value of any damage caused by not following these terms.",
+]
+TEACH_AFTER = ["Teachers agree to these terms before starting work and follow them at all times while working with Raise at Home. All company information shared with teachers is kept confidential and is not disclosed to customers or competitors.",
+ "Raise at Home is always there for your growth and development, with opportunities across the organisation. We kindly request you to follow these terms."]
+
+def terms_page(title, lead, items, after, extra=""):
+    li = "".join(f"<li>{E(t)}</li>" for t in items)
+    af = "".join(f"<p>{E(t)}</p>" for t in after)
+    return f'<section class="pagehead"><div class="wrap"><h1>{E(title)}</h1><p class="lead">{E(lead)}</p></div></section><section class="band"><div class="wrap prose"><ol class="terms">{li}</ol>{af}{extra}</div></section>'
+
+def parent_terms():
+    out = []; n = 0
+    for head, lead, items in C.PARENT_TERMS:
+        if head:
+            n += 1; out.append(f"<h2 class='h3'>{n}. {E(head)}</h2>")
+        if lead: out.append(f"<p>{E(lead)}</p>")
+        out.append("<ul class='tlist'>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>")
+    return f'''<section class="pagehead"><div class="wrap"><h1>Terms and conditions for parents</h1><p class="small">Last updated 8 December 2026</p></div></section>
+<section class="band"><div class="wrap prose"><p class="lead">{E(C.PARENT_TERMS_INTRO)}</p>{"".join(out)}<p>Teachers follow their own <a href="teacher-terms.html">terms and conditions</a>. Questions? WhatsApp or call {PHONE}.</p></div></section>'''
+
+def write(name, s):
+    with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
+        f.write(s)
+
+def main():
+    if os.path.isdir(OUT):
+        shutil.rmtree(OUT)
+    for d in ("css", "js", "img"):
+        os.makedirs(os.path.join(OUT, d))
+    shutil.copy(os.path.join(HERE, "site.css"), os.path.join(OUT, "css", "site.css"))
+    shutil.copy(os.path.join(HERE, "site.js"), os.path.join(OUT, "js", "site.js"))
+    os.makedirs(os.path.join(OUT, "media"))
+    for m in ("founder-intro.mp4", "founder-intro-poster.jpg"):
+        shutil.copy(os.path.join(ROOT, "media", m), os.path.join(OUT, "media", m))
+    Image.open(LOGO_SRC).convert("RGB").resize((192, 192), Image.LANCZOS).save(os.path.join(OUT, "img", "logo.png"), optimize=True)
+    crops = {"storytelling-session": (0, 0, 968, 630), "creative-writing-books": None, "books-stall": None}
+    for n, box in crops.items():
+        im = Image.open(os.path.join(PHOTOS, n + ".png")).convert("RGB")
+        if box: im = im.crop(box)
+        im.save(os.path.join(OUT, "img", n + ".jpg"), quality=84, optimize=True, progressive=True)
+    for n in ("coro-ribbon-dance", "coro-child", "coro-book-table", "coro-vocabulary"):
+        im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
+        im.thumbnail((1400, 1400), Image.LANCZOS)
+        im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
+    d = "Personalised live online and at-home learning for children aged 3 to 15, for families worldwide."
+    write("index.html", page("index.html", "Raise at Home: personalised learning for kids, online and at home", d, home()))
+    write("about.html", page("about.html", "About | Raise at Home", d, about()))
+    write("programs.html", page("programs.html", "Programs | Raise at Home", d, programs()))
+    write("counselling.html", page("counselling.html", "Counselling | Raise at Home", d, counselling()))
+    write("books-events.html", page("books-events.html", "Books and Events | Raise at Home", d, books()))
+    write("book-demo.html", page("book-demo.html", "Book a demo class | Raise at Home", d, demo()))
+    write("parent-corner.html", page("parent-corner.html", "Parent Corner | Raise at Home", "Practical parenting ideas from Raise at Home: vocabulary, confidence, handwriting and more.", parent_corner()))
+    for a in C.ARTICLES:
+        write(f"pc-{a['slug']}.html", page("parent-corner.html", f"{a['title']} | Raise at Home", a["summary"], article(a)))
+    write("resources.html", page("resources.html", "Free resources | Raise at Home", "Free printable learning activities for children, from Raise at Home.", resources()))
+    build_pdfs()
+    write("terms.html", page("terms.html", "Terms for parents | Raise at Home", d, parent_terms()))
+    write("teacher-terms.html", page("teacher-terms.html", "Terms for teachers | Raise at Home", d, terms_page("Terms and conditions for teachers", "Every Raise at Home teacher agrees to these terms before starting work.", TEACH_TERMS, TEACH_AFTER)))
+    write("privacy.html", page("privacy.html", "Privacy | Raise at Home", d, policy("Privacy policy", PRIVACY)))
+    write("refunds.html", page("refunds.html", "Refunds | Raise at Home", d, policy("Refund and cancellation policy", C.REFUND_TERMS, draft=False)))
+    print("built", sorted(os.listdir(OUT)))
+
+if __name__ == "__main__":
+    main()

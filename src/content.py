@@ -1,0 +1,212 @@
+"""Parent Corner articles and free Resources for the Raise at Home site.
+Article bodies are trusted HTML written for the site.
+To add an article: append a dict to ARTICLES (newest first). To add a resource: append to RESOURCES
+and add its printable HTML to RESOURCE_PAGES.
+"""
+
+ARTICLES = [
+{
+ "slug": "vocabulary-games-at-home",
+ "title": "10 everyday games that grow your child's vocabulary",
+ "tag": "Vocabulary", "ages": "Ages 3 to 10", "mins": 5, "date": "8 December 2026",
+ "img": "coro-vocabulary.jpg",
+ "summary": "No flashcards needed. Ten quick games you can play in the car, at dinner or before bed.",
+ "program": "vocabulary",
+ "body": """
+<p>Children pick up most new words from conversation, not worksheets. The more varied words they hear and use in a playful way, the faster their vocabulary grows. These games take a few minutes and need nothing but you.</p>
+<h2>Games for ages 3 to 6</h2>
+<ol>
+<li><b>I spy, with describing words.</b> Instead of "something red", try "something smooth, round and shiny". Your child learns adjectives without noticing.</li>
+<li><b>The opposite game.</b> You say "hot", they say "cold". Speed it up as they get better.</li>
+<li><b>Story bag.</b> Put three random objects in a bag. Your child pulls them out one by one and makes up a story that uses all three.</li>
+<li><b>Name five.</b> "Name five things in a kitchen." "Name five animals that live in water." Great for car rides.</li>
+</ol>
+<h2>Games for ages 6 to 10</h2>
+<ol start="5">
+<li><b>Word of the day.</b> Pick one interesting word at breakfast, like <i>curious</i> or <i>enormous</i>. Everyone tries to use it at least three times before bedtime.</li>
+<li><b>Synonym ladder.</b> Start with "big". Take turns adding a bigger word: large, huge, giant, enormous, gigantic.</li>
+<li><b>Twenty questions.</b> Think of an object. Your child can ask only yes or no questions. It builds both vocabulary and clear thinking.</li>
+<li><b>Describe it, don't say it.</b> Describe an object without using its name. The other person guesses.</li>
+<li><b>Dinner-table debate.</b> "Which is better, rain or sunshine?" Ask them to give three reasons. Introduce linking words like <i>because</i>, <i>however</i> and <i>also</i>.</li>
+<li><b>Read, then retell.</b> After a story, ask your child to retell it in their own words, then add a new ending.</li>
+</ol>
+<h2>Three tips that make it stick</h2>
+<ul>
+<li>Use a new word yourself, in context, several times that week.</li>
+<li>Praise the attempt, not just the right answer.</li>
+<li>Keep it short. Five fun minutes beat thirty tired ones.</li>
+</ul>
+"""},
+{
+ "slug": "helping-your-child-with-stage-fear",
+ "title": "Helping your child with stage fear: a gentle 5-step approach",
+ "tag": "Confidence", "ages": "Ages 4 to 15", "mins": 4, "date": "8 December 2026",
+ "img": "storytelling-session.jpg",
+ "summary": "Freezing up in front of the class is common. Here is how to build courage step by step at home.",
+ "program": "public-speaking",
+ "body": """
+<p>Many children who chat happily at home go quiet in front of a group. Stage fear is common, and with gentle practice most children grow out of it. The key is small steps, lots of practice in safe places, and never forcing.</p>
+<h2>1. Name the feeling</h2>
+<p>Ask "What does your body feel like when you have to speak in class?" Butterflies, a fast heart and shaky hands are normal. Tell your child that even adults feel this, and it means the body is getting ready.</p>
+<h2>2. Start with a tiny audience</h2>
+<p>Let them "perform" for a soft toy, then a sibling, then the family at dinner. Each step should feel only slightly brave.</p>
+<h2>3. Practise the first line</h2>
+<p>The hardest moment is starting. Help your child learn the first sentence of any talk by heart. Once they begin, the rest usually follows.</p>
+<h2>4. Teach a calming breath</h2>
+<p>Try "smell the flower, blow out the candle": breathe in slowly through the nose, then out slowly through the mouth. Practise it at calm times so it works at nervous times.</p>
+<h2>5. Celebrate effort</h2>
+<p>Praise them for trying, not for being perfect. "You stood up and spoke even though you were nervous. That was brave."</p>
+<h2>When to ask for help</h2>
+<p>If fear stops your child from going to school, joining in with friends, or speaking at all in some places, it is worth talking to a counsellor. Our <a href="counselling.html">online counselling sessions</a> can help, and your school counsellor or paediatrician is another good first step.</p>
+"""},
+{
+ "slug": "better-handwriting-10-minutes",
+ "title": "Better handwriting in 10 minutes a day",
+ "tag": "Handwriting", "ages": "Ages 4 to 12", "mins": 4, "date": "8 December 2026",
+ "img": "creative-writing-books.jpg",
+ "summary": "Grip, posture and a short daily routine make a bigger difference than pages of copying.",
+ "program": "handwriting",
+ "body": """
+<p>Messy handwriting is rarely about effort. It usually comes from grip, posture or tired hand muscles. A short, regular routine helps far more than long copying sessions.</p>
+<h2>Check the basics first</h2>
+<ul>
+<li><b>Posture:</b> feet flat on the floor, back straight, paper tilted slightly.</li>
+<li><b>Grip:</b> pencil held between thumb and index finger, resting on the middle finger. Not too tight.</li>
+<li><b>Pencil:</b> a short, thick pencil or a triangular grip is easier for small hands.</li>
+</ul>
+<h2>The 10-minute routine</h2>
+<ol>
+<li><b>2 minutes of hand warm-ups.</b> Squeeze a soft ball, roll playdough into snakes, or pick up small objects with fingers.</li>
+<li><b>3 minutes of patterns.</b> Zig-zags, loops, waves and circles across the page, staying between two lines.</li>
+<li><b>3 minutes of letter families.</b> Practise letters that are formed the same way together, such as c, a, d, g, o and q.</li>
+<li><b>2 minutes of a real sentence.</b> Copy one short sentence slowly and neatly. Let your child pick their best word and circle it.</li>
+</ol>
+<h2>Keep it positive</h2>
+<p>Compare today's writing with last week's, not with a sibling's or a classmate's. Small progress, noticed often, keeps children motivated.</p>
+<p>Want a ready-made practice sheet? Get our free <a href="resources.html#handwriting-warmups">handwriting warm-up sheet</a>.</p>
+"""},
+]
+
+RESOURCES = [
+ {"slug": "word-play-games", "title": "Word Play: 20 vocabulary games for home", "ages": "Ages 3 to 10", "pages": "2 pages",
+  "desc": "Quick, no-prep word games sorted by age, with a tick box to track what you've tried.", "color": "#ffd43b"},
+ {"slug": "confident-speaker-plan", "title": "My Confident Speaker: a 7-day plan", "ages": "Ages 4 to 12", "pages": "1 page",
+  "desc": "One small speaking challenge a day, with a sticker chart your child fills in.", "color": "#c5a3ff"},
+ {"slug": "handwriting-warmups", "title": "Handwriting warm-up sheet", "ages": "Ages 4 to 8", "pages": "1 page",
+  "desc": "Patterns and letter families to trace, for a 10-minute daily routine.", "color": "#7ccfb4"},
+]
+
+def _games():
+    young = ["I spy with describing words", "Opposites, fast and slow", "Story bag with 3 objects", "Name five things in a place",
+             "Animal sounds and action words", "What's missing? (memory tray)", "Rhyme time", "Colour hunt with new colour names",
+             "Simon says with position words", "Picture book: what happens next?"]
+    older = ["Word of the day", "Synonym ladder", "Twenty questions", "Describe it, don't say it", "Dinner-table debate",
+             "Read, then retell with a new ending", "Alphabet categories", "Word chain (last letter starts the next)",
+             "Newspaper headline hunt", "Make a mini dictionary"]
+    li = lambda xs, n: "".join(f"<li><span class='box'></span><b>{i}.</b> {x}</li>" for i, x in enumerate(xs, n))
+    return f"""<h1>Word Play: 20 vocabulary games for home</h1><p class='sub'>Play one a day. Tick each game once you've tried it.</p>
+<div class='cols'><div><h2>Ages 3 to 6</h2><ul class='games'>{li(young,1)}</ul></div>
+<div><h2>Ages 6 to 10</h2><ul class='games'>{li(older,11)}</ul></div></div>
+<div class='tips'><h2>Make it stick</h2><p>Use a new word yourself several times that week. Praise the attempt. Keep it to five fun minutes.</p></div>"""
+
+def _speaker():
+    days = [("Day 1", "Tell a soft toy about your favourite food."), ("Day 2", "Tell the family one thing you did today, standing up."),
+            ("Day 3", "Learn the first line of a short poem by heart."), ("Day 4", "Read a short story aloud to a grown-up."),
+            ("Day 5", "Ask a shopkeeper or neighbour a question."), ("Day 6", "Do 'show and tell' with one object for one minute."),
+            ("Day 7", "Give a 1-minute talk to the family. Take a bow!")]
+    rows = "".join(f"<tr><td><b>{d}</b></td><td>{t}</td><td class='star'>&#9734;</td></tr>" for d, t in days)
+    return f"""<h1>My Confident Speaker: a 7-day plan</h1><p class='sub'>One small brave step a day. Colour the star when you finish.</p>
+<table class='plan'><thead><tr><th>Day</th><th>Today's challenge</th><th>Done</th></tr></thead><tbody>{rows}</tbody></table>
+<div class='tips'><h2>Calm breath</h2><p>Smell the flower (breathe in through your nose), blow out the candle (breathe out slowly). Do it three times before you speak.</p>
+<h2>For grown-ups</h2><p>Praise effort, not perfection. Never force. If fear stops your child joining in at school, talk to a counsellor.</p></div>"""
+
+def _handwriting():
+    def row(path, label):
+        return f"<div class='trace'><p>{label}</p><svg viewBox='0 0 700 70' preserveAspectRatio='none'><line x1='0' y1='10' x2='700' y2='10' class='g'/><line x1='0' y1='35' x2='700' y2='35' class='m'/><line x1='0' y1='60' x2='700' y2='60' class='g'/><path d='{path}' class='t'/></svg></div>"
+    zig = "M10 60 " + " ".join(f"L{30+i*40} 10 L{50+i*40} 60" for i in range(17))
+    wave = "M10 35 " + " ".join(f"Q{30+i*40} {10 if i%2==0 else 60} {50+i*40} 35" for i in range(16))
+    loops = "M10 60 " + " ".join(f"C{20+i*45} 0 {60+i*45} 0 {40+i*45} 60" for i in range(15))
+    letters = "".join(f"<span>{c}</span>" for c in "c a d g o q  c a d g o q")
+    return f"""<h1>Handwriting warm-up sheet</h1><p class='sub'>Name: ________________ &nbsp; Date: __________ &nbsp; Trace slowly, then try on your own.</p>
+{row(zig,'1. Zig-zags')}{row(wave,'2. Waves')}{row(loops,'3. Loops')}
+<div class='trace'><p>4. Letter family: c a d g o q</p><div class='letters'>{letters}</div><svg viewBox='0 0 700 70' preserveAspectRatio='none'><line x1='0' y1='10' x2='700' y2='10' class='g'/><line x1='0' y1='35' x2='700' y2='35' class='m'/><line x1='0' y1='60' x2='700' y2='60' class='g'/></svg></div>
+<div class='trace'><p>5. My best sentence</p><svg viewBox='0 0 700 70' preserveAspectRatio='none'><line x1='0' y1='10' x2='700' y2='10' class='g'/><line x1='0' y1='35' x2='700' y2='35' class='m'/><line x1='0' y1='60' x2='700' y2='60' class='g'/></svg></div>
+<div class='tips'><p>Feet flat, back straight, relaxed grip. Ten minutes a day is plenty.</p></div>"""
+
+RESOURCE_PAGES = {"word-play-games": _games, "confident-speaker-plan": _speaker, "handwriting-warmups": _handwriting}
+
+PRINT_CSS = """@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:14px/1.45 'Nunito Sans',Arial,sans-serif;color:#17231d;margin:0}
+header{display:flex;align-items:center;gap:10px;border-bottom:3px solid #005f3f;padding-bottom:8px;margin-bottom:14px}header img{width:44px;height:44px;border-radius:8px}
+header b{font:800 17px Nunito,Arial,sans-serif;color:#005f3f}header span{margin-left:auto;font-size:12px;color:#55645c}
+h1{font:800 26px/1.15 Nunito,Arial,sans-serif;margin:0 0 4px}h2{font:800 16px Nunito,Arial,sans-serif;color:#005f3f;margin:14px 0 6px}.sub{color:#55645c;margin:0 0 10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}.games{list-style:none;padding:0;margin:0}.games li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed #d9e3dd}
+.box{flex:none;width:14px;height:14px;border:2px solid #005f3f;border-radius:3px;margin-top:2px}
+.tips{background:#e9f4ee;border-radius:10px;padding:10px 14px;margin-top:16px}.tips p{margin:0 0 6px}
+.plan{width:100%;border-collapse:collapse}.plan th,.plan td{border:2px solid #d9e3dd;padding:12px;text-align:left;vertical-align:middle}.plan th{background:#005f3f;color:#fff}.star{font-size:30px;text-align:center;color:#ffc83d;width:70px}
+.trace{margin:10px 0 14px}.trace p{margin:0 0 4px;font-weight:700}.trace svg{width:100%;height:70px;display:block}.g{stroke:#9bb5a7;stroke-width:1.5}.m{stroke:#c8d6ce;stroke-width:1;stroke-dasharray:6 6}
+.t{fill:none;stroke:#b9c7bf;stroke-width:3;stroke-dasharray:2 7;stroke-linecap:round}.letters{display:flex;gap:18px;font:400 44px/1 'Nunito',Arial,sans-serif;color:#c8d6ce;height:50px;padding-left:8px;margin-bottom:-58px;position:relative}
+footer{margin-top:18px;border-top:1px solid #d9e3dd;padding-top:8px;font-size:12px;color:#55645c}"""
+
+# Parents' terms and conditions, supplied by Raise at Home on 8 Dec 2026 (lightly tidied), plus the
+# original customer agreement points that the new text does not already cover (section 13).
+PARENT_TERMS_INTRO = ("Welcome to Raise at Home. These terms and conditions govern your use of our services, including online "
+    "learning programs, offline tuition classes and educational activities for children. By enrolling in or using our "
+    "services, you agree to the terms below.")
+PARENT_TERMS = [
+ ("Eligibility", None, ["Services are intended for children under parental or guardian supervision.",
+   "Parents or guardians must register and provide accurate information."]),
+ ("Enrollment and registration", None, ["All enrollments must be completed through our official process.",
+   "Accurate student and parent details must be provided.",
+   "Raise at Home reserves the right to accept or reject any application."]),
+ ("Fees and payments", None, ["Fees must be paid in advance unless otherwise agreed.",
+   "Payment schedules will be communicated at the time of enrollment.",
+   "Late payments may result in suspension of services.",
+   "Fees are non-transferable unless explicitly stated.",
+   "Demo classes, sessions, books and event seats are paid in advance by UPI to Raise at Home. A booking is confirmed once we receive your payment screenshot on WhatsApp and reply with a time. Families outside India can arrange payment with us on WhatsApp."]),
+ ("Refund and cancellation", None, ["Fees once paid are non-refundable, except in special cases at our discretion.",
+   "If a program is cancelled by Raise at Home, a refund or an alternative will be offered.",
+   "Classes missed by students are not refunded.",
+   "Make-up classes: a student can take up to 2 make-up classes a month for missed classes, only if pre-approved by Raise at Home. Please ask on WhatsApp before the class you will miss."]),
+ ("Class rules and conduct", "Students must:", ["Attend classes regularly and on time.",
+   "Maintain respectful behaviour towards teachers and peers.",
+   "Follow instructions and classroom guidelines."]),
+ (None, None, ["Raise at Home reserves the right to suspend or remove a student for misconduct.",
+   "Class timings will not be changed once mutually agreed and booked by the parents. For special requests, Raise at Home can change timings if the teacher is available.",
+   "Missed classes are not refunded. Make-up classes follow the rule in section 4: up to 2 a month, only if pre-approved by Raise at Home."]),
+ ("Online class guidelines", None, ["A stable internet connection and device are required.",
+   "Parents should supervise younger children during sessions.",
+   "Recording or sharing class content without permission is prohibited."]),
+ ("Offline classes and safety", None, ["Parents must ensure the class starts on time.",
+   "Raise at Home will take reasonable safety precautions but is not liable for unforeseen incidents beyond its control.",
+   "Any medical conditions must be disclosed before enrollment.",
+   "The teacher has the full right to end classes if the behaviour of the child or guardian is inappropriate, or if the teacher is not safe at the class location. No refund will be given in such cases."]),
+ ("Intellectual property", None, ["All study materials, content and curriculum are the property of Raise at Home.",
+   "Materials cannot be copied, distributed or reused without permission, and must not be shared or sold to anyone."]),
+ ("Limitation of liability", "Raise at Home is not liable for:", ["Technical issues beyond our control.",
+   "Learning outcomes, which depend on student participation.",
+   "Any indirect or incidental damages."]),
+ ("Privacy", None, ["Personal information will be collected and used only for educational and administrative purposes.",
+   "We do not sell or share your data with third parties without consent, except where required by law. See our <a href='privacy.html'>privacy policy</a>."]),
+ ("Changes to services or terms", None, ["Raise at Home reserves the right to modify programs, fees or schedules.",
+   "These terms may be updated from time to time, and continued use of our services means you accept the updated terms."]),
+ ("Termination", "We may end or suspend services if:", ["These terms are violated.",
+   "Fees are unpaid.",
+   "Behaviour is disruptive or inappropriate.",
+   "Parents ask for a teacher's personal information without permission from Raise at Home.",
+   "Parents misbehave with a teacher in any way, instead of raising the issue with Raise at Home. Our educators are our pride, and we will not tolerate any misbehaviour towards them."]),
+ ("Working with our teachers", "To protect our teachers and our families, parents agree that they will not:", [
+   "Use foul language or any kind of bad words with the teacher.",
+   "Discuss program packages or fees with the teacher.",
+   "Hire the teacher directly or pay them yourself.",
+   "Take the teacher's contact details without informing Raise at Home beforehand.",
+   "Approach the teacher for others, or share the teacher's number with friends and family."]),
+ (None, None, ["Raise at Home may remove a family from its list of customers for future classes if these terms are not followed. Parents are responsible for the monetary value of any damage caused by not following these terms.",
+   "Any company information shared with you must be kept confidential and not disclosed to other customers."]),
+]
+REFUND_TERMS = [
+ ("Fees", "Fees once paid are non-refundable, except in special cases at our discretion."),
+ ("Cancelled by Raise at Home", "If we cancel a program, we will offer a refund or an alternative."),
+ ("Missed classes", "Classes missed by students are not refunded."),
+ ("Make-up classes", "Up to 2 make-up classes a month, only if pre-approved by Raise at Home. Please ask on WhatsApp before the class you will miss."),
+ ("Unsafe or inappropriate behaviour", "If a teacher ends classes because the behaviour of the child or guardian is inappropriate, or the teacher is not safe at the class location, no refund is given."),
+]
