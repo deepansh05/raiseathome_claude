@@ -230,7 +230,7 @@ def dl_dialog():
   <label>Parent's name<input name="name" required autocomplete="name"></label>
   <label>Phone / WhatsApp<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
   <label><span>Email <span class="opt">(optional)</span></span><input name="email" type="email" autocomplete="email"></label>
-  <div class="two"><label>Country and city<input name="place" required autocomplete="address-level2" placeholder="e.g. Dubai, UAE"></label>
+  <div class="two"><label><span>Country and city <span class="opt">(optional)</span></span><input name="place" autocomplete="address-level2" placeholder="e.g. Dubai, UAE"></label>
   <label>Child's age<select name="age" required><option value="">Choose</option>{ages}</select></label></div>
   <label class="check"><input type="checkbox" name="tips" checked> Send me free weekly parenting tips on WhatsApp</label>
   <p class="err" role="alert" hidden>Please fill in the highlighted fields.</p>

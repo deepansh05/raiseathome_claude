@@ -201,7 +201,7 @@ function rahSend(subject, fields) {
       form.querySelector('.err').hidden = ok;
       if (!ok) return;
       const f = form.elements, v = n => f[n].value.trim();
-      const who = { 'Name': v('name'), 'Phone': v('phone'), 'Email': v('email') || 'not given', 'Country and city': v('place'), "Child's age": v('age'), 'Weekly tips': f.tips.checked ? 'Yes' : 'No' };
+      const who = { 'Name': v('name'), 'Phone': v('phone'), 'Email': v('email') || 'not given', 'Country and city': v('place') || '-', "Child's age": v('age'), 'Weekly tips': f.tips.checked ? 'Yes' : 'No' };
       if (!f.botcheck.checked) rahSend('Free resource download: ' + cur.dataset.title + ' (' + who.Name + ')', Object.assign({ 'Lead type': 'Free resource download', 'Resource': cur.dataset.title }, who));
       try { localStorage.setItem('rah-lead', JSON.stringify(who)); } catch (err) {}
       go.href = cur.href;
