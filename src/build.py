@@ -1,7 +1,7 @@
 """Build the Raise at Home static site into ../site/.
 Run: python3 -I build.py  (needs Pillow and qrcode)
 """
-import html, io, os, shutil, sys, urllib.parse
+import html, io, json, os, shutil, sys, urllib.parse
 import qrcode, qrcode.image.svg
 from PIL import Image
 import subprocess, tempfile
@@ -23,6 +23,17 @@ FORM_KEY = ""
 # Google Sheet web-app URL (script in google-sheet/enquiries-script.gs). Saves each enquiry as a row
 # and emails help@. Use this OR FORM_KEY. Empty = off.
 SHEET_URL = ""
+# Parent login and class planner (my-classes.html, team page admin.html). Free Firebase Spark plan.
+# Paste the web-app config from Firebase console > Project settings > Your apps. Empty = login off
+# (the page then says "coming soon"; add ?preview=1 to the URL to try it with data kept in the browser).
+FIREBASE = {}
+# Team members who can open admin.html (must log in with one of these emails). Also written into firebase/firestore.rules.
+ADMIN_EMAILS = ["help@raiseathome.com"]
+# Parent self-service rules: cancellations a month, and how many hours ahead.
+CANCELS_PER_MONTH = 2
+NOTICE_HOURS = 48
+# Times parents can pick, in their own time zone: from START to END o'clock every STEP minutes.
+SLOTS = {"start": 7, "end": 21, "step": 30}
 PHONE = "+91 79837 55846"
 INSTA = "https://www.instagram.com/raiseathome/"
 VIDEO = "https://www.instagram.com/p/DdFrky3TSDR/"
@@ -32,7 +43,7 @@ IG_BTN = f'<a class="btn btn-ig" href="{INSTA}" target="_blank" rel="noopener">{
 E = html.escape
 import hashlib
 _here = os.path.dirname(os.path.abspath(__file__))
-VER = hashlib.sha1(b"".join(open(os.path.join(_here, f), "rb").read() for f in ("site.css", "site.js", "content.py", "build.py"))).hexdigest()[:8]
+VER = hashlib.sha1(b"".join(open(os.path.join(_here, f), "rb").read() for f in ("site.css", "site.js", "parent.js", "content.py", "build.py"))).hexdigest()[:8]
 
 def upi(label, amt):
     q = urllib.parse.urlencode({"pa": VPA, "pn": PAYEE, "am": f"{amt:.2f}", "cu": "INR",
@@ -59,17 +70,18 @@ NAV = [("index.html", "Home"), ("about.html", "About"), ("programs.html", "Progr
        ("counselling.html", "Counselling"), ("books-events.html", "Books & Events"),
        ("parent-corner.html", "Parent Corner"), ("resources.html", "Free Resources")]
 
-def page(fname, title, desc, body):
+def page(fname, title, desc, body, extra_js="", robots=""):
     links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == fname else ""}>{t}</a>' for h, t in NAV)
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{E(title)}</title><meta name="description" content="{E(desc)}">
+<title>{E(title)}</title><meta name="description" content="{E(desc)}">{robots}
 <link rel="icon" href="img/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v={VER}"></head>
 <body>
 <header class="top"><div class="wrap top-in">
   <a class="brand" href="index.html"><img src="img/logo.png" alt="" width="44" height="44"><span><b>Raise at Home</b><small>Learning for every child</small></span></a>
+  <a class="login-link" href="my-classes.html" title="Parent login" aria-label="Parent login"{' aria-current="page"' if fname == "my-classes.html" else ""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Parent login</span></a>
   <a class="btn btn-sun top-cta" href="book-demo.html">Book a demo</a>
   <nav class="nav" aria-label="Main">{links}<a class="btn btn-sun nav-cta" href="book-demo.html">Book a demo</a></nav>
 </div></header>
@@ -91,7 +103,7 @@ def page(fname, title, desc, body):
 <a class="chat-wa" href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.5 4.9 2 .9 2.8.9 3.8.8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.8-.5z"/></svg>Talk to a person on WhatsApp</a>
 </section></div>
 <script src="js/chat-data.js?v={VER}"></script>
-<script src="js/site.js?v={VER}"></script>
+<script src="js/site.js?v={VER}"></script>{extra_js}
 </body></html>'''
 
 PROGRAMS = [
@@ -411,6 +423,57 @@ def parent_terms():
     return f'''<section class="pagehead"><div class="wrap"><h1>Terms and conditions for parents</h1><p class="small">Last updated 8 December 2026</p></div></section>
 <section class="band"><div class="wrap prose"><p class="lead">{E(C.PARENT_TERMS_INTRO)}</p>{"".join(out)}<p>Teachers follow their own <a href="teacher-terms.html">terms and conditions</a>. Questions? WhatsApp or call {PHONE}.</p></div></section>'''
 
+def my_classes():
+    data = {"programs": [n for _, n, _, _ in PROGRAMS] + ["Counselling"], "wa": wa("Hi RAH, I need help with my child's class schedule.")}
+    return f'''<section class="pagehead"><div class="wrap"><h1>My classes</h1><p class="lead">Log in to plan your child's classes for the month, cancel a class or book a make-up class.</p></div></section>
+<section class="band"><div class="wrap" id="parent-login">
+<p class="pl-preview" id="pl-preview" hidden>Preview mode: nothing here is sent to Raise at Home. Details are kept only in this browser.</p>
+<div class="pl-off" id="pl-off" hidden><h2 class="h3">Parent login is coming soon</h2><p>Until then, message us to plan or change your child's classes.</p><a class="btn btn-main" href="{E(data['wa'])}" target="_blank" rel="noopener">Message us on WhatsApp</a></div>
+<div id="pl-auth" hidden></div><div id="pl-app" hidden></div>
+<noscript><p>Please turn on JavaScript to log in.</p></noscript>
+<script type="application/json" id="pl-data">{json.dumps(data)}</script>
+</div></section>'''
+
+def admin_page():
+    return '''<section class="pagehead"><div class="wrap"><h1>Class requests</h1><p class="lead">Team view: confirm monthly plans, see cancellations and make-up classes.</p></div></section>
+<section class="band"><div class="wrap" id="rah-admin"><p class="small">Loading...</p></div></section>'''
+
+RULES_TPL = """rules_version = '2';
+// Raise at Home Firestore security rules. Generated by src/build.py: edit ADMIN_EMAILS there, rebuild,
+// then paste this into Firebase console > Firestore > Rules and press Publish.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email_verified == true
+      && request.auth.token.email.lower() in [ADMINS]; }
+    function mine() { return signedIn() && resource.data.uid == request.auth.uid; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    match /parents/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if isAdmin();
+    }
+    match /plans/{id} {
+      allow read: if isAdmin() || mine();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'requested' && request.resource.data.adminNote == ''
+        && request.resource.data.sessions.size() <= 31;
+      // a parent edits a request until RAH confirms it (it goes back to 'requested'), or withdraws it
+      allow update: if mine() && resource.data.status in ['requested', 'changes']
+        && request.resource.data.status in ['requested', 'withdrawn']
+        && !changed().hasAny(['uid', 'adminNote', 'created']) && request.resource.data.sessions.size() <= 31;
+      // after confirmation a parent may only change sessions (cancel, book make-up); limits are checked
+      // on the page and any late or extra cancellation is flagged on the team page
+      allow update: if mine() && resource.data.status == 'confirmed'
+        && changed().hasOnly(['sessions', 'updated']) && request.resource.data.sessions.size() <= resource.data.sessions.size() + 1
+        && request.resource.data.sessions.size() <= 31 + CANCELS;
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+  }
+}
+"""
+
 def write(name, s):
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
         f.write(s)
@@ -422,9 +485,13 @@ def main():
         os.makedirs(os.path.join(OUT, d))
     shutil.copy(os.path.join(HERE, "site.css"), os.path.join(OUT, "css", "site.css"))
     shutil.copy(os.path.join(HERE, "site.js"), os.path.join(OUT, "js", "site.js"))
-    import json
+    shutil.copy(os.path.join(HERE, "parent.js"), os.path.join(OUT, "js", "parent.js"))
+    os.makedirs(os.path.join(ROOT, "firebase"), exist_ok=True)
+    with open(os.path.join(ROOT, "firebase", "firestore.rules"), "w") as fh:
+        fh.write(RULES_TPL.replace("ADMINS", ", ".join(json.dumps(e.lower()) for e in ADMIN_EMAILS)).replace("CANCELS", str(CANCELS_PER_MONTH)))
     with open(os.path.join(OUT, "js", "chat-data.js"), "w") as fh:
         fh.write("window.RAH_FORMS=" + json.dumps({"key": FORM_KEY, "sheet": SHEET_URL}) + ";\n")
+        fh.write("window.RAH_FB=" + json.dumps({"config": FIREBASE, "admins": ADMIN_EMAILS, "rules": {"cancels": CANCELS_PER_MONTH, "noticeHours": NOTICE_HOURS}, "slots": SLOTS}) + ";\n")
         fh.write("window.RAH_FAQ=" + json.dumps([{"q": q, "k": k, "a": a} for q, k, a in C.FAQ], ensure_ascii=False) + ";\n")
     os.makedirs(os.path.join(OUT, "media"))
     for m in ("founder-intro.mp4", "founder-intro-poster.jpg"):
@@ -455,6 +522,9 @@ def main():
     write("teacher-terms.html", page("teacher-terms.html", "Terms for teachers | Raise at Home", d, terms_page("Terms and conditions for teachers", "Every Raise at Home teacher agrees to these terms before starting work.", TEACH_TERMS, TEACH_AFTER)))
     write("privacy.html", page("privacy.html", "Privacy | Raise at Home", d, policy("Privacy policy", PRIVACY)))
     write("refunds.html", page("refunds.html", "Refunds | Raise at Home", d, policy("Refund and cancellation policy", C.REFUND_TERMS, draft=False)))
+    pj = f'<script type="module" src="js/parent.js?v={VER}"></script>'
+    write("my-classes.html", page("my-classes.html", "My classes: parent login | Raise at Home", "Log in to plan, cancel and reschedule your child's Raise at Home classes.", my_classes(), pj))
+    write("admin.html", page("admin.html", "Class requests (team) | Raise at Home", "Raise at Home team page.", admin_page(), pj, '<meta name="robots" content="noindex">'))
     print("built", sorted(os.listdir(OUT)))
 
 if __name__ == "__main__":
