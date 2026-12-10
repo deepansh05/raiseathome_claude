@@ -227,3 +227,19 @@ input,select,textarea{font:16px "Nunito Sans",sans-serif;padding:12px 14px;borde
 @media(max-width:420px){.cal{gap:4px}.cal-d small{display:none}.cal-d{border-radius:10px}}
 @media(min-width:1121px) and (max-width:1400px){.login-link span{display:none}.login-link{padding:8px}}
 #rah-admin .pl-card label{display:block}#rah-admin .pl-card label input{margin-top:6px}
+/* assigned teacher, invoices */
+.teacher-box{display:flex;gap:16px;align-items:flex-start;background:var(--gs);border-radius:var(--r);padding:18px 20px;margin-bottom:18px}.teacher-box h2{margin:0 0 4px}.teacher-box p{margin:0 0 4px}
+.t-av{flex:none;width:56px;height:56px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:800 24px Nunito,sans-serif}
+.teacher-wait{margin:0 0 14px}
+.inv-box{border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;display:grid;gap:12px}
+.inv-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.inv-head p{margin:0}.inv-amt{font:800 26px Nunito,sans-serif;color:var(--g)}
+.inv-qr{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.inv-qr .qr svg{width:180px;height:180px}.inv-qr p{margin:0;max-width:300px}
+.paid-form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.paid-form label{display:grid;gap:4px;font-weight:600;flex:1 1 240px}
+@media(max-width:700px){.pay-qr-btn{display:none}}@media(min-width:701px){.inv-box .pay-app{display:none}}
+.inv-adm{border-top:2px dashed var(--line);padding-top:12px;display:grid;gap:10px}.inv-adm h4{margin:0;font-size:17px}
+.inv-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label.inline{display:flex!important;align-items:center;gap:10px;font-weight:600}label.inline select{width:auto}
+.clash{color:#b02a1c;font-size:13px}
+.days{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 16px}.days legend{font-weight:600;margin-bottom:6px}.days label{display:inline-flex!important;align-items:center;gap:6px;font-weight:400}.days input{width:auto;min-height:0}
+@media(max-width:600px){.inv-f{grid-template-columns:1fr}}
+.inv-qr .qr{flex:none;width:180px;margin:0}.inv-qr{justify-content:flex-start}

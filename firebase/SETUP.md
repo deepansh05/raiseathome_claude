@@ -20,6 +20,14 @@ Parent login uses Firebase on the free **Spark** plan. No card is needed. The fr
 
 `admin.html` (not linked in the menu) shows every family's monthly plan, lets the team confirm it,
 ask for changes, cancel a class on RAH's side, download the month as CSV, and send the confirmation on WhatsApp.
+
+- **Teachers tab:** add each teacher with a short intro, teaching days and hours (India time). Assign a teacher
+  on a family's card. The parent then sees only that teacher, and can pick only times inside that teacher's hours
+  (shown in the parent's own time zone). Two classes for the same teacher at the same time are flagged as a clash.
+- **Invoices:** on a family's card, enter the rate per class, number of classes and GST % (default 18), then
+  *Create invoice*. Numbers follow the founder's desk series (INVRAH + month + year + running number) and can be edited.
+  The parent can download it (same layout as the founder's desk invoice, `src/invoice-template.html`) and pay by UPI
+  app or QR. When they tap *I have paid*, the card shows their UPI reference: check the bank, then *Mark as paid*.
 Only emails in `ADMIN_EMAILS` (in `src/build.py`) can open it, and the email must be verified.
 After changing that list, rebuild and paste the new `firebase/firestore.rules` into Firebase again.
 

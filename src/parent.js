@@ -50,12 +50,16 @@ async function firebaseBackend(cfg) {
     myPlans: uid => list(F.query(F.collection(db, 'plans'), F.where('uid', '==', uid))),
     monthPlans: month => list(F.query(F.collection(db, 'plans'), F.where('month', '==', month))),
     addPlan: async d => (await F.addDoc(F.collection(db, 'plans'), d)).id,
-    updatePlan: (id, d) => F.updateDoc(F.doc(db, 'plans', id), d)
+    updatePlan: (id, d) => F.updateDoc(F.doc(db, 'plans', id), d),
+    getTeacher: async id => { const s = await F.getDoc(F.doc(db, 'teachers', id)); return s.exists() ? { id, ...s.data() } : null; },
+    teachers: () => list(F.collection(db, 'teachers')),
+    saveTeacher: async (id, d) => { if (id) { await F.setDoc(F.doc(db, 'teachers', id), d, { merge: true }); return id; } return (await F.addDoc(F.collection(db, 'teachers'), d)).id; },
+    setParentTeacher: (uid, teacherId) => F.setDoc(F.doc(db, 'parents', uid), { teacherId }, { merge: true })
   };
 }
 function previewBackend() {
   const K = 'rahPreviewDB';
-  const load = () => JSON.parse(localStorage.getItem(K) || '{"parents":{},"plans":{}}');
+  const load = () => ({ teachers: {}, ...JSON.parse(localStorage.getItem(K) || '{"parents":{},"plans":{}}') });
   const save = db => localStorage.setItem(K, JSON.stringify(db));
   let cb = () => {};
   const cur = () => JSON.parse(sessionStorage.getItem('rahPreviewUser') || 'null');
@@ -72,7 +76,11 @@ function previewBackend() {
     myPlans: async uid => Object.entries(load().plans).map(([id, p]) => ({ id, ...p })).filter(p => p.uid === uid),
     monthPlans: async m => Object.entries(load().plans).map(([id, p]) => ({ id, ...p })).filter(p => p.month === m),
     addPlan: async d => { const db = load(), id = sid(); db.plans[id] = d; save(db); return id; },
-    updatePlan: async (id, d) => { const db = load(); db.plans[id] = { ...db.plans[id], ...d }; save(db); }
+    updatePlan: async (id, d) => { const db = load(); db.plans[id] = { ...db.plans[id], ...d }; save(db); },
+    getTeacher: async id => { const t = load().teachers[id]; return t ? { id, ...t } : null; },
+    teachers: async () => Object.entries(load().teachers).map(([id, t]) => ({ id, ...t })),
+    saveTeacher: async (id, d) => { const db = load(); id = id || sid(); db.teachers[id] = { ...db.teachers[id], ...d }; save(db); return id; },
+    setParentTeacher: async (uid, teacherId) => { const db = load(); db.parents[uid] = { ...db.parents[uid], teacherId }; save(db); }
   };
 }
 async function backend() {
@@ -118,6 +126,49 @@ function authCard(root, B, note) {
   };
 }
 
+// ---------- teacher availability (teacher hours are in India time) ----------
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const istFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+function fits(teacher, date, time, dur) {
+  if (!teacher || !teacher.days) return true;
+  const parts = Object.fromEntries(istFmt.formatToParts(new Date(`${date}T${time}:00`)).map(x => [x.type, x.value]));
+  const min = +parts.hour * 60 + +parts.minute;
+  return teacher.days.includes(WD.indexOf(parts.weekday)) && min >= toMin(teacher.start) && min + (dur || 60) <= toMin(teacher.end);
+}
+const okTimes = (teacher, date, dur) => TIMES.filter(t => fits(teacher, date, t, dur));
+const hoursText = t => t && t.days ? `${t.days.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => WD[d]).join(', ')}, ${t.start} to ${t.end} India time` : '';
+
+// ---------- invoices and UPI ----------
+const PAY = CFG.pay || {};
+const inr = n => '\u20b9' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const total = inv => inv.total ?? inv.amount;
+const upiLink = inv => 'upi://pay?' + new URLSearchParams({ pa: PAY.vpa, pn: PAY.payee, am: Number(total(inv)).toFixed(2), cu: 'INR', tn: ('RAH ' + inv.no).slice(0, 50) }).toString().replace(/%40/g, '@');
+async function qrSvg(text) {
+  const { default: qrcode } = await import('./qrcode.mjs');
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  return q.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
+}
+// The invoice layout lives in invoice-template.html (plain HTML with {{fields}}), so it can be restyled
+// to match the founder's desk invoices without touching this code.
+async function openInvoice(p) {
+  const w = window.open('', '_blank');
+  const tpl = await (await fetch('invoice-template.html?v=' + (CFG.ver || ''))).text();
+  const inv = p.invoice, ss = sortS(p.sessions || []), qr = await qrSvg(upiLink(inv));
+  const rows = ss.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(ist(s.at))}</td><td>${s.state === 'cancelled' ? 'Cancelled' + (s.by === 'rah' ? ' by RAH' : '') : s.makeup ? 'Make-up class' : 'Class'}</td></tr>`).join('');
+  const d = x => new Date(x).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const f = {
+    invoice_no: inv.no, invoice_date: d(inv.issued), balance_due: inr(inv.paid ? 0 : total(inv)),
+    bill_name: p.parent, bill_place: p.place, bill_phone: p.phone,
+    subject: p.program, line: inv.note || `${p.mode} classes for ${new Date(p.month + '-01T12:00').toLocaleDateString('en-US', { month: 'short' })} (${p.child})`,
+    rate: inv.rate ? inr(inv.rate) : '-', qty: inv.classes || 1, subtotal: inr(inv.amount), gst_rate: inv.gstRate || 0, gst: inr(total(inv) - inv.amount), total: inr(total(inv)),
+    base: location.href.replace(/[^/]*$/, '')
+  };
+  const html = tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => k === 'session_rows' ? rows : k === 'paid_badge' ? (inv.paid ? '<div class="iv-paid">PAID</div>' : '') : k === 'qr' ? qr : esc(f[k] ?? ''));
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  if (w) w.location = url; else location.href = url;
+}
+
 // ---------- rules ----------
 const nowMs = () => Date.now();
 const isMine = s => s.by === 'parent';
@@ -142,7 +193,7 @@ async function parentPage(root) {
   if (!B) { off.hidden = false; return; }
   if (B.preview) $('#pl-preview').hidden = false;
   const P = JSON.parse($('#pl-data').textContent);
-  let user = null, profile = null, plans = [];
+  let user = null, profile = null, plans = [], teacher = null;
   let draft = null; // {id?, month, picked: {date: time}, dur, note, child, age}
 
   B.onUser(async u => {
@@ -150,7 +201,10 @@ async function parentPage(root) {
     if (!u) { app.hidden = true; auth.hidden = false; authCard(auth, B, 'Plan your child\'s classes for the month, cancel or book make-up classes, all in one place.'); return; }
     auth.hidden = true; app.hidden = false;
     app.innerHTML = '<p class="small">Loading your classes...</p>';
-    try { profile = await B.getProfile(u.uid); plans = await B.myPlans(u.uid); }
+    try {
+      profile = await B.getProfile(u.uid); plans = await B.myPlans(u.uid);
+      teacher = profile && profile.teacherId ? await B.getTeacher(profile.teacherId).catch(() => null) : null;
+    }
     catch (e) { app.innerHTML = `<p class="err">${esc(nice(e))}</p>`; return; }
     profile ? render() : editProfile();
   });
@@ -193,20 +247,32 @@ async function parentPage(root) {
         ${(pl.status === 'confirmed' && s.state === 'booked' && !s.makeup && new Date(s.at) > nowMs()) ? `<button type="button" class="linkbtn" data-act="cancel" data-plan="${pl.id}" data-s="${s.id}">Cancel this class</button>` : ''}</li>`;
     }).join('');
     const edit = ['requested', 'changes'].includes(pl.status);
-    return `<article class="pl-card" id="p-${pl.id}"><header><div><h3>${esc(monthName(pl.month))}</h3><p class="small">${esc(pl.child)} &middot; ${esc(pl.program)} &middot; ${esc(pl.mode)} &middot; ${pl.dur} min</p></div>${badge(pl.status)}</header>
+    return `<article class="pl-card" id="p-${pl.id}"><header><div><h3>${esc(monthName(pl.month))}</h3><p class="small">${esc(pl.child)} &middot; ${esc(pl.program)} &middot; ${esc(pl.mode)} &middot; ${pl.dur} min${pl.teacher ? ` &middot; with ${esc(pl.teacher)}` : ''}</p></div>${badge(pl.status)}</header>
       ${pl.adminNote ? `<p class="pl-note"><b>Note from RAH:</b> ${esc(pl.adminNote)}</p>` : ''}
       <ul class="sess-list">${rows}</ul>
       ${pl.status === 'confirmed' ? `<p class="small">Cancellations used this month: ${used} of ${RULES.cancels}. Cancel at least ${RULES.noticeHours / 24} days before a class.</p>` : ''}
       ${pl.status === 'confirmed' && cr.length ? `<div class="mk-box"><p><b>You can book ${cr.length} make-up class${cr.length > 1 ? 'es' : ''}.</b></p>
-        <form class="mk-form" data-plan="${pl.id}" data-for="${cr[0].id}"><label>Day<input type="date" name="date" required min="${ymd(new Date(nowMs() + 864e5))}" max="${ymd(new Date(+pl.month.slice(0, 4), +pl.month.slice(5) + 1, 0))}"></label><label>Time<select name="time">${timeOpts(pl.sessions.find(s => s.id === cr[0].id)?.time)}</select></label><button class="btn btn-sun" type="submit">Book make-up class</button></form>
+        <form class="mk-form" data-plan="${pl.id}" data-for="${cr[0].id}"><label>Day<input type="date" name="date" required min="${ymd(new Date(nowMs() + 864e5))}" max="${ymd(new Date(+pl.month.slice(0, 4), +pl.month.slice(5) + 1, 0))}"></label><label>Time<select name="time" data-dur="${pl.dur}"><option value="">Pick a day first</option></select></label><button class="btn btn-sun" type="submit">Book make-up class</button></form>
         <p class="small">Book it any day from tomorrow until the end of next month. Times are in your time zone (${esc(TZ)}).</p></div>` : ''}
+      ${pl.invoice ? invBox(pl) : ''}
       ${edit ? `<div class="row"><button type="button" class="btn btn-line" data-act="edit" data-plan="${pl.id}">Change days and times</button><button type="button" class="linkbtn" data-act="withdraw" data-plan="${pl.id}">Withdraw this request</button></div>` : ''}
     </article>`;
   }
 
+  function invBox(pl) {
+    const inv = pl.invoice;
+    return `<div class="inv-box"><div class="inv-head"><div><p class="small">Invoice ${esc(inv.no)}</p><p class="inv-amt">${inr(total(inv))}</p></div>${inv.paid ? '<span class="st st-ok">Paid, thank you</span>' : pl.payClaim ? '<span class="st st-wait">Payment being checked</span>' : '<span class="st st-wait">Due</span>'}</div>
+      <div class="row"><button type="button" class="btn btn-line" data-act="inv" data-plan="${pl.id}">Download invoice</button>
+      ${inv.paid ? '' : `<a class="btn btn-main pay-app" href="${esc(upiLink(inv))}">Pay ${inr(total(inv))} with UPI app</a><button type="button" class="btn btn-main pay-qr-btn" data-act="qr" data-plan="${pl.id}">Pay ${inr(total(inv))} by UPI QR</button>`}</div>
+      <div class="inv-qr" hidden></div>
+      ${inv.paid || pl.payClaim ? '' : `<form class="paid-form" data-plan="${pl.id}"><label>Paid already? UPI reference number <span class="opt">(optional)</span><input name="ref" inputmode="numeric" placeholder="12-digit UPI ref"></label><button class="btn btn-sun" type="submit">I have paid</button></form>`}
+      ${pl.payClaim && !inv.paid ? `<p class="small">Thanks! We will confirm your payment soon. You can also <a href="${esc(P.waPay)}" target="_blank" rel="noopener">send the screenshot on WhatsApp</a>.</p>` : ''}
+    </div>`;
+  }
   function render() {
     const shown = plans.filter(p => p.status !== 'withdrawn').sort((a, b) => b.month.localeCompare(a.month));
     app.innerHTML = top() + `
+    ${teacher ? `<section class="teacher-box"><span class="t-av" aria-hidden="true">${esc((teacher.name || '?').trim()[0])}</span><div><p class="small">${esc(profile.child)}'s teacher</p><h2 class="h3">${esc(teacher.name)}</h2>${teacher.about ? `<p>${esc(teacher.about)}</p>` : ''}<p class="small">Teaches ${esc(hoursText(teacher))}. Only times when ${esc(teacher.name.split(' ')[0])} is free are shown below, in your time zone.</p></div></section>` : `<p class="teacher-wait small">We will assign ${esc(profile.child)}'s teacher when we confirm your first request.</p>`}
     <section class="pl-box pl-plan" id="planner"></section>
     <section class="pl-mine"><h2 class="h3">Your classes</h2>${shown.length ? shown.map(planCard).join('') : '<p class="small">No classes planned yet. Pick your days above.</p>'}
     <div class="pl-rules"><h3 class="h3">How it works</h3><ul class="ticks">
@@ -231,6 +297,8 @@ async function parentPage(root) {
     draft = { id: pl.id, month: pl.month, picked: Object.fromEntries(pl.sessions.map(s => [s.date, s.time])), dur: pl.dur, note: pl.note || '', time: pl.sessions[0]?.time || '17:00' };
   }
 
+  function optsFor(date, sel) { return okTimes(teacher, date, draft ? draft.dur : 60).map(t => `<option value="${t}"${t === sel ? ' selected' : ''}>${timeLabel(t)}</option>`).join(''); }
+  function timeFor(date) { const ok = okTimes(teacher, date, draft.dur); return ok.includes(draft.time) ? draft.time : ok[0]; }
   function drawPlanner() {
     const el = $('#planner', app); if (!el) return;
     const [y, m] = draft.month.split('-').map(Number);
@@ -240,7 +308,7 @@ async function parentPage(root) {
     const months = [0, 1, 2].map(i => ym(new Date(new Date().getFullYear(), new Date().getMonth() + i, 1)));
     let cells = '<span class="cal-h">Mon</span><span class="cal-h">Tue</span><span class="cal-h">Wed</span><span class="cal-h">Thu</span><span class="cal-h">Fri</span><span class="cal-h">Sat</span><span class="cal-h">Sun</span>' + '<span></span>'.repeat(lead);
     for (let d = 1; d <= days; d++) {
-      const k = `${draft.month}-${pad(d)}`, on = k in draft.picked, past = k <= today;
+      const k = `${draft.month}-${pad(d)}`, on = k in draft.picked, past = k <= today || !okTimes(teacher, k, draft.dur).length;
       cells += `<button type="button" class="cal-d${on ? ' on' : ''}" data-day="${k}" ${past ? 'disabled' : ''} aria-pressed="${on}"><b>${d}</b>${on ? `<small>${timeLabel(draft.picked[k])}</small>` : ''}</button>`;
     }
     const picked = Object.keys(draft.picked).sort();
@@ -255,13 +323,17 @@ async function parentPage(root) {
       <div class="cal" role="group" aria-label="Days in ${esc(monthName(draft.month))}">${cells}</div>
     </div><div class="pl-side">
       <h3 class="h3">${picked.length} class${picked.length === 1 ? '' : 'es'} chosen</h3>
-      ${picked.length ? `<ul class="picked">${picked.map(k => `<li><span>${new Date(k + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</span><select data-t="${k}" aria-label="Time on ${k}">${timeOpts(draft.picked[k])}</select><button type="button" class="x" data-rm="${k}" aria-label="Remove ${k}">&times;</button></li>`).join('')}</ul>` : '<p class="small">Tap days on the calendar, or use quick pick.</p>'}
+      ${picked.length ? `<ul class="picked">${picked.map(k => `<li><span>${new Date(k + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</span><select data-t="${k}" aria-label="Time on ${k}">${optsFor(k, draft.picked[k])}</select><button type="button" class="x" data-rm="${k}" aria-label="Remove ${k}">&times;</button></li>`).join('')}</ul>` : '<p class="small">Tap days on the calendar, or use quick pick.</p>'}
       <label>Anything we should know? <span class="opt">(optional)</span><textarea id="d-note" rows="2">${esc(draft.note)}</textarea></label>
       <p class="err" id="d-err" hidden></p>
       <button type="button" class="btn btn-main" id="d-send"${picked.length ? '' : ' disabled'}>${draft.id ? 'Update my request' : 'Send my request'}</button>
     </div></div>`}`;
     const t = $('#d-time', el); if (t) t.onchange = () => { draft.time = t.value; };
-    const du = $('#d-dur', el); if (du) du.onchange = () => { draft.dur = +du.value; };
+    const du = $('#d-dur', el); if (du) du.onchange = () => {
+      draft.dur = +du.value;
+      for (const k of Object.keys(draft.picked)) { if (!fits(teacher, k, draft.picked[k], draft.dur)) { const nt = timeFor(k); nt ? draft.picked[k] = nt : delete draft.picked[k]; } }
+      drawPlanner();
+    };
     const no = $('#d-note', el); if (no) no.oninput = () => { draft.note = no.value; };
   }
 
@@ -272,7 +344,7 @@ async function parentPage(root) {
     btn.disabled = true;
     try {
       if (draft.id) await B.updatePlan(draft.id, base);
-      else await B.addPlan({ ...base, uid: user.uid, adminNote: '', created: base.updated });
+      else await B.addPlan({ ...base, uid: user.uid, adminNote: '', created: base.updated, teacherId: teacher ? teacher.id : '', teacher: teacher ? teacher.name : '' });
     } catch (x) { err.textContent = nice(x); err.hidden = false; btn.disabled = false; return; }
     notify(`${draft.id ? 'Updated' : 'New'} class plan: ${profile.child}, ${monthName(draft.month)}`, sessions.map(s => when(s.at) + ` (IST ${ist(s.at)})`).join('\n') + (draft.note ? '\nNote: ' + draft.note : ''));
     draft = null; await reload();
@@ -299,16 +371,22 @@ async function parentPage(root) {
     if (a === 'profile') return editProfile();
     if (a === 'home') return render();
     if (b.dataset.month) { newDraft(b.dataset.month); return drawPlanner(); }
-    if (b.dataset.day) { const k = b.dataset.day; k in draft.picked ? delete draft.picked[k] : draft.picked[k] = draft.time; return drawPlanner(); }
+    if (b.dataset.day) { const k = b.dataset.day; k in draft.picked ? delete draft.picked[k] : draft.picked[k] = timeFor(k); return drawPlanner(); }
     if (b.dataset.wd) {
       const [y, m] = draft.month.split('-').map(Number), today = ymd(new Date());
-      for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) { const dt = new Date(y, m - 1, d); if (dt.getDay() === +b.dataset.wd && ymd(dt) > today) draft.picked[ymd(dt)] = draft.time; }
+      for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) { const dt = new Date(y, m - 1, d); if (dt.getDay() === +b.dataset.wd && ymd(dt) > today && timeFor(ymd(dt))) draft.picked[ymd(dt)] = timeFor(ymd(dt)); }
       return drawPlanner();
     }
     if (b.dataset.clear) { draft.picked = {}; return drawPlanner(); }
     if (b.dataset.rm) { delete draft.picked[b.dataset.rm]; return drawPlanner(); }
     if (b.id === 'd-send') return sendDraft();
     const pl = plans.find(p => p.id === b.dataset.plan);
+    if (a === 'inv' && pl) return openInvoice(pl);
+    if (a === 'qr' && pl) {
+      const box = b.closest('.inv-box').querySelector('.inv-qr');
+      if (box.hidden) { box.innerHTML = `<div class="qr">${await qrSvg(upiLink(pl.invoice))}</div><p class="small">Scan with GPay, PhonePe, Paytm or any UPI app. Paying to ${esc(PAY.payee)} (${esc(PAY.vpa)}).</p>`; }
+      box.hidden = !box.hidden; return;
+    }
     if (a === 'edit' && pl) { loadDraft(pl); drawPlanner(); return $('#planner', app).scrollIntoView({ behavior: 'smooth' }); }
     if (a === 'withdraw' && pl) {
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to withdraw'; return; }
@@ -325,13 +403,27 @@ async function parentPage(root) {
     }
   });
   app.addEventListener('change', e => {
+    const dIn = e.target.closest('.mk-form [name=date]');
+    if (dIn) {
+      const sel = dIn.form.elements.time, ok = okTimes(teacher, dIn.value, +sel.dataset.dur);
+      sel.innerHTML = ok.length ? ok.map(t => `<option value="${t}">${timeLabel(t)}</option>`).join('') : `<option value="">${teacher ? esc(teacher.name.split(' ')[0]) + ' does not teach on this day' : 'No times'}</option>`;
+      return;
+    }
     const s = e.target.closest('select[data-t]'); if (s) { draft.picked[s.dataset.t] = s.value; drawPlanner(); }
   });
   app.addEventListener('submit', async e => {
+    const pf = e.target.closest('.paid-form');
+    if (pf) {
+      e.preventDefault();
+      const pl = plans.find(p => p.id === pf.dataset.plan), ref = pf.elements.ref.value.replace(/[^\w]/g, '').slice(0, 30);
+      try { await B.updatePlan(pl.id, { payClaim: { ref, at: new Date().toISOString() }, updated: new Date().toISOString() }); } catch (x) { return flash(nice(x)); }
+      notify(`Payment made: ${pl.invoice.no} ${inr(total(pl.invoice))}`, `${pl.child}, ${monthName(pl.month)}. UPI reference: ${ref || 'not given'}`);
+      await reload(); return flash('Thank you! We will check and confirm your payment.');
+    }
     const f = e.target.closest('.mk-form'); if (!f) return;
     e.preventDefault();
     const pl = plans.find(p => p.id === f.dataset.plan), date = f.elements.date.value, time = f.elements.time.value;
-    if (!date || date < f.elements.date.min || date > f.elements.date.max) { f.elements.date.classList.add('bad'); return; }
+    if (!date || !time || date < f.elements.date.min || date > f.elements.date.max) { f.elements.date.classList.add('bad'); return; }
     const at = new Date(`${date}T${time}:00`).toISOString();
     const s = { id: sid(), date, time, at, state: 'booked', by: 'parent', makeup: true, makeupFor: f.dataset.for, bookedAt: new Date().toISOString() };
     try { await B.updatePlan(pl.id, { sessions: [...pl.sessions, s], updated: s.bookedAt }); } catch (x) { return flash(nice(x)); }
@@ -345,68 +437,129 @@ async function adminPage(root) {
   const B = await backend().catch(() => null);
   if (!B) { root.innerHTML = '<p>The parent login is not switched on yet. Add the Firebase settings in src/build.py (see firebase/SETUP.md).</p>'; return; }
   const admins = (CFG.admins || []).map(s => s.toLowerCase());
-  let month = ym(new Date()), plans = [], view = 'plans';
+  let month = ym(new Date()), plans = [], teachers = [], view = 'plans', who = null;
   B.onUser(u => {
+    who = u;
     if (!u) return authCard(root, B, 'For the Raise at Home team only.');
     if (!B.preview && (!admins.includes((u.email || '').toLowerCase()) || !u.verified)) {
       root.innerHTML = `<p>${esc(u.email)} is not on the team list${u.verified ? '' : ', or the email is not verified yet'}. <button type="button" class="linkbtn" id="ad-out">Log out</button></p>`;
       $('#ad-out', root).onclick = () => B.logout(); return;
     }
-    load(u);
+    load();
   });
-  async function load(u) {
+  async function load() {
     root.innerHTML = '<p class="small">Loading...</p>';
-    try { plans = await B.monthPlans(month); } catch (e) { root.innerHTML = `<p class="err">${esc(nice(e))}</p>`; return; }
-    draw(u);
+    try { [plans, teachers] = await Promise.all([B.monthPlans(month), B.teachers()]); } catch (e) { root.innerHTML = `<p class="err">${esc(nice(e))}</p>`; return; }
+    teachers.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    draw();
   }
-  function waLink(p, text) { return 'https://wa.me/' + String(p.phone || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(text); }
-  function draw(u) {
+  const waLink = (p, text) => 'https://wa.me/' + String(p.phone || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(text);
+  // founder's desk numbering: INVRAH + MM + YYYY + running number, e.g. INVRAH12202603
+  const nextNo = m => { const used = plans.map(p => p.invoice?.no || '').filter(n => n.startsWith(`INVRAH${m.slice(5)}${m.slice(0, 4)}`)).map(n => +n.slice(12) || 0); return `INVRAH${m.slice(5)}${m.slice(0, 4)}${pad(Math.max(0, ...used) + 1)}`; };
+  const tName = id => (teachers.find(t => t.id === id) || {}).name || '';
+  function flags(p) {
+    const f = [];
+    const pc = (p.sessions || []).filter(s => s.state === 'cancelled' && s.by === 'parent');
+    if (pc.length > RULES.cancels) f.push(`${pc.length} cancellations (limit ${RULES.cancels})`);
+    for (const s of pc) if (new Date(s.at) - new Date(s.cancelledAt) < RULES.noticeHours * 3600e3) f.push(`Late cancel: ${ist(s.at)}`);
+    return f;
+  }
+  function clashes(all) {
+    const out = new Set(), live = all.filter(x => x.s.state === 'booked' && x.p.teacherId);
+    for (let a = 0; a < live.length; a++) for (let b = a + 1; b < live.length; b++) {
+      const A = live[a], Bx = live[b];
+      if (A.p.teacherId !== Bx.p.teacherId) continue;
+      const a0 = +new Date(A.s.at), b0 = +new Date(Bx.s.at);
+      if (a0 < b0 + Bx.p.dur * 6e4 && b0 < a0 + A.p.dur * 6e4) { out.add(A.s.id); out.add(Bx.s.id); }
+    }
+    return out;
+  }
+  function card(p, clash) {
+    const ss = sortS(p.sessions || []), fl = flags(p), inv = p.invoice, held = ss.filter(s => s.state === 'booked').length;
+    return `<article class="pl-card" data-id="${p.id}"><header><div><h3>${esc(p.child)} <small>(age ${esc(p.age)})</small></h3>
+      <p class="small">${esc(p.program)} &middot; ${esc(p.mode)} &middot; ${p.dur} min &middot; ${held} classes booked</p>
+      <p class="small">${esc(p.parent)} &middot; <a href="${esc(waLink(p, `Hi ${p.parent}, this is Raise at Home about ${p.child}'s classes in ${monthName(p.month)}.`))}" target="_blank" rel="noopener">WhatsApp ${esc(p.phone)}</a> &middot; ${esc(p.email)} &middot; ${esc(p.place)} &middot; parent's time zone ${esc(p.tz)}</p></div>${badge(p.status)}</header>
+      <label class="inline">Teacher <select data-teacher>${['<option value="">Not assigned yet</option>'].concat(teachers.map(t => `<option value="${t.id}"${t.id === p.teacherId ? ' selected' : ''}>${esc(t.name)}</option>`)).join('')}</select></label>
+      ${fl.length ? `<p class="pl-flag">${fl.map(esc).join('<br>')}</p>` : ''}
+      ${p.note ? `<p class="pl-note"><b>Parent's note:</b> ${esc(p.note)}</p>` : ''}
+      <table class="ad-t"><thead><tr><th>India time (IST)</th><th>Parent's time</th><th>Status</th><th></th></tr></thead><tbody>
+      ${ss.map(s => `<tr class="${s.state === 'cancelled' ? 'gone' : ''}"><td>${esc(ist(s.at))}${clash.has(s.id) ? ' <b class="clash">Teacher clash</b>' : ''}</td><td>${esc(when(s.at, p.tz))}</td><td>${s.state === 'cancelled' ? `Cancelled by ${s.by === 'rah' ? 'RAH' : 'parent'}${s.cancelledAt ? ' on ' + esc(ist(s.cancelledAt)) : ''}` : s.makeup ? 'Make-up' : 'Booked'}</td>
+        <td>${s.state === 'booked' ? `<button type="button" class="linkbtn" data-rc="${s.id}">Cancel (by RAH)</button>` : ''}</td></tr>`).join('')}</tbody></table>
+      <label>Note to parent <span class="opt">(shown on their page)</span><input data-note value="${esc(p.adminNote)}"></label>
+      <div class="row">${p.status !== 'confirmed' ? '<button type="button" class="btn btn-main" data-st="confirmed">Confirm</button>' : ''}<button type="button" class="btn btn-line" data-st="changes">Ask for changes</button><button type="button" class="btn btn-line" data-st="save">Save note</button>
+      <a class="btn btn-line" target="_blank" rel="noopener" href="${esc(waLink(p, `Hi ${p.parent}, ${p.child}'s classes for ${monthName(p.month)} are confirmed. You can see them, cancel (up to ${RULES.cancels} a month, ${RULES.noticeHours / 24} days ahead), book make-up classes and pay at ${location.origin + location.pathname.replace(/admin\.html$/, 'my-classes.html')}`))}">Send confirmation on WhatsApp</a></div>
+      <div class="inv-adm"><h4>Invoice for ${esc(monthName(p.month))}${inv ? ` &middot; ${esc(inv.no)} &middot; ${inv.paid ? '<span class="st st-ok">Paid</span>' : '<span class="st st-wait">Due</span>'}` : ''}</h4>
+        <div class="inv-f"><label>Invoice no.<input data-no value="${esc(inv?.no ?? nextNo(p.month))}"></label><label>Rate per class (&#8377;)<input data-rate inputmode="decimal" value="${esc(inv?.rate ?? '')}"></label><label>Qty (classes)<input data-cls inputmode="numeric" value="${esc(inv?.classes ?? held)}"></label><label>GST %<input data-gst inputmode="decimal" value="${esc(inv?.gstRate ?? CFG.gst ?? 18)}"></label></div>
+        <label>Line under the subject <span class="opt">(optional)</span><input data-invnote value="${esc(inv?.note ?? '')}" placeholder="${esc(`${p.mode} classes for ${new Date(p.month + '-01T12:00').toLocaleDateString('en-US', { month: 'short' })} (Beginner)`)}"></label>
+        ${inv ? `<p class="small">Subtotal ${inr(inv.amount)} + GST ${inr(total(inv) - inv.amount)} = <b>${inr(total(inv))}</b></p>` : ''}
+        ${p.payClaim ? `<p class="pl-note">Parent says paid on ${esc(ist(p.payClaim.at))}${p.payClaim.ref ? `, UPI reference ${esc(p.payClaim.ref)}` : ''}. Check the bank, then mark it paid.</p>` : ''}
+        <div class="row"><button type="button" class="btn btn-line" data-inv="save">${inv ? 'Update invoice' : 'Create invoice'}</button>${inv ? `<button type="button" class="btn ${inv.paid ? 'btn-line' : 'btn-main'}" data-inv="${inv.paid ? 'unpaid' : 'paid'}">${inv.paid ? 'Mark as not paid' : 'Mark as paid'}</button><button type="button" class="linkbtn" data-inv="view">View invoice</button>` : ''}</div></div>
+    </article>`;
+  }
+  function teacherForm(t) {
+    t = t || { days: [1, 2, 3, 4, 5], start: '15:00', end: '20:00' };
+    return `<form class="pl-card t-form" data-tid="${t.id || ''}"><div class="two"><label>Name<input name="name" required value="${esc(t.name)}"></label><label>Short intro for parents <span class="opt">(optional)</span><input name="about" value="${esc(t.about)}" placeholder="e.g. 8 years teaching phonics and storytelling"></label></div>
+      <fieldset class="days"><legend>Teaches on (India time)</legend>${[1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" name="d" value="${d}"${(t.days || []).includes(d) ? ' checked' : ''}> ${WD[d]}</label>`).join('')}</fieldset>
+      <div class="two"><label>From (IST)<input type="time" name="start" value="${esc(t.start)}" step="1800"></label><label>Until (IST)<input type="time" name="end" value="${esc(t.end)}" step="1800"></label></div>
+      <div class="row"><button class="btn btn-main" type="submit">${t.id ? 'Save' : 'Add teacher'}</button></div></form>`;
+  }
+  function draw() {
     const live = plans.filter(p => p.status !== 'withdrawn').sort((a, b) => (a.status === 'requested' ? 0 : 1) - (b.status === 'requested' ? 0 : 1) || a.child.localeCompare(b.child));
     const months = [-1, 0, 1, 2].map(i => ym(new Date(new Date().getFullYear(), new Date().getMonth() + i, 1)));
     const all = live.flatMap(p => (p.sessions || []).map(s => ({ p, s }))).sort((a, b) => a.s.at.localeCompare(b.s.at));
-    const flags = p => {
-      const f = [];
-      const pc = (p.sessions || []).filter(s => s.state === 'cancelled' && s.by === 'parent');
-      if (pc.length > RULES.cancels) f.push(`${pc.length} cancellations (limit ${RULES.cancels})`);
-      for (const s of pc) if (new Date(s.at) - new Date(s.cancelledAt) < RULES.noticeHours * 3600e3) f.push(`Late cancel: ${ist(s.at)}`);
-      return f;
-    };
-    const card = p => {
-      const ss = sortS(p.sessions || []), fl = flags(p);
-      return `<article class="pl-card" data-id="${p.id}"><header><div><h3>${esc(p.child)} <small>(age ${esc(p.age)})</small></h3>
-        <p class="small">${esc(p.program)} &middot; ${esc(p.mode)} &middot; ${p.dur} min &middot; ${ss.filter(s => s.state === 'booked').length} classes booked</p>
-        <p class="small">${esc(p.parent)} &middot; <a href="${esc(waLink(p, `Hi ${p.parent}, this is Raise at Home about ${p.child}'s classes in ${monthName(p.month)}.`))}" target="_blank" rel="noopener">WhatsApp ${esc(p.phone)}</a> &middot; ${esc(p.email)} &middot; ${esc(p.place)} &middot; parent's time zone ${esc(p.tz)}</p></div>${badge(p.status)}</header>
-        ${fl.length ? `<p class="pl-flag">${fl.map(esc).join('<br>')}</p>` : ''}
-        ${p.note ? `<p class="pl-note"><b>Parent's note:</b> ${esc(p.note)}</p>` : ''}
-        <table class="ad-t"><thead><tr><th>India time (IST)</th><th>Parent's time</th><th>Status</th><th></th></tr></thead><tbody>
-        ${ss.map(s => `<tr class="${s.state === 'cancelled' ? 'gone' : ''}"><td>${esc(ist(s.at))}</td><td>${esc(when(s.at, p.tz))}</td><td>${s.state === 'cancelled' ? `Cancelled by ${s.by === 'rah' ? 'RAH' : 'parent'}${s.cancelledAt ? ' on ' + esc(ist(s.cancelledAt)) : ''}` : s.makeup ? 'Make-up' : 'Booked'}</td>
-          <td>${s.state === 'booked' ? `<button type="button" class="linkbtn" data-rc="${s.id}">Cancel (by RAH)</button>` : ''}</td></tr>`).join('')}</tbody></table>
-        <label>Note to parent <span class="opt">(shown on their page)</span><input data-note value="${esc(p.adminNote)}"></label>
-        <div class="row">${p.status !== 'confirmed' ? '<button type="button" class="btn btn-main" data-st="confirmed">Confirm</button>' : ''}<button type="button" class="btn btn-line" data-st="changes">Ask for changes</button><button type="button" class="btn btn-line" data-st="save">Save note</button>
-        <a class="btn btn-line" target="_blank" rel="noopener" href="${esc(waLink(p, `Hi ${p.parent}, ${p.child}'s classes for ${monthName(p.month)} are confirmed. You can see them, cancel (up to ${RULES.cancels} a month, ${RULES.noticeHours / 24} days ahead) and book make-up classes at ${location.origin + location.pathname.replace(/admin\.html$/, 'my-classes.html')}`))}">Send confirmation on WhatsApp</a></div></article>`;
-    };
-    root.innerHTML = `<div class="pl-top"><p>Team view &middot; ${esc(u.email)}${B.preview ? ' (preview data)' : ''}</p><button type="button" class="linkbtn" id="ad-out">Log out</button></div>
+    const clash = clashes(all);
+    let body;
+    if (view === 'teachers') body = `<p class="small">Each parent sees only their own child's teacher, and can only pick times inside that teacher's hours. Teacher names are never listed publicly.</p>${teachers.map(teacherForm).join('')}<h3 class="h3">Add a teacher</h3>${teacherForm(null)}`;
+    else if (view === 'day') body = `<table class="ad-t"><thead><tr><th>India time (IST)</th><th>Child</th><th>Teacher</th><th>Program</th><th>Mode</th><th>Status</th></tr></thead><tbody>${all.map(({ p, s }) => `<tr class="${s.state === 'cancelled' ? 'gone' : ''}"><td>${esc(ist(s.at))}${clash.has(s.id) ? ' <b class="clash">Clash</b>' : ''}</td><td>${esc(p.child)}</td><td>${esc(tName(p.teacherId) || '-')}</td><td>${esc(p.program)}</td><td>${esc(p.mode)}</td><td>${s.state === 'cancelled' ? 'Cancelled' : s.makeup ? 'Make-up' : STATUS[p.status]?.[0]}</td></tr>`).join('')}</tbody></table>`;
+    else body = live.length ? live.map(p => card(p, clash)).join('') : '<p class="small">No requests for this month yet.</p>';
+    root.innerHTML = `<div class="pl-top"><p>Team view &middot; ${esc(who.email)}${B.preview ? ' (preview data)' : ''}</p><button type="button" class="linkbtn" id="ad-out">Log out</button></div>
     <div class="chips">${months.map(m => `<button type="button" class="chip${m === month ? ' on' : ''}" data-m="${m}">${esc(monthName(m))}</button>`).join('')}</div>
-    <div class="chips"><button type="button" class="chip${view === 'plans' ? ' on' : ''}" data-v="plans">By child (${live.length})</button><button type="button" class="chip${view === 'day' ? ' on' : ''}" data-v="day">Day by day (${all.filter(x => x.s.state === 'booked').length} classes)</button><button type="button" class="chip" data-csv="1">Download CSV</button></div>
-    ${view === 'plans' ? (live.length ? live.map(card).join('') : '<p class="small">No requests for this month yet.</p>') :
-      `<table class="ad-t"><thead><tr><th>India time (IST)</th><th>Child</th><th>Program</th><th>Mode</th><th>Status</th></tr></thead><tbody>${all.map(({ p, s }) => `<tr class="${s.state === 'cancelled' ? 'gone' : ''}"><td>${esc(ist(s.at))}</td><td>${esc(p.child)}</td><td>${esc(p.program)}</td><td>${esc(p.mode)}</td><td>${s.state === 'cancelled' ? 'Cancelled' : s.makeup ? 'Make-up' : STATUS[p.status]?.[0]}</td></tr>`).join('')}</tbody></table>`}`;
+    <div class="chips"><button type="button" class="chip${view === 'plans' ? ' on' : ''}" data-v="plans">By child (${live.length})</button><button type="button" class="chip${view === 'day' ? ' on' : ''}" data-v="day">Day by day (${all.filter(x => x.s.state === 'booked').length} classes)</button><button type="button" class="chip${view === 'teachers' ? ' on' : ''}" data-v="teachers">Teachers (${teachers.length})</button><button type="button" class="chip" data-csv="1">Download CSV</button></div>
+    ${body}`;
     $('#ad-out', root).onclick = () => B.logout();
+    root.onsubmit = async e => {
+      const f = e.target.closest('.t-form'); if (!f) return; e.preventDefault();
+      const d = { name: f.elements.name.value.trim(), about: f.elements.about.value.trim(), days: [...f.querySelectorAll('[name=d]:checked')].map(x => +x.value), start: f.elements.start.value || '09:00', end: f.elements.end.value || '20:00' };
+      if (!d.name) return f.elements.name.classList.add('bad');
+      try { await B.saveTeacher(f.dataset.tid || null, d); } catch (x) { return alertIn(f, nice(x)); }
+      load();
+    };
+    root.onchange = async e => {
+      const sel = e.target.closest('[data-teacher]'); if (!sel) return;
+      const c = sel.closest('.pl-card'), p = plans.find(x => x.id === c.dataset.id), id = sel.value;
+      try {
+        await B.setParentTeacher(p.uid, id);
+        for (const q of plans.filter(x => x.uid === p.uid && x.child === p.child)) await B.updatePlan(q.id, { teacherId: id, teacher: tName(id) });
+      } catch (x) { return alertIn(c, nice(x)); }
+      load();
+    };
     root.onclick = async e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.m) { month = b.dataset.m; return load(u); }
-      if (b.dataset.v) { view = b.dataset.v; return draw(u); }
+      if (b.dataset.m) { month = b.dataset.m; return load(); }
+      if (b.dataset.v) { view = b.dataset.v; return draw(); }
       if (b.dataset.csv) {
-        const rows = [['IST', 'Parent time', 'Child', 'Age', 'Program', 'Mode', 'Minutes', 'Status', 'Parent', 'WhatsApp', 'Email']].concat(all.map(({ p, s }) => [ist(s.at), when(s.at, p.tz), p.child, p.age, p.program, p.mode, p.dur, s.state === 'cancelled' ? 'Cancelled' : s.makeup ? 'Make-up' : p.status, p.parent, p.phone, p.email]));
+        const rows = [['IST', 'Parent time', 'Child', 'Age', 'Teacher', 'Program', 'Mode', 'Minutes', 'Status', 'Parent', 'WhatsApp', 'Email', 'Invoice', 'Amount', 'Paid']].concat(all.map(({ p, s }) => [ist(s.at), when(s.at, p.tz), p.child, p.age, tName(p.teacherId), p.program, p.mode, p.dur, s.state === 'cancelled' ? 'Cancelled' : s.makeup ? 'Make-up' : p.status, p.parent, p.phone, p.email, p.invoice?.no, p.invoice?.amount, p.invoice ? (p.invoice.paid ? 'Yes' : 'No') : '']));
         const csv = rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""').replace(/^[=+\-@]/, "'$&") + '"').join(',')).join('\n');
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `rah-classes-${month}.csv`; a.click(); return;
       }
-      const c = b.closest('.pl-card'); if (!c) return;
-      const p = plans.find(x => x.id === c.dataset.id), note = $('[data-note]', c).value.trim();
-      const patch = { adminNote: note, updated: new Date().toISOString() };
-      if (b.dataset.st && b.dataset.st !== 'save') patch.status = b.dataset.st;
-      if (b.dataset.rc) patch.sessions = p.sessions.map(s => s.id === b.dataset.rc ? { ...s, state: 'cancelled', by: 'rah', cancelledAt: patch.updated } : s);
+      const c = b.closest('.pl-card'); if (!c || !c.dataset.id) return;
+      const p = plans.find(x => x.id === c.dataset.id), now = new Date().toISOString();
+      if (b.dataset.inv === 'view') return openInvoice(p);
+      let patch;
+      if (b.dataset.inv === 'save') {
+        const num = sel => parseFloat($(sel, c).value.replace(/[^\d.]/g, '')) || 0;
+        const rate = num('[data-rate]'), classes = num('[data-cls]'), gstRate = num('[data-gst]'), amount = Math.round(rate * classes * 100) / 100;
+        const no = $('[data-no]', c).value.trim();
+        if (!amount || !no) return alertIn(c, 'Enter the invoice number, rate and number of classes.');
+        patch = { invoice: { ...(p.invoice || { issued: now, paid: false }), no, rate, classes, gstRate, amount, total: Math.round(amount * (1 + gstRate / 100) * 100) / 100, note: $('[data-invnote]', c).value.trim() }, updated: now };
+      } else if (b.dataset.inv) patch = { invoice: { ...p.invoice, paid: b.dataset.inv === 'paid', paidOn: b.dataset.inv === 'paid' ? now : '' }, updated: now };
+      else {
+        patch = { adminNote: $('[data-note]', c).value.trim(), updated: now };
+        if (b.dataset.st && b.dataset.st !== 'save') patch.status = b.dataset.st;
+        if (b.dataset.rc) patch.sessions = p.sessions.map(s => s.id === b.dataset.rc ? { ...s, state: 'cancelled', by: 'rah', cancelledAt: now } : s);
+      }
       try { await B.updatePlan(p.id, patch); } catch (x) { return alertIn(c, nice(x)); }
-      load(u);
+      load();
     };
   }
   function alertIn(c, t) { const p = document.createElement('p'); p.className = 'err'; p.textContent = t; c.append(p); }

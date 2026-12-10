@@ -34,6 +34,8 @@ CANCELS_PER_MONTH = 2
 NOTICE_HOURS = 48
 # Times parents can pick, in their own time zone: from START to END o'clock every STEP minutes.
 SLOTS = {"start": 7, "end": 21, "step": 30}
+# Default GST % on monthly invoices (editable per invoice on the team page). Invoice layout: src/invoice-template.html
+GST_RATE = 18
 PHONE = "+91 79837 55846"
 INSTA = "https://www.instagram.com/raiseathome/"
 VIDEO = "https://www.instagram.com/p/DdFrky3TSDR/"
@@ -43,7 +45,7 @@ IG_BTN = f'<a class="btn btn-ig" href="{INSTA}" target="_blank" rel="noopener">{
 E = html.escape
 import hashlib
 _here = os.path.dirname(os.path.abspath(__file__))
-VER = hashlib.sha1(b"".join(open(os.path.join(_here, f), "rb").read() for f in ("site.css", "site.js", "parent.js", "content.py", "build.py"))).hexdigest()[:8]
+VER = hashlib.sha1(b"".join(open(os.path.join(_here, f), "rb").read() for f in ("site.css", "site.js", "parent.js", "invoice-template.html", "content.py", "build.py"))).hexdigest()[:8]
 
 def upi(label, amt):
     q = urllib.parse.urlencode({"pa": VPA, "pn": PAYEE, "am": f"{amt:.2f}", "cu": "INR",
@@ -424,7 +426,7 @@ def parent_terms():
 <section class="band"><div class="wrap prose"><p class="lead">{E(C.PARENT_TERMS_INTRO)}</p>{"".join(out)}<p>Teachers follow their own <a href="teacher-terms.html">terms and conditions</a>. Questions? WhatsApp or call {PHONE}.</p></div></section>'''
 
 def my_classes():
-    data = {"programs": [n for _, n, _, _ in PROGRAMS] + ["Counselling"], "wa": wa("Hi RAH, I need help with my child's class schedule.")}
+    data = {"programs": [n for _, n, _, _ in PROGRAMS] + ["Counselling"], "wa": wa("Hi RAH, I need help with my child's class schedule."), "waPay": wa("Hi RAH, I have paid my monthly invoice. Sharing the screenshot.")}
     return f'''<section class="pagehead"><div class="wrap"><h1>My classes</h1><p class="lead">Log in to plan your child's classes for the month, cancel a class or book a make-up class.</p></div></section>
 <section class="band"><div class="wrap" id="parent-login">
 <p class="pl-preview" id="pl-preview" hidden>Preview mode: nothing here is sent to Raise at Home. Details are kept only in this browser.</p>
@@ -449,23 +451,31 @@ service cloud.firestore {
     function mine() { return signedIn() && resource.data.uid == request.auth.uid; }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
+    // a parent edits their own details, but only the team sets their teacher
     match /parents/{uid} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
-      allow read: if isAdmin();
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid && !('teacherId' in request.resource.data);
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid && !changed().hasAny(['teacherId']));
+    }
+    // a parent can read only the teacher assigned to them
+    match /teachers/{tid} {
+      allow read: if isAdmin() || (signedIn()
+        && get(/databases/$(db)/documents/parents/$(request.auth.uid)).data.get('teacherId', '') == tid);
+      allow write: if isAdmin();
     }
     match /plans/{id} {
       allow read: if isAdmin() || mine();
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'requested' && request.resource.data.adminNote == ''
-        && request.resource.data.sessions.size() <= 31;
+        && request.resource.data.sessions.size() <= 31 && !('invoice' in request.resource.data);
       // a parent edits a request until RAH confirms it (it goes back to 'requested'), or withdraws it
       allow update: if mine() && resource.data.status in ['requested', 'changes']
         && request.resource.data.status in ['requested', 'withdrawn']
-        && !changed().hasAny(['uid', 'adminNote', 'created']) && request.resource.data.sessions.size() <= 31;
+        && !changed().hasAny(['uid', 'adminNote', 'created', 'teacherId', 'teacher', 'invoice', 'payClaim']) && request.resource.data.sessions.size() <= 31;
       // after confirmation a parent may only change sessions (cancel, book make-up); limits are checked
       // on the page and any late or extra cancellation is flagged on the team page
       allow update: if mine() && resource.data.status == 'confirmed'
-        && changed().hasOnly(['sessions', 'updated']) && request.resource.data.sessions.size() <= resource.data.sessions.size() + 1
+        && changed().hasOnly(['sessions', 'updated', 'payClaim']) && request.resource.data.sessions.size() <= resource.data.sessions.size() + 1
         && request.resource.data.sessions.size() <= 31 + CANCELS;
       allow update: if isAdmin();
       allow delete: if false;
@@ -486,12 +496,14 @@ def main():
     shutil.copy(os.path.join(HERE, "site.css"), os.path.join(OUT, "css", "site.css"))
     shutil.copy(os.path.join(HERE, "site.js"), os.path.join(OUT, "js", "site.js"))
     shutil.copy(os.path.join(HERE, "parent.js"), os.path.join(OUT, "js", "parent.js"))
+    shutil.copy(os.path.join(HERE, "vendor", "qrcode.mjs"), os.path.join(OUT, "js", "qrcode.mjs"))
+    shutil.copy(os.path.join(HERE, "invoice-template.html"), os.path.join(OUT, "invoice-template.html"))
     os.makedirs(os.path.join(ROOT, "firebase"), exist_ok=True)
     with open(os.path.join(ROOT, "firebase", "firestore.rules"), "w") as fh:
         fh.write(RULES_TPL.replace("ADMINS", ", ".join(json.dumps(e.lower()) for e in ADMIN_EMAILS)).replace("CANCELS", str(CANCELS_PER_MONTH)))
     with open(os.path.join(OUT, "js", "chat-data.js"), "w") as fh:
         fh.write("window.RAH_FORMS=" + json.dumps({"key": FORM_KEY, "sheet": SHEET_URL}) + ";\n")
-        fh.write("window.RAH_FB=" + json.dumps({"config": FIREBASE, "admins": ADMIN_EMAILS, "rules": {"cancels": CANCELS_PER_MONTH, "noticeHours": NOTICE_HOURS}, "slots": SLOTS}) + ";\n")
+        fh.write("window.RAH_FB=" + json.dumps({"config": FIREBASE, "admins": ADMIN_EMAILS, "rules": {"cancels": CANCELS_PER_MONTH, "noticeHours": NOTICE_HOURS}, "slots": SLOTS, "pay": {"vpa": VPA, "payee": PAYEE}, "gst": GST_RATE, "ver": VER}) + ";\n")
         fh.write("window.RAH_FAQ=" + json.dumps([{"q": q, "k": k, "a": a} for q, k, a in C.FAQ], ensure_ascii=False) + ";\n")
     os.makedirs(os.path.join(OUT, "media"))
     for m in ("founder-intro.mp4", "founder-intro-poster.jpg"):
