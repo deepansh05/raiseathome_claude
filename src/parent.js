@@ -52,6 +52,8 @@ async function firebaseBackend(cfg) {
     monthPlans: month => list(F.query(F.collection(db, 'plans'), F.where('month', '==', month))),
     addPlan: async d => (await F.addDoc(F.collection(db, 'plans'), d)).id,
     updatePlan: (id, d) => F.updateDoc(F.doc(db, 'plans', id), d),
+    setPlan: (id, d) => F.setDoc(F.doc(db, 'plans', id), d, { merge: true }),
+    allParents: () => list(F.collection(db, 'parents')),
     getTeacher: async id => { const s = await F.getDoc(F.doc(db, 'teachers', id)); return s.exists() ? { id, ...s.data() } : null; },
     teachers: () => list(F.collection(db, 'teachers')),
     saveTeacher: async (id, d) => { if (id) { await F.setDoc(F.doc(db, 'teachers', id), d, { merge: true }); return id; } return (await F.addDoc(F.collection(db, 'teachers'), d)).id; },
@@ -78,6 +80,8 @@ function previewBackend() {
     monthPlans: async m => Object.entries(load().plans).map(([id, p]) => ({ id, ...p })).filter(p => p.month === m),
     addPlan: async d => { const db = load(), id = sid(); db.plans[id] = d; save(db); return id; },
     updatePlan: async (id, d) => { const db = load(); db.plans[id] = { ...db.plans[id], ...d }; save(db); },
+    setPlan: async (id, d) => { const db = load(); db.plans[id] = { ...db.plans[id], ...d }; save(db); },
+    allParents: async () => Object.entries(load().parents).map(([id, p]) => ({ id, ...p })),
     getTeacher: async id => { const t = load().teachers[id]; return t ? { id, ...t } : null; },
     teachers: async () => Object.entries(load().teachers).map(([id, t]) => ({ id, ...t })),
     saveTeacher: async (id, d) => { const db = load(); id = id || sid(); db.teachers[id] = { ...db.teachers[id], ...d }; save(db); return id; },
@@ -256,7 +260,7 @@ async function parentPage(root) {
     const edit = ['requested', 'changes'].includes(pl.status);
     return `<article class="pl-card" id="p-${pl.id}"><header><div><h3>${esc(monthName(pl.month))}</h3><p class="small">${esc(pl.child)} &middot; ${esc(pl.program)} &middot; ${esc(pl.mode)} &middot; ${pl.dur} min${pl.teacher ? ` &middot; with ${esc(pl.teacher)}` : ''}</p></div>${badge(pl.status)}</header>
       ${pl.adminNote ? `<p class="pl-note"><b>Note from RAH:</b> ${esc(pl.adminNote)}</p>` : ''}
-      <ul class="sess-list">${rows}</ul>
+      ${ss.length ? `<ul class="sess-list">${rows}</ul>` : pl.sessionsPaid ? `<p>${pl.sessionsPaid} classes paid for this month.</p>` : ''}
       ${pl.status === 'confirmed' ? `<p class="small">Cancellations used this month: ${used} of ${RULES.cancels}. Cancel at least ${RULES.noticeHours / 24} days before a class. Classes RAH cancels do not count, and you always get a make-up for them.</p>` : ''}
       ${pl.status === 'confirmed' && cr.length ? mkBox(pl, cr) : ''}
       ${pl.invoice ? invBox(pl) : ''}
@@ -456,7 +460,7 @@ async function parentPage(root) {
 async function adminPage(root) {
   const B = await backend().catch(() => null);
   if (!B) { root.innerHTML = '<p>The parent login is not switched on yet. Add the Firebase settings in src/build.py (see firebase/SETUP.md).</p>'; return; }
-  let month = ym(new Date()), plans = [], teachers = [], view = 'plans', who = null;
+  let month = ym(new Date()), plans = [], teachers = [], parents = [], view = 'plans', who = null, imp = null;
   B.onUser(u => {
     who = u;
     if (!u) return authCard(root, B, 'For the Raise at Home team only.');
@@ -464,13 +468,24 @@ async function adminPage(root) {
   });
   async function load() {
     root.innerHTML = '<p class="small">Loading...</p>';
-    try { [plans, teachers] = await Promise.all([B.monthPlans(month), B.teachers()]); }
+    try { [plans, teachers, parents] = await Promise.all([B.monthPlans(month), B.teachers(), B.allParents()]); }
     catch (e) {
       const denied = e && e.code === 'permission-denied';
       root.innerHTML = `<p${denied ? '' : ' class="err"'}>${denied ? `${esc(who.email)} is not on the team list${who.verified ? '' : ', or this email is not verified yet (check your inbox for the Firebase email)'}.` : esc(nice(e))} <button type="button" class="linkbtn" id="ad-out">Log out</button></p>`;
       $('#ad-out', root).onclick = () => B.logout(); return;
     }
     teachers.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    // imported families with no login yet: link automatically when exactly one parent account has the same phone
+    const pk = v => String(v || '').replace(/\D/g, '').slice(-10);
+    for (const p of plans.filter(p => !p.uid && pk(p.phone).length === 10)) {
+      const hits = parents.filter(x => pk(x.phone) === pk(p.phone));
+      if (hits.length !== 1) continue;
+      try {
+        await B.updatePlan(p.id, { uid: hits[0].id, email: hits[0].email || '', updated: new Date().toISOString() });
+        if (p.teacherId) await B.setParentTeacher(hits[0].id, p.teacherId);
+        Object.assign(p, { uid: hits[0].id, email: hits[0].email || '' });
+      } catch (x) { /* leave it for manual linking */ }
+    }
     draw();
   }
   const waLink = (p, text) => 'https://wa.me/' + String(p.phone || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(text);
@@ -499,6 +514,8 @@ async function adminPage(root) {
     return `<article class="pl-card" data-id="${p.id}"><header><div><h3>${esc(p.child)} <small>(age ${esc(p.age)})</small></h3>
       <p class="small">${esc(p.program)} &middot; ${esc(p.mode)} &middot; ${p.dur} min &middot; ${held} classes booked</p>
       <p class="small">${esc(p.parent)} &middot; <a href="${esc(waLink(p, `Hi ${p.parent}, this is Raise at Home about ${p.child}'s classes in ${monthName(p.month)}.`))}" target="_blank" rel="noopener">WhatsApp ${esc(p.phone)}</a> &middot; ${esc(p.email)} &middot; ${esc(p.place)} &middot; parent's time zone ${esc(p.tz)}</p></div>${badge(p.status)}</header>
+      ${p.uid ? '' : linkBox(p)}
+      ${p.sessionsPaid && !(p.sessions || []).length ? `<p class="pl-note">Imported from Founder's Desk: ${p.sessionsPaid} sessions paid. Class dates are not in the sheet.</p>` : ''}
       <div class="row"><label class="inline">Teacher <select data-teacher>${['<option value="">Not assigned yet</option>'].concat(teachers.map(t => `<option value="${t.id}"${t.id === p.teacherId ? ' selected' : ''}>${esc(t.name)}</option>`)).join('')}</select></label><button type="button" class="linkbtn" data-v="teachers">${teachers.length ? 'Manage teachers' : '+ Add a teacher first'}</button></div>
       ${fl.length ? `<p class="pl-flag">${fl.map(esc).join('<br>')}</p>` : ''}
       ${p.note ? `<p class="pl-note"><b>Parent's note:</b> ${esc(p.note)}</p>` : ''}
@@ -519,6 +536,45 @@ async function adminPage(root) {
         ${p.payClaim ? `<p class="pl-note">Parent says paid on ${esc(ist(p.payClaim.at))}${p.payClaim.ref ? `, UPI reference ${esc(p.payClaim.ref)}` : ''}. Check the bank, then mark it paid.</p>` : ''}
         <div class="row"><button type="button" class="btn btn-line" data-inv="save">${inv ? 'Update invoice' : 'Create invoice'}</button>${inv ? `<button type="button" class="btn ${inv.paid ? 'btn-line' : 'btn-main'}" data-inv="${inv.paid ? 'unpaid' : 'paid'}">${inv.paid ? 'Mark as not paid' : 'Mark as paid'}</button><button type="button" class="linkbtn" data-inv="view">View invoice</button>` : ''}</div></div>
     </article>`;
+  }
+  function linkBox(p) {
+    const k = String(p.phone || '').replace(/\D/g, '').slice(-10);
+    const opts = parents.map(x => ({ x, hit: k && String(x.phone || '').replace(/\D/g, '').slice(-10) === k })).sort((a, b) => b.hit - a.hit || (a.x.name || '').localeCompare(b.x.name || ''));
+    return `<div class="pl-flag link-box"><b>Not linked to a parent login yet.</b> When this parent signs up on the website, pick their account here so they can see this month and invoice.
+      <div class="row"><select data-link><option value="">Choose a parent account</option>${opts.map(({ x, hit }) => `<option value="${x.id}">${hit ? 'Phone matches: ' : ''}${esc(x.name || '?')} (${esc(x.phone || '')}, ${esc(x.email || '')})</option>`).join('')}</select><button type="button" class="btn btn-main btn-s" data-linkbtn="1">Link</button></div></div>`;
+  }
+  async function runImport(box, data) {
+    const { planId } = await import('./importer.js');
+    const log = [], now = new Date().toISOString();
+    const tByName = Object.fromEntries(teachers.map(t => [t.name.trim().toLowerCase(), t]));
+    for (const t of data.teachers) {
+      const ex = tByName[t.name.toLowerCase()];
+      const id = await B.saveTeacher(ex ? ex.id : null, ex ? (ex.about ? {} : { about: t.about }) : { name: t.name, about: t.about, days: [1, 2, 3, 4, 5, 6], start: '09:00', end: '20:00' });
+      tByName[t.name.toLowerCase()] = { id, name: t.name };
+      log.push(`${ex ? 'Kept' : 'Added'} teacher ${t.name}`);
+    }
+    const byMonth = {};
+    for (const f of data.families.filter(f => !f.problem)) {
+      byMonth[f.month] = byMonth[f.month] || await B.monthPlans(f.month);
+      const mp = byMonth[f.month], id = planId(f), ex = mp.find(x => x.id === id);
+      const t = f.teacher ? tByName[f.teacher.toLowerCase()] : null;
+      const acct = parents.find(x => f.phoneKey && String(x.phone || '').replace(/\D/g, '').slice(-10) === f.phoneKey);
+      const used = mp.map(x => x.invoice?.no || '').filter(n => n.startsWith(`INVRAH${f.month.slice(5)}${f.month.slice(0, 4)}`)).map(n => +n.slice(12) || 0);
+      const no = ex?.invoice?.no || `INVRAH${f.month.slice(5)}${f.month.slice(0, 4)}${pad(Math.max(0, ...used) + 1)}`;
+      const d = {
+        parent: f.parent, phone: f.phone, phoneKey: f.phoneKey, child: f.child, age: ex?.age || '', program: f.program, mode: f.mode, place: f.place,
+        month: f.month, tz: ex?.tz || 'Asia/Kolkata', dur: ex?.dur || 60, note: f.note, sessionsPaid: f.sessionsPaid, imported: true,
+        status: 'confirmed', teacherId: t ? t.id : (ex?.teacherId || ''), teacher: t ? t.name : (ex?.teacher || ''),
+        invoice: { no, issued: f.paidOn || now, rate: f.rate, classes: f.classes, gstRate: f.gstRate, amount: f.amount, total: f.total, paid: true, paidOn: f.paidOn || now, note: '' },
+        updated: now
+      };
+      if (!ex) Object.assign(d, { uid: acct ? acct.id : '', email: acct ? acct.email || '' : '', sessions: [], adminNote: '', created: now });
+      await B.setPlan(id, d);
+      if (!ex) mp.push({ id, ...d });
+      if (acct && d.teacherId) await B.setParentTeacher(acct.id, d.teacherId);
+      log.push(`${ex ? 'Updated' : 'Added'} ${f.child} (${f.parent}), ${monthName(f.month)}, ${inr(f.total)} paid${acct ? ', linked to their login' : ''}`);
+    }
+    box.innerHTML = `<p class="flash">Import finished.</p><ul class="ticks">${log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
   }
   function sLabel(s) {
     if (s.state === 'cancelled') return `Cancelled by ${s.by === 'rah' ? 'RAH' : 'parent'}${s.cancelledAt ? ' on ' + esc(ist(s.cancelledAt)) : ''}`;
@@ -546,11 +602,15 @@ async function adminPage(root) {
     const clash = clashes(all);
     let body;
     if (view === 'teachers') body = `<h2 class="h3">Teachers</h2><p class="small">Each parent sees only their own child's teacher, and can only pick times inside that teacher's hours. Teacher names are never listed publicly.</p>${teachers.map(teacherForm).join('')}<h3 class="h3">Add a teacher</h3>${teacherForm(null)}`;
+    else if (view === 'import') body = `<h2 class="h3">Import from Founder's Desk sheet</h2>
+      <p class="small">Download your Google Sheet as <b>.xlsx</b> (File &gt; Download &gt; Microsoft Excel) or a tab as <b>.csv</b>, then choose it here. It reads a <b>Teachers</b> tab and <b>Paid customers &lt;Month Year&gt;</b> tabs. Nothing is saved until you press Import. Importing the same file again updates the same families instead of adding duplicates.</p>
+      <label class="btn btn-line file-btn">Choose file<input type="file" id="imp-file" accept=".xlsx,.csv" hidden></label>
+      <div id="imp-out"></div>`;
     else if (view === 'day') body = `<table class="ad-t"><thead><tr><th>India time (IST)</th><th>Child</th><th>Teacher</th><th>Program</th><th>Mode</th><th>Status</th></tr></thead><tbody>${all.map(({ p, s }) => `<tr class="${s.state === 'cancelled' ? 'gone' : ''}"><td>${esc(ist(s.at))}${clash.has(s.id) ? ' <b class="clash">Clash</b>' : ''}</td><td>${esc(p.child)}</td><td>${esc(tName(p.teacherId) || '-')}</td><td>${esc(p.program)}</td><td>${esc(p.mode)}</td><td>${s.state === 'booked' && !s.makeup ? STATUS[p.status]?.[0] : sLabel(s)}</td></tr>`).join('')}</tbody></table>`;
     else body = live.length ? live.map(p => card(p, clash)).join('') : '<p class="small">No requests for this month yet.</p>';
     root.innerHTML = `<div class="pl-top"><p>Team view &middot; ${esc(who.email)}${B.preview ? ' (preview data)' : ''}</p><button type="button" class="linkbtn" id="ad-out">Log out</button></div>
     <div class="chips">${months.map(m => `<button type="button" class="chip${m === month ? ' on' : ''}" data-m="${m}">${esc(monthName(m))}</button>`).join('')}</div>
-    <div class="chips"><button type="button" class="chip${view === 'plans' ? ' on' : ''}" data-v="plans">By child (${live.length})${all.some(x => x.s.state === 'pending') ? ` &middot; ${all.filter(x => x.s.state === 'pending').length} make-up to confirm` : ''}</button><button type="button" class="chip${view === 'day' ? ' on' : ''}" data-v="day">Day by day (${all.filter(x => x.s.state === 'booked').length} classes)</button><button type="button" class="chip${view === 'teachers' ? ' on' : ''}" data-v="teachers">${teachers.length ? `Teachers (${teachers.length})` : '+ Add a teacher'}</button><button type="button" class="chip" data-csv="1">Download CSV</button></div>
+    <div class="chips"><button type="button" class="chip${view === 'plans' ? ' on' : ''}" data-v="plans">By child (${live.length})${all.some(x => x.s.state === 'pending') ? ` &middot; ${all.filter(x => x.s.state === 'pending').length} make-up to confirm` : ''}</button><button type="button" class="chip${view === 'day' ? ' on' : ''}" data-v="day">Day by day (${all.filter(x => x.s.state === 'booked').length} classes)</button><button type="button" class="chip${view === 'teachers' ? ' on' : ''}" data-v="teachers">${teachers.length ? `Teachers (${teachers.length})` : '+ Add a teacher'}</button><button type="button" class="chip" data-csv="1">Download CSV</button><button type="button" class="chip${view === 'import' ? ' on' : ''}" data-v="import">Import from sheet</button></div>
     ${body}`;
     $('#ad-out', root).onclick = () => B.logout();
     root.onsubmit = async e => {
@@ -563,6 +623,21 @@ async function adminPage(root) {
       load();
     };
     root.onchange = async e => {
+      if (e.target.id === 'imp-file' && e.target.files[0]) {
+        const out = $('#imp-out', root); out.innerHTML = '<p class="small">Reading the file...</p>';
+        try {
+          const I = await import('./importer.js');
+          imp = I.parse(await I.readFile(e.target.files[0]));
+        } catch (x) { out.innerHTML = `<p class="err">Could not read this file: ${esc(x.message || x)}</p>`; return; }
+        const ok = imp.families.filter(f => !f.problem);
+        out.innerHTML = `<h3 class="h3">Preview</h3>
+          <p><b>${imp.teachers.length}</b> teachers and <b>${ok.length}</b> paid family months found${imp.skipped.length ? `. Skipped tabs: ${esc(imp.skipped.join(', '))}` : ''}.</p>
+          ${imp.teachers.length ? `<table class="ad-t"><thead><tr><th>Teacher</th><th>Shown to their families</th></tr></thead><tbody>${imp.teachers.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.about)}</td></tr>`).join('')}</tbody></table>` : ''}
+          ${imp.families.length ? `<table class="ad-t"><thead><tr><th>Month</th><th>Parent</th><th>Child</th><th>Phone</th><th>Subject</th><th>Teacher</th><th>Sessions</th><th>Paid</th><th></th></tr></thead><tbody>${imp.families.map(f => `<tr${f.problem ? ' class="gone"' : ''}><td>${esc(f.month ? monthName(f.month) : '-')}</td><td>${esc(f.parent)}</td><td>${esc(f.child)}</td><td>${esc(f.phone)}</td><td>${esc(f.program)}</td><td>${esc(f.teacher || '-')}</td><td>${f.sessionsPaid}</td><td>${inr(f.total)}${f.gstRate ? ' incl. GST' : ''}</td><td>${f.problem ? `<b class="clash">${esc(f.problem)}, skipped</b>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}
+          <p class="small">Each family month is saved as confirmed with an invoice marked Paid. Tutor and RAH shares are not imported, because parents can see their own records. Families are linked to a parent login automatically when the phone number matches; otherwise you link them on the family card later.</p>
+          <div class="row"><button type="button" class="btn btn-main" data-imp="go"${ok.length || imp.teachers.length ? '' : ' disabled'}>Import ${imp.teachers.length} teachers and ${ok.length} family months</button></div>`;
+        return;
+      }
       const sel = e.target.closest('[data-teacher]'); if (!sel) return;
       const c = sel.closest('.pl-card'), p = plans.find(x => x.id === c.dataset.id), id = sel.value;
       try {
@@ -575,6 +650,18 @@ async function adminPage(root) {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.m) { month = b.dataset.m; return load(); }
       if (b.dataset.v) { view = b.dataset.v; return draw(); }
+      if (b.dataset.imp && imp) {
+        b.disabled = true; b.textContent = 'Importing...';
+        try { await runImport($('#imp-out', root), imp); } catch (x) { return alertIn($('#imp-out', root), nice(x)); }
+        imp = null; [plans, teachers] = await Promise.all([B.monthPlans(month), B.teachers()]); return;
+      }
+      if (b.dataset.linkbtn) {
+        const c = b.closest('.pl-card'), p = plans.find(x => x.id === c.dataset.id), uid = $('[data-link]', c).value;
+        if (!uid) return alertIn(c, 'Choose a parent account first.');
+        const acct = parents.find(x => x.id === uid);
+        try { await B.updatePlan(p.id, { uid, email: acct.email || '', updated: new Date().toISOString() }); if (p.teacherId) await B.setParentTeacher(uid, p.teacherId); } catch (x) { return alertIn(c, nice(x)); }
+        return load();
+      }
       if (b.dataset.csv) {
         const rows = [['IST', 'Parent time', 'Child', 'Age', 'Teacher', 'Program', 'Mode', 'Minutes', 'Status', 'Parent', 'WhatsApp', 'Email', 'Invoice', 'Amount', 'Paid']].concat(all.map(({ p, s }) => [ist(s.at), when(s.at, p.tz), p.child, p.age, tName(p.teacherId), p.program, p.mode, p.dur, s.state === 'cancelled' ? 'Cancelled' : s.state === 'pending' ? 'Make-up to confirm' : s.state === 'declined' ? 'Make-up declined' : s.makeup ? 'Make-up' : p.status, p.parent, p.phone, p.email, p.invoice?.no, p.invoice?.amount, p.invoice ? (p.invoice.paid ? 'Yes' : 'No') : '']));
         const csv = rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""').replace(/^[=+\-@]/, "'$&") + '"').join(',')).join('\n');
