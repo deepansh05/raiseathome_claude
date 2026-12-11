@@ -90,9 +90,10 @@ def page(fname, title, desc, body, extra_js="", robots=""):
 <body>
 <header class="top"><div class="wrap top-in">
   <a class="brand" href="index.html"><img src="img/logo.png" alt="" width="44" height="44"><span><b>Raise at Home</b><small>Learning for every child</small></span></a>
-  <a class="login-link" href="my-classes.html" title="Parent login" aria-label="Parent login"{' aria-current="page"' if fname == "my-classes.html" else ""}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Parent login</span></a>
   <a class="btn btn-sun top-cta" href="book-demo.html">Book a demo</a>
   <nav class="nav" aria-label="Main">{links}<a class="btn btn-sun nav-cta" href="book-demo.html">Book a demo</a></nav>
+  <details class="login"><summary class="login-link" aria-label="Log in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Log in</span><svg class="caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <div class="login-menu"><a href="my-classes.html"{' aria-current="page"' if fname == "my-classes.html" else ""}><b>Parent login</b><small>Plan classes, invoices</small></a><a href="admin.html"{' aria-current="page"' if fname == "admin.html" else ""}><b>Team login</b><small>For Raise at Home staff</small></a></div></details>
 </div></header>
 <main>
 {body}
