@@ -436,20 +436,20 @@ async function parentPage(root) {
 async function adminPage(root) {
   const B = await backend().catch(() => null);
   if (!B) { root.innerHTML = '<p>The parent login is not switched on yet. Add the Firebase settings in src/build.py (see firebase/SETUP.md).</p>'; return; }
-  const admins = (CFG.admins || []).map(s => s.toLowerCase());
   let month = ym(new Date()), plans = [], teachers = [], view = 'plans', who = null;
   B.onUser(u => {
     who = u;
     if (!u) return authCard(root, B, 'For the Raise at Home team only.');
-    if (!B.preview && (!admins.includes((u.email || '').toLowerCase()) || !u.verified)) {
-      root.innerHTML = `<p>${esc(u.email)} is not on the team list${u.verified ? '' : ', or the email is not verified yet'}. <button type="button" class="linkbtn" id="ad-out">Log out</button></p>`;
-      $('#ad-out', root).onclick = () => B.logout(); return;
-    }
     load();
   });
   async function load() {
     root.innerHTML = '<p class="small">Loading...</p>';
-    try { [plans, teachers] = await Promise.all([B.monthPlans(month), B.teachers()]); } catch (e) { root.innerHTML = `<p class="err">${esc(nice(e))}</p>`; return; }
+    try { [plans, teachers] = await Promise.all([B.monthPlans(month), B.teachers()]); }
+    catch (e) {
+      const denied = e && e.code === 'permission-denied';
+      root.innerHTML = `<p${denied ? '' : ' class="err"'}>${denied ? `${esc(who.email)} is not on the team list${who.verified ? '' : ', or this email is not verified yet (check your inbox for the Firebase email)'}.` : esc(nice(e))} <button type="button" class="linkbtn" id="ad-out">Log out</button></p>`;
+      $('#ad-out', root).onclick = () => B.logout(); return;
+    }
     teachers.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
     draw();
   }

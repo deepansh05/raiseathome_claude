@@ -28,8 +28,11 @@ ask for changes, cancel a class on RAH's side, download the month as CSV, and se
   *Create invoice*. Numbers follow the founder's desk series (INVRAH + month + year + running number) and can be edited.
   The parent can download it (same layout as the founder's desk invoice, `src/invoice-template.html`) and pay by UPI
   app or QR. When they tap *I have paid*, the card shows their UPI reference: check the bank, then *Mark as paid*.
-Only emails in `ADMIN_EMAILS` (in `src/build.py`) can open it, and the email must be verified.
-After changing that list, rebuild and paste the new `firebase/firestore.rules` into Firebase again.
+Only team members listed in Firebase can open it (the list is kept out of this public repo):
+Firestore Database > Data > **Start collection** (or **Add document**) > collection ID `admins` >
+document ID = the person's email in lowercase (for example `raiseathome@gmail.com`) > add any field, such as
+`name` = their name > Save. To remove someone, delete their document. They must log in with that email,
+and the email must be verified (Google sign-in always is).
 
 ## Trying it before Firebase is set up
 
