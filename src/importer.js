@@ -6,6 +6,8 @@
 //               "Mon/Tue/Wed 16:15-17:15 (Tasvik); Tue/Thu 14:30-15:30; Sat 14:45-15:45 (Aisha and Amaan)"
 //               a slot with a child's name books that child's classes; a slot without a name is free time;
 //               a slot can name dates instead of weekdays: "15, 22 Dec 16:00-17:00" (extra class or extra free time)
+//             Available slots (optional, the teacher's free time each week): "Mon/Tue/Wed 18:00-19:00; Sun 18:30-19:30"
+//             Date-specific slots (optional, extra free time): "Dec 2026: 14 (14:00-15:00); Jan 2027: 1, 3, 4 (11:00-12:00)"
 //             Off dates (optional): "25 Dec; 30-31 Dec" -> no classes and no free time on those days
 //   Paid customers <Mon YYYY>: Parent, Child, Phone, Subject, Mode, City, Teacher, Sessions,
 //                               Per session (₹), Amount paid (₹), Paid on, Note,
@@ -170,7 +172,29 @@ export function parseDates(text) {
   add(cur, pend);
   return out;
 }
-const inMonth = (list, month) => new Set((list || []).filter(d => !d.mm || d.mm === +month.slice(5)).map(d => d.dd));
+const inMonth = (list, month) => new Set((list || []).filter(d => (!d.mm || d.mm === +month.slice(5)) && (!d.yy || d.yy === +month.slice(0, 4))).map(d => d.dd));
+// "Dec 2026: 14 (14:00-15:00); Jan 2027: 1, 3, 4 (11:00-12:00)" -> free slots on those dates
+export function parseDated(text) {
+  const slots = [], bad = [];
+  let mm = 0, yy = 0;
+  for (const part of String(text ?? '').split(/[;\n]+/).map(x => x.trim()).filter(Boolean)) {
+    let rest = part.toLowerCase();
+    const head = rest.match(/^([a-z]{3,9})\.?\s*(\d{4})?\s*:?/);
+    if (head && MON.includes(head[1].slice(0, 3))) { mm = MON.indexOf(head[1].slice(0, 3)) + 1; yy = head[2] ? +head[2] : yy; rest = rest.slice(head[0].length); }
+    let days = [], ok = false;
+    for (const m of rest.matchAll(/\(\s*(\d{1,2})[:.](\d{2})\s*(?:-|–|to)\s*(\d{1,2})[:.](\d{2})\s*\)|(\d{1,2})\s*(?:-|–|to)\s*(\d{1,2})|(\d{1,2})/g)) {
+      if (m[1]) {
+        if (!days.length || !mm || +m[1] > 23 || +m[3] > 23) continue;
+        const start = `${pad(+m[1])}:${m[2]}`, end = `${pad(+m[3])}:${m[4]}`;
+        slots.push({ days: [], dates: days.filter(d => d >= 1 && d <= 31).map(dd => ({ yy, mm, dd })), start, end, dur: Math.max(15, toMin(end) - toMin(start)), who: '' });
+        days = []; ok = true;
+      } else if (m[5]) { for (let d = +m[5]; d <= +m[6] && d <= 31; d++) days.push(d); }
+      else days.push(+m[7]);
+    }
+    if (!ok || days.length) bad.push(part);
+  }
+  return { slots, bad };
+}
 // "Mon/Tue/Wed 16:15-17:15 (Tasvik); Tue/Thu 14:30-15:30; 15 Dec 10:00-11:00" -> slots
 const toMin = t => +t.slice(0, 2) * 60 + +t.slice(3);
 export function parseSlots(text) {
@@ -221,11 +245,13 @@ export function parse(sheets) {
   for (const [name, rows] of Object.entries(sheets)) {
     const t = table(rows, ['name', 'qualification']) || table(rows, ['name', 'subjects']);
     if (t && !table(rows, ['parent', 'child'])) {
-      const c = { name: t.col('name'), subj: t.col('subjects'), exp: t.col('totalexp'), q: t.col('qualification'), prof: t.col('profile'), slots: t.col('allotedslot', 'allottedslot', 'alotedslot', 'slot'), off: t.col('offdate', 'daysoff', 'leave', 'holiday', 'notavailable', 'unavailable') };
+      const c = { name: t.col('name'), subj: t.col('subjects'), exp: t.col('totalexp'), q: t.col('qualification'), prof: t.col('profile'), slots: t.col('allotedslot', 'allottedslot', 'alotedslot', 'bookedslot'), free: t.col('availableslot', 'freeslot', 'weeklyslot'), dated: t.col('datespecific', 'dateslot', 'datedslot'), off: t.col('offdate', 'daysoff', 'leave', 'holiday', 'notavailable', 'unavailable') };
       for (const r of t.rows) {
         const nm = txt(r[c.name]); if (!nm || /^total/i.test(nm)) continue;
         const bits = [txt(r[c.subj]), num(r[c.exp]) ? `${num(r[c.exp])} years teaching` : '', txt(r[c.q])].filter(Boolean);
         const sl = c.slots >= 0 ? parseSlots(r[c.slots]) : { slots: [], bad: [] };
+        if (c.free >= 0) { const x = parseSlots(r[c.free]); x.slots.forEach(s => { s.who = ''; }); sl.slots.push(...x.slots); sl.bad.push(...x.bad); }
+        if (c.dated >= 0) { const x = parseDated(r[c.dated]); sl.slots.push(...x.slots); sl.bad.push(...x.bad); }
         teachers.push({ name: nm, about: (txt(r[c.prof]) || bits.join(' · ')).slice(0, 200), slots: sl.slots, bad: sl.bad, slotText: c.slots >= 0 ? txt(r[c.slots]) : '', off: c.off >= 0 ? parseDates(r[c.off]) : [], offText: c.off >= 0 ? txt(r[c.off]) : '' });
       }
       continue;
