@@ -484,7 +484,7 @@ service cloud.firestore {
       // a parent edits a request until RAH confirms it (it goes back to 'requested'), or withdraws it
       allow update: if mine() && resource.data.status in ['requested', 'changes']
         && request.resource.data.status in ['requested', 'withdrawn']
-        && !changed().hasAny(['uid', 'adminNote', 'created', 'teacherId', 'teacher', 'invoice', 'payClaim']) && request.resource.data.sessions.size() <= 31;
+        && !changed().hasAny(['uid', 'adminNote', 'created', 'teacherId', 'teacher', 'invoice', 'payClaim', 'mkSlots']) && request.resource.data.sessions.size() <= 31;
       // after confirmation a parent may only change sessions (cancel, book make-up); limits are checked
       // on the page and any late or extra cancellation is flagged on the team page
       allow update: if mine() && resource.data.status == 'confirmed'
