@@ -244,7 +244,7 @@ label.inline{display:flex!important;align-items:center;gap:10px;font-weight:600}
 .inv-qr .qr{flex:none;width:180px;margin:0}.inv-qr{justify-content:flex-start}
 /* header fit: site.js adds .icon (login shows only its icon) and then .tight (two-row menu) when items would overlap */
 .nav a{flex:none}
-.top.icon .login-link span{display:none}.top.icon .login-link{padding:8px}
+.top.icon .login-link span{display:none}.top.icon .login-link{padding:8px 10px}
 .top.tight .top-in{flex-wrap:wrap;gap:0 12px;min-height:0;padding-top:10px}
 .top.tight .top-cta{display:inline-flex;min-height:42px;padding:8px 16px;font-size:15px}
 .top.tight .nav-cta{display:none}
@@ -254,3 +254,15 @@ label.inline{display:flex!important;align-items:center;gap:10px;font-weight:600}
 .top.tight .nav a:not(.btn){scroll-snap-align:start;padding:8px 14px;border-radius:999px;background:var(--gs);font-size:15px}
 .top.tight .nav a[aria-current]{background:var(--g);color:#fff}
 .top .wrap{max-width:1440px}
+/* log in menu, top right */
+.login{position:relative;order:4;flex:none}
+.login summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);min-height:44px;padding:8px 14px}
+.login summary::-webkit-details-marker{display:none}.login[open] summary{background:var(--gs)}.login .caret{transition:transform .15s}.login[open] .caret{transform:rotate(180deg)}
+.login-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.14);padding:6px;min-width:230px;display:grid}
+.login-menu a{display:grid;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink)}.login-menu a:hover,.login-menu a[aria-current]{background:var(--gs)}
+.login-menu b{color:var(--g)}.login-menu small{color:var(--mut);font-size:13px}
+@media(min-width:1121px){.top .login{margin-left:4px}}
+@media(max-width:1120px){.login{order:2}}
+.top.tight .login{order:2}
+details.login[open] summary{display:inline-flex;width:auto}details.login summary{width:auto}.top{z-index:60}.login-menu{z-index:61}
+@media(max-width:560px){.login summary{padding:6px 8px;min-height:40px}.login .caret{display:none}.login-link span{display:none}}@media(max-width:420px){.top-in{gap:0 8px}.brand b{font-size:16px}.brand img{width:38px;height:38px}}
