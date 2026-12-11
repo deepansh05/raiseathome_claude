@@ -211,3 +211,17 @@ function rahSend(subject, fields) {
     });
   }
 }
+
+// keep the header menu from overlapping: first show the login as an icon, then switch to the two-row menu
+{
+  const top = document.querySelector('.top'), inner = top && top.querySelector('.top-in');
+  const over = () => inner.scrollWidth > inner.clientWidth + 1 || [...inner.children].some(el => el.getBoundingClientRect().right > inner.getBoundingClientRect().right + 1);
+  const fit = () => {
+    if (!inner || matchMedia('(max-width:1120px)').matches) { top && top.classList.remove('icon', 'tight'); return; }
+    top.classList.remove('icon', 'tight');
+    if (over()) top.classList.add('icon');
+    if (over()) top.classList.add('tight');
+  };
+  fit(); addEventListener('resize', fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+}
