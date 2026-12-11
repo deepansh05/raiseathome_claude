@@ -4,7 +4,11 @@
 //   Teachers: Name, Subjects, Total exp (yrs), Qualification, Profile,
 //             Alloted slots (optional, India time, 24h, separated by ;):
 //               "Mon/Tue/Wed 16:15-17:15 (Tasvik); Tue/Thu 14:30-15:30; Sat 14:45-15:45 (Aisha and Amaan)"
-//               a slot with a child's name books that child's classes; a slot without a name is free time
+//               a slot with a child's name books that child's classes; a slot without a name is free time;
+//               a slot can name dates instead of weekdays: "15, 22 Dec 16:00-17:00" (extra class or extra free time)
+//             Available slots (optional, the teacher's free time each week): "Mon/Tue/Wed 18:00-19:00; Sun 18:30-19:30"
+//             Date-specific slots (optional, extra free time): "Dec 2026: 14 (14:00-15:00); Jan 2027: 1, 3, 4 (11:00-12:00)"
+//             Off dates (optional): "25 Dec; 30-31 Dec" -> no classes and no free time on those days
 //   Paid customers <Mon YYYY>: Parent, Child, Phone, Subject, Mode, City, Teacher, Sessions,
 //                               Per session (₹), Amount paid (₹), Paid on, Note,
 //                               Class days (optional, India time: "Mon, Wed 5 PM", "Tue 4:30 PM, Sat 11 AM",
@@ -134,12 +138,13 @@ export function schedule(text, month, count) {
   return { slots: monthSlots(groups, month, count), groups: groups.length, noTime: groups.some(g => !g.time) };
 }
 // groups: [{ days: Set of weekday numbers, dates: Set of day-of-month, time: 'HH:MM' }]
-function monthSlots(groups, month, count) {
+function monthSlots(groups, month, count, off) {
   const [Y, M] = month.split('-').map(Number), last = new Date(Date.UTC(Y, M, 0)).getUTCDate(), seen = new Set();
   let slots = [];
   for (const g of groups) {
     if (!g.time) continue;
     for (let d = 1; d <= last; d++) {
+      if (off && off.has(d)) continue;
       if (!(g.dates.has(d) || g.days.has(new Date(Date.UTC(Y, M - 1, d)).getUTCDay()))) continue;
       const date = `${month}-${pad(d)}`, k = date + g.time;
       if (seen.has(k)) continue; seen.add(k);
@@ -151,7 +156,46 @@ function monthSlots(groups, month, count) {
   if (count > 0) slots = slots.slice(0, count);
   return slots;
 }
-// "Mon/Tue/Wed 16:15-17:15 (Tasvik); Tue/Thu 14:30-15:30" -> weekly slots
+// "15, 22 Dec", "Dec 15", "15/12", "24-26 Dec" -> [{ mm, dd }] (mm 0 = any month)
+export function parseDates(text) {
+  const out = [];
+  let pend = [], cur = 0;
+  const add = (mm, list) => list.forEach(dd => dd >= 1 && dd <= 31 && out.push({ mm, dd }));
+  for (const m of String(text ?? '').toLowerCase().matchAll(/(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?|(\d{1,2})(?:st|nd|rd|th)?\s*(?:-|–|to)\s*(\d{1,2})(?:st|nd|rd|th)?|(\d{1,2})(?:st|nd|rd|th)?|([a-z]{3,9})/g)) {
+    if (m[1]) { add(+m[2], [+m[1]]); continue; }
+    if (m[3]) { const l = []; for (let d = +m[3]; d <= +m[4] && l.length < 31; d++) l.push(d); cur ? add(cur, l) : pend.push(...l); continue; }
+    if (m[5]) { cur ? add(cur, [+m[5]]) : pend.push(+m[5]); continue; }
+    const mi = MON.indexOf(m[6].slice(0, 3));
+    if (mi < 0) continue;
+    if (pend.length) { add(mi + 1, pend); pend = []; cur = 0; } else cur = mi + 1;
+  }
+  add(cur, pend);
+  return out;
+}
+const inMonth = (list, month) => new Set((list || []).filter(d => (!d.mm || d.mm === +month.slice(5)) && (!d.yy || d.yy === +month.slice(0, 4))).map(d => d.dd));
+// "Dec 2026: 14 (14:00-15:00); Jan 2027: 1, 3, 4 (11:00-12:00)" -> free slots on those dates
+export function parseDated(text) {
+  const slots = [], bad = [];
+  let mm = 0, yy = 0;
+  for (const part of String(text ?? '').split(/[;\n]+/).map(x => x.trim()).filter(Boolean)) {
+    let rest = part.toLowerCase();
+    const head = rest.match(/^([a-z]{3,9})\.?\s*(\d{4})?\s*:?/);
+    if (head && MON.includes(head[1].slice(0, 3))) { mm = MON.indexOf(head[1].slice(0, 3)) + 1; yy = head[2] ? +head[2] : yy; rest = rest.slice(head[0].length); }
+    let days = [], ok = false;
+    for (const m of rest.matchAll(/\(\s*(\d{1,2})[:.](\d{2})\s*(?:-|–|to)\s*(\d{1,2})[:.](\d{2})\s*\)|(\d{1,2})\s*(?:-|–|to)\s*(\d{1,2})|(\d{1,2})/g)) {
+      if (m[1]) {
+        if (!days.length || !mm || +m[1] > 23 || +m[3] > 23) continue;
+        const start = `${pad(+m[1])}:${m[2]}`, end = `${pad(+m[3])}:${m[4]}`;
+        slots.push({ days: [], dates: days.filter(d => d >= 1 && d <= 31).map(dd => ({ yy, mm, dd })), start, end, dur: Math.max(15, toMin(end) - toMin(start)), who: '' });
+        days = []; ok = true;
+      } else if (m[5]) { for (let d = +m[5]; d <= +m[6] && d <= 31; d++) days.push(d); }
+      else days.push(+m[7]);
+    }
+    if (!ok || days.length) bad.push(part);
+  }
+  return { slots, bad };
+}
+// "Mon/Tue/Wed 16:15-17:15 (Tasvik); Tue/Thu 14:30-15:30; 15 Dec 10:00-11:00" -> slots
 const toMin = t => +t.slice(0, 2) * 60 + +t.slice(3);
 export function parseSlots(text) {
   const slots = [], bad = [];
@@ -168,11 +212,18 @@ export function parseSlots(text) {
       else if (w.startsWith('weekend')) [0, 6].forEach(d => days.add(d));
       else days.add(WDN[w.slice(0, 3)]);
     }
-    if (!tm || !days.size || +tm[1] > 23 || +tm[3] > 23) { bad.push(part); continue; }
+    const dates = tm ? parseDates(rest.replace(tm[0], ' ')) : [];
+    if (dates.length) days.clear();
+    if (!tm || !(days.size || dates.length) || +tm[1] > 23 || +tm[3] > 23) { bad.push(part); continue; }
     const start = `${pad(+tm[1])}:${tm[2]}`, end = `${pad(+tm[3])}:${tm[4]}`;
-    slots.push({ days: [...days].sort((a, b) => (a + 6) % 7 - (b + 6) % 7), start, end, dur: Math.max(15, toMin(end) - toMin(start)), who: who.trim() });
+    slots.push({ days: [...days].sort((a, b) => (a + 6) % 7 - (b + 6) % 7), dates, start, end, dur: Math.max(15, toMin(end) - toMin(start)), who: who.trim() });
   }
   return { slots, bad };
+}
+// the teacher's free times in a month (unnamed slots), minus off dates
+export function freeTimes(t, month) {
+  const free = (t.slots || []).filter(s => !(s.who || s.booked));
+  return monthSlots(free.map(s => ({ days: new Set(s.days), dates: inMonth(s.dates, month), time: s.start })), month, 0, inMonth(t.off, month));
 }
 // names: "Aisha and Amaan", "Kid B & Kid C" -> ['aisha', 'amaan']
 const names = s => String(s ?? '').toLowerCase().split(/\band\b|&|,|\/|\+/).map(x => x.trim()).filter(Boolean);
@@ -194,12 +245,14 @@ export function parse(sheets) {
   for (const [name, rows] of Object.entries(sheets)) {
     const t = table(rows, ['name', 'qualification']) || table(rows, ['name', 'subjects']);
     if (t && !table(rows, ['parent', 'child'])) {
-      const c = { name: t.col('name'), subj: t.col('subjects'), exp: t.col('totalexp'), q: t.col('qualification'), prof: t.col('profile'), slots: t.col('allotedslot', 'allottedslot', 'alotedslot', 'slot') };
+      const c = { name: t.col('name'), subj: t.col('subjects'), exp: t.col('totalexp'), q: t.col('qualification'), prof: t.col('profile'), slots: t.col('allotedslot', 'allottedslot', 'alotedslot', 'bookedslot'), free: t.col('availableslot', 'freeslot', 'weeklyslot'), dated: t.col('datespecific', 'dateslot', 'datedslot'), off: t.col('offdate', 'daysoff', 'leave', 'holiday', 'notavailable', 'unavailable') };
       for (const r of t.rows) {
         const nm = txt(r[c.name]); if (!nm || /^total/i.test(nm)) continue;
         const bits = [txt(r[c.subj]), num(r[c.exp]) ? `${num(r[c.exp])} years teaching` : '', txt(r[c.q])].filter(Boolean);
         const sl = c.slots >= 0 ? parseSlots(r[c.slots]) : { slots: [], bad: [] };
-        teachers.push({ name: nm, about: (txt(r[c.prof]) || bits.join(' · ')).slice(0, 200), slots: sl.slots, bad: sl.bad, slotText: c.slots >= 0 ? txt(r[c.slots]) : '' });
+        if (c.free >= 0) { const x = parseSlots(r[c.free]); x.slots.forEach(s => { s.who = ''; }); sl.slots.push(...x.slots); sl.bad.push(...x.bad); }
+        if (c.dated >= 0) { const x = parseDated(r[c.dated]); sl.slots.push(...x.slots); sl.bad.push(...x.bad); }
+        teachers.push({ name: nm, about: (txt(r[c.prof]) || bits.join(' · ')).slice(0, 200), slots: sl.slots, bad: sl.bad, slotText: c.slots >= 0 ? txt(r[c.slots]) : '', off: c.off >= 0 ? parseDates(r[c.off]) : [], offText: c.off >= 0 ? txt(r[c.off]) : '' });
       }
       continue;
     }
@@ -237,7 +290,7 @@ export function parse(sheets) {
     if (!t || f.when || f.problem) continue;
     const mine = t.slots.filter(s => s.who && sameChild(s.who, f.child));
     if (!mine.length) { if (t.slots.some(s => s.who)) f.warn = `No slot for ${f.child} on ${t.name}'s alloted slots`; continue; }
-    f.slots = monthSlots(mine.flatMap(s => ({ days: new Set(s.days), dates: new Set(), time: s.start })), f.month, f.sessionsPaid);
+    f.slots = monthSlots(mine.map(s => ({ days: new Set(s.days), dates: inMonth(s.dates, f.month), time: s.start })), f.month, f.sessionsPaid, inMonth(t.off, f.month));
     f.dur = mine[0].dur; f.from = 'teacher';
     f.warn = f.sessionsPaid && f.slots.length < f.sessionsPaid ? `Only ${f.slots.length} of ${f.sessionsPaid} classes fit in the month` : '';
   }
