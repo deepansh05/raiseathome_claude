@@ -266,3 +266,4 @@ label.inline{display:flex!important;align-items:center;gap:10px;font-weight:600}
 .top.tight .login{order:2}
 details.login[open] summary{display:inline-flex;width:auto}details.login summary{width:auto}.top{z-index:60}.login-menu{z-index:61}
 @media(max-width:560px){.login summary{padding:6px 8px;min-height:40px}.login .caret{display:none}.login-link span{display:none}}@media(max-width:420px){.top-in{gap:0 8px}.brand b{font-size:16px}.brand img{width:38px;height:38px}}
+.btn-s{min-height:36px;padding:6px 14px;font-size:14px}.ad-t tr.pend td{background:#fff8e1}

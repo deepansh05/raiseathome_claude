@@ -137,7 +137,8 @@ function fits(teacher, date, time, dur) {
   return teacher.days.includes(WD.indexOf(parts.weekday)) && min >= toMin(teacher.start) && min + (dur || 60) <= toMin(teacher.end);
 }
 const okTimes = (teacher, date, dur) => TIMES.filter(t => fits(teacher, date, t, dur));
-const hoursText = t => t && t.days ? `${t.days.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => WD[d]).join(', ')}, ${t.start} to ${t.end} India time` : '';
+const clock = v => { const [h, m] = v.split(':').map(Number); return `${(h % 12) || 12}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`; };
+const hoursText = t => t && t.days ? `${t.days.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => WD[d]).join(', ')}, ${clock(t.start)} to ${clock(t.end)} India time` : '';
 
 // ---------- invoices and UPI ----------
 const PAY = CFG.pay || {};
@@ -155,7 +156,7 @@ async function openInvoice(p) {
   const w = window.open('', '_blank');
   const tpl = await (await fetch('invoice-template.html?v=' + (CFG.ver || ''))).text();
   const inv = p.invoice, ss = sortS(p.sessions || []), qr = await qrSvg(upiLink(inv));
-  const rows = ss.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(ist(s.at))}</td><td>${s.state === 'cancelled' ? 'Cancelled' + (s.by === 'rah' ? ' by RAH' : '') : s.makeup ? 'Make-up class' : 'Class'}</td></tr>`).join('');
+  const rows = ss.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(ist(s.at))}</td><td>${s.state === 'cancelled' ? 'Cancelled' + (s.by === 'rah' ? ' by RAH' : '') : s.state === 'pending' ? 'Make-up (to be confirmed)' : s.state === 'declined' ? 'Make-up declined' : s.makeup ? 'Make-up class' : 'Class'}</td></tr>`).join('');
   const d = x => new Date(x).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const f = {
     invoice_no: inv.no, invoice_date: d(inv.issued), balance_due: inr(inv.paid ? 0 : total(inv)),
@@ -174,7 +175,7 @@ const nowMs = () => Date.now();
 const isMine = s => s.by === 'parent';
 function parentCancels(plan) { return (plan.sessions || []).filter(s => s.state === 'cancelled' && isMine(s)).length; }
 function credits(plan) {
-  const used = new Set((plan.sessions || []).filter(s => s.makeupFor).map(s => s.makeupFor));
+  const used = new Set((plan.sessions || []).filter(s => s.makeupFor && s.state !== 'declined').map(s => s.makeupFor));
   return (plan.sessions || []).filter(s => s.state === 'cancelled' && !s.makeup && !used.has(s.id));
 }
 function canCancel(plan, s) {
@@ -242,8 +243,11 @@ async function parentPage(root) {
     const ss = sortS(pl.sessions || []);
     const cr = credits(pl), used = parentCancels(pl);
     const rows = ss.map(s => {
-      const tag = s.state === 'cancelled' ? `<span class="st st-off">Cancelled${s.by === 'rah' ? ' by RAH' : ''}</span>` : s.makeup ? '<span class="st st-mk">Make-up</span>' : '';
-      return `<li class="${s.state === 'cancelled' ? 'gone' : ''}"><span>${esc(when(s.at))}</span>${tag}
+      const tag = s.state === 'cancelled' ? `<span class="st st-off">Cancelled${s.by === 'rah' ? ' by RAH' : ''}</span>`
+        : s.state === 'pending' ? '<span class="st st-wait">Make-up, waiting for RAH to confirm</span>'
+        : s.state === 'declined' ? '<span class="st st-off">Make-up not possible at this time, please pick another</span>'
+        : s.makeup ? '<span class="st st-mk">Make-up</span>' : '';
+      return `<li class="${['cancelled', 'declined'].includes(s.state) ? 'gone' : ''}"><span>${esc(when(s.at))}</span>${tag}
         ${(pl.status === 'confirmed' && s.state === 'booked' && !s.makeup && new Date(s.at) > nowMs()) ? `<button type="button" class="linkbtn" data-act="cancel" data-plan="${pl.id}" data-s="${s.id}">Cancel this class</button>` : ''}</li>`;
     }).join('');
     const edit = ['requested', 'changes'].includes(pl.status);
@@ -251,9 +255,9 @@ async function parentPage(root) {
       ${pl.adminNote ? `<p class="pl-note"><b>Note from RAH:</b> ${esc(pl.adminNote)}</p>` : ''}
       <ul class="sess-list">${rows}</ul>
       ${pl.status === 'confirmed' ? `<p class="small">Cancellations used this month: ${used} of ${RULES.cancels}. Cancel at least ${RULES.noticeHours / 24} days before a class.</p>` : ''}
-      ${pl.status === 'confirmed' && cr.length ? `<div class="mk-box"><p><b>You can book ${cr.length} make-up class${cr.length > 1 ? 'es' : ''}.</b></p>
-        <form class="mk-form" data-plan="${pl.id}" data-for="${cr[0].id}"><label>Day<input type="date" name="date" required min="${ymd(new Date(nowMs() + 864e5))}" max="${ymd(new Date(+pl.month.slice(0, 4), +pl.month.slice(5) + 1, 0))}"></label><label>Time<select name="time" data-dur="${pl.dur}"><option value="">Pick a day first</option></select></label><button class="btn btn-sun" type="submit">Book make-up class</button></form>
-        <p class="small">Book it any day from tomorrow until the end of next month. Times are in your time zone (${esc(TZ)}).</p></div>` : ''}
+      ${pl.status === 'confirmed' && cr.length ? `<div class="mk-box"><p><b>You can request ${cr.length} make-up class${cr.length > 1 ? 'es' : ''}.</b></p>
+        <form class="mk-form" data-plan="${pl.id}" data-for="${cr[0].id}"><label>Day<input type="date" name="date" required min="${ymd(new Date(nowMs() + 864e5))}" max="${ymd(new Date(+pl.month.slice(0, 4), +pl.month.slice(5) + 1, 0))}"></label><label>Time<select name="time" data-dur="${pl.dur}"><option value="">Pick a day first</option></select></label><button class="btn btn-sun" type="submit">Request make-up class</button></form>
+        <p class="small">Pick any day from tomorrow until the end of next month. We confirm make-up classes with the teacher first. Times are in your time zone (${esc(TZ)}).</p></div>` : ''}
       ${pl.invoice ? invBox(pl) : ''}
       ${edit ? `<div class="row"><button type="button" class="btn btn-line" data-act="edit" data-plan="${pl.id}">Change days and times</button><button type="button" class="linkbtn" data-act="withdraw" data-plan="${pl.id}">Withdraw this request</button></div>` : ''}
     </article>`;
@@ -278,7 +282,7 @@ async function parentPage(root) {
     <div class="pl-rules"><h3 class="h3">How it works</h3><ul class="ticks">
       <li>Choose the days and times you want for the month and send your request. We confirm it, usually within a day.</li>
       <li>You can cancel up to ${RULES.cancels} classes a month, at least ${RULES.noticeHours / 24} days before the class.</li>
-      <li>For each class you cancel, book a make-up class here, any day until the end of the next month.</li>
+      <li>For each class you cancel, request a make-up class here, any day until the end of the next month. We confirm it with the teacher.</li>
       <li>Need something else? <a href="${esc(P.wa)}" target="_blank" rel="noopener">Message us on WhatsApp</a>.</li></ul></div></section>`;
     if (!draft) newDraft(nextFreeMonth());
     drawPlanner();
@@ -399,7 +403,7 @@ async function parentPage(root) {
       const sessions = pl.sessions.map(x => x.id === s.id ? { ...x, state: 'cancelled', by: 'parent', cancelledAt: new Date().toISOString() } : x);
       try { await B.updatePlan(pl.id, { sessions, updated: new Date().toISOString() }); } catch (x) { return flash(nice(x)); }
       notify(`Class cancelled by parent: ${pl.child}`, `${when(s.at)} (IST ${ist(s.at)}) cancelled. Cancellations this month: ${parentCancels({ sessions })} of ${RULES.cancels}.`);
-      await reload(); flash('Class cancelled. You can book a make-up class below.');
+      await reload(); flash('Class cancelled. You can request a make-up class below.');
     }
   });
   app.addEventListener('change', e => {
@@ -425,10 +429,10 @@ async function parentPage(root) {
     const pl = plans.find(p => p.id === f.dataset.plan), date = f.elements.date.value, time = f.elements.time.value;
     if (!date || !time || date < f.elements.date.min || date > f.elements.date.max) { f.elements.date.classList.add('bad'); return; }
     const at = new Date(`${date}T${time}:00`).toISOString();
-    const s = { id: sid(), date, time, at, state: 'booked', by: 'parent', makeup: true, makeupFor: f.dataset.for, bookedAt: new Date().toISOString() };
+    const s = { id: sid(), date, time, at, state: 'pending', by: 'parent', makeup: true, makeupFor: f.dataset.for, bookedAt: new Date().toISOString() };
     try { await B.updatePlan(pl.id, { sessions: [...pl.sessions, s], updated: s.bookedAt }); } catch (x) { return flash(nice(x)); }
-    notify(`Make-up class booked: ${pl.child}`, `${when(at)} (IST ${ist(at)})`);
-    await reload(); flash('Make-up class booked. See you then!');
+    notify(`Make-up class to confirm: ${pl.child}`, `${when(at)} (IST ${ist(at)}). Please confirm or decline it on the team page.`);
+    await reload(); flash('Make-up class requested. We will confirm it with the teacher soon.');
   });
 }
 
@@ -479,12 +483,12 @@ async function adminPage(root) {
     return `<article class="pl-card" data-id="${p.id}"><header><div><h3>${esc(p.child)} <small>(age ${esc(p.age)})</small></h3>
       <p class="small">${esc(p.program)} &middot; ${esc(p.mode)} &middot; ${p.dur} min &middot; ${held} classes booked</p>
       <p class="small">${esc(p.parent)} &middot; <a href="${esc(waLink(p, `Hi ${p.parent}, this is Raise at Home about ${p.child}'s classes in ${monthName(p.month)}.`))}" target="_blank" rel="noopener">WhatsApp ${esc(p.phone)}</a> &middot; ${esc(p.email)} &middot; ${esc(p.place)} &middot; parent's time zone ${esc(p.tz)}</p></div>${badge(p.status)}</header>
-      <label class="inline">Teacher <select data-teacher>${['<option value="">Not assigned yet</option>'].concat(teachers.map(t => `<option value="${t.id}"${t.id === p.teacherId ? ' selected' : ''}>${esc(t.name)}</option>`)).join('')}</select></label>
+      <div class="row"><label class="inline">Teacher <select data-teacher>${['<option value="">Not assigned yet</option>'].concat(teachers.map(t => `<option value="${t.id}"${t.id === p.teacherId ? ' selected' : ''}>${esc(t.name)}</option>`)).join('')}</select></label><button type="button" class="linkbtn" data-v="teachers">${teachers.length ? 'Manage teachers' : '+ Add a teacher first'}</button></div>
       ${fl.length ? `<p class="pl-flag">${fl.map(esc).join('<br>')}</p>` : ''}
       ${p.note ? `<p class="pl-note"><b>Parent's note:</b> ${esc(p.note)}</p>` : ''}
       <table class="ad-t"><thead><tr><th>India time (IST)</th><th>Parent's time</th><th>Status</th><th></th></tr></thead><tbody>
-      ${ss.map(s => `<tr class="${s.state === 'cancelled' ? 'gone' : ''}"><td>${esc(ist(s.at))}${clash.has(s.id) ? ' <b class="clash">Teacher clash</b>' : ''}</td><td>${esc(when(s.at, p.tz))}</td><td>${s.state === 'cancelled' ? `Cancelled by ${s.by === 'rah' ? 'RAH' : 'parent'}${s.cancelledAt ? ' on ' + esc(ist(s.cancelledAt)) : ''}` : s.makeup ? 'Make-up' : 'Booked'}</td>
-        <td>${s.state === 'booked' ? `<button type="button" class="linkbtn" data-rc="${s.id}">Cancel (by RAH)</button>` : ''}</td></tr>`).join('')}</tbody></table>
+      ${ss.map(s => `<tr class="${['cancelled', 'declined'].includes(s.state) ? 'gone' : ''}${s.state === 'pending' ? ' pend' : ''}"><td>${esc(ist(s.at))}${clash.has(s.id) ? ' <b class="clash">Teacher clash</b>' : ''}</td><td>${esc(when(s.at, p.tz))}</td><td>${sLabel(s)}</td>
+        <td>${s.state === 'pending' ? `<button type="button" class="btn btn-main btn-s" data-mk="ok" data-sid="${s.id}">Confirm make-up</button> <button type="button" class="linkbtn" data-mk="no" data-sid="${s.id}">Decline</button>` : s.state === 'booked' ? `<button type="button" class="linkbtn" data-rc="${s.id}">Cancel (by RAH)</button>` : ''}</td></tr>`).join('')}</tbody></table>
       <label>Note to parent <span class="opt">(shown on their page)</span><input data-note value="${esc(p.adminNote)}"></label>
       <div class="row">${p.status !== 'confirmed' ? '<button type="button" class="btn btn-main" data-st="confirmed">Confirm</button>' : ''}<button type="button" class="btn btn-line" data-st="changes">Ask for changes</button><button type="button" class="btn btn-line" data-st="save">Save note</button>
       <a class="btn btn-line" target="_blank" rel="noopener" href="${esc(waLink(p, `Hi ${p.parent}, ${p.child}'s classes for ${monthName(p.month)} are confirmed. You can see them, cancel (up to ${RULES.cancels} a month, ${RULES.noticeHours / 24} days ahead), book make-up classes and pay at ${location.origin + location.pathname.replace(/admin\.html$/, 'my-classes.html')}`))}">Send confirmation on WhatsApp</a></div>
@@ -496,11 +500,22 @@ async function adminPage(root) {
         <div class="row"><button type="button" class="btn btn-line" data-inv="save">${inv ? 'Update invoice' : 'Create invoice'}</button>${inv ? `<button type="button" class="btn ${inv.paid ? 'btn-line' : 'btn-main'}" data-inv="${inv.paid ? 'unpaid' : 'paid'}">${inv.paid ? 'Mark as not paid' : 'Mark as paid'}</button><button type="button" class="linkbtn" data-inv="view">View invoice</button>` : ''}</div></div>
     </article>`;
   }
+  function sLabel(s) {
+    if (s.state === 'cancelled') return `Cancelled by ${s.by === 'rah' ? 'RAH' : 'parent'}${s.cancelledAt ? ' on ' + esc(ist(s.cancelledAt)) : ''}`;
+    if (s.state === 'pending') return '<b class="clash">Make-up to confirm</b>';
+    if (s.state === 'declined') return 'Make-up declined';
+    return s.makeup ? 'Make-up' : 'Booked';
+  }
+  function istOpts(sel) {
+    let o = '';
+    for (let m = 6 * 60; m <= 23 * 60; m += 30) { const v = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; o += `<option value="${v}"${v === sel ? ' selected' : ''}>${clock(v)}</option>`; }
+    return o;
+  }
   function teacherForm(t) {
-    t = t || { days: [1, 2, 3, 4, 5], start: '15:00', end: '20:00' };
+    t = t || { days: [1, 2, 3, 4, 5, 6], start: '09:00', end: '20:00' };
     return `<form class="pl-card t-form" data-tid="${t.id || ''}"><div class="two"><label>Name<input name="name" required value="${esc(t.name)}"></label><label>Short intro for parents <span class="opt">(optional)</span><input name="about" value="${esc(t.about)}" placeholder="e.g. 8 years teaching phonics and storytelling"></label></div>
       <fieldset class="days"><legend>Teaches on (India time)</legend>${[1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" name="d" value="${d}"${(t.days || []).includes(d) ? ' checked' : ''}> ${WD[d]}</label>`).join('')}</fieldset>
-      <div class="two"><label>From (IST)<input type="time" name="start" value="${esc(t.start)}" step="1800"></label><label>Until (IST)<input type="time" name="end" value="${esc(t.end)}" step="1800"></label></div>
+      <div class="two"><label>From (India time)<select name="start">${istOpts(t.start)}</select></label><label>Until (India time)<select name="end">${istOpts(t.end)}</select></label></div>
       <div class="row"><button class="btn btn-main" type="submit">${t.id ? 'Save' : 'Add teacher'}</button></div></form>`;
   }
   function draw() {
@@ -509,18 +524,20 @@ async function adminPage(root) {
     const all = live.flatMap(p => (p.sessions || []).map(s => ({ p, s }))).sort((a, b) => a.s.at.localeCompare(b.s.at));
     const clash = clashes(all);
     let body;
-    if (view === 'teachers') body = `<p class="small">Each parent sees only their own child's teacher, and can only pick times inside that teacher's hours. Teacher names are never listed publicly.</p>${teachers.map(teacherForm).join('')}<h3 class="h3">Add a teacher</h3>${teacherForm(null)}`;
-    else if (view === 'day') body = `<table class="ad-t"><thead><tr><th>India time (IST)</th><th>Child</th><th>Teacher</th><th>Program</th><th>Mode</th><th>Status</th></tr></thead><tbody>${all.map(({ p, s }) => `<tr class="${s.state === 'cancelled' ? 'gone' : ''}"><td>${esc(ist(s.at))}${clash.has(s.id) ? ' <b class="clash">Clash</b>' : ''}</td><td>${esc(p.child)}</td><td>${esc(tName(p.teacherId) || '-')}</td><td>${esc(p.program)}</td><td>${esc(p.mode)}</td><td>${s.state === 'cancelled' ? 'Cancelled' : s.makeup ? 'Make-up' : STATUS[p.status]?.[0]}</td></tr>`).join('')}</tbody></table>`;
+    if (view === 'teachers') body = `<h2 class="h3">Teachers</h2><p class="small">Each parent sees only their own child's teacher, and can only pick times inside that teacher's hours. Teacher names are never listed publicly.</p>${teachers.map(teacherForm).join('')}<h3 class="h3">Add a teacher</h3>${teacherForm(null)}`;
+    else if (view === 'day') body = `<table class="ad-t"><thead><tr><th>India time (IST)</th><th>Child</th><th>Teacher</th><th>Program</th><th>Mode</th><th>Status</th></tr></thead><tbody>${all.map(({ p, s }) => `<tr class="${s.state === 'cancelled' ? 'gone' : ''}"><td>${esc(ist(s.at))}${clash.has(s.id) ? ' <b class="clash">Clash</b>' : ''}</td><td>${esc(p.child)}</td><td>${esc(tName(p.teacherId) || '-')}</td><td>${esc(p.program)}</td><td>${esc(p.mode)}</td><td>${s.state === 'booked' && !s.makeup ? STATUS[p.status]?.[0] : sLabel(s)}</td></tr>`).join('')}</tbody></table>`;
     else body = live.length ? live.map(p => card(p, clash)).join('') : '<p class="small">No requests for this month yet.</p>';
     root.innerHTML = `<div class="pl-top"><p>Team view &middot; ${esc(who.email)}${B.preview ? ' (preview data)' : ''}</p><button type="button" class="linkbtn" id="ad-out">Log out</button></div>
     <div class="chips">${months.map(m => `<button type="button" class="chip${m === month ? ' on' : ''}" data-m="${m}">${esc(monthName(m))}</button>`).join('')}</div>
-    <div class="chips"><button type="button" class="chip${view === 'plans' ? ' on' : ''}" data-v="plans">By child (${live.length})</button><button type="button" class="chip${view === 'day' ? ' on' : ''}" data-v="day">Day by day (${all.filter(x => x.s.state === 'booked').length} classes)</button><button type="button" class="chip${view === 'teachers' ? ' on' : ''}" data-v="teachers">Teachers (${teachers.length})</button><button type="button" class="chip" data-csv="1">Download CSV</button></div>
+    <div class="chips"><button type="button" class="chip${view === 'plans' ? ' on' : ''}" data-v="plans">By child (${live.length})${all.some(x => x.s.state === 'pending') ? ` &middot; ${all.filter(x => x.s.state === 'pending').length} make-up to confirm` : ''}</button><button type="button" class="chip${view === 'day' ? ' on' : ''}" data-v="day">Day by day (${all.filter(x => x.s.state === 'booked').length} classes)</button><button type="button" class="chip${view === 'teachers' ? ' on' : ''}" data-v="teachers">${teachers.length ? `Teachers (${teachers.length})` : '+ Add a teacher'}</button><button type="button" class="chip" data-csv="1">Download CSV</button></div>
     ${body}`;
     $('#ad-out', root).onclick = () => B.logout();
     root.onsubmit = async e => {
       const f = e.target.closest('.t-form'); if (!f) return; e.preventDefault();
       const d = { name: f.elements.name.value.trim(), about: f.elements.about.value.trim(), days: [...f.querySelectorAll('[name=d]:checked')].map(x => +x.value), start: f.elements.start.value || '09:00', end: f.elements.end.value || '20:00' };
       if (!d.name) return f.elements.name.classList.add('bad');
+      if (toMin(d.end) <= toMin(d.start)) return alertIn(f, '"Until" must be later than "From".');
+      if (!d.days.length) return alertIn(f, 'Tick at least one teaching day.');
       try { await B.saveTeacher(f.dataset.tid || null, d); } catch (x) { return alertIn(f, nice(x)); }
       load();
     };
@@ -538,7 +555,7 @@ async function adminPage(root) {
       if (b.dataset.m) { month = b.dataset.m; return load(); }
       if (b.dataset.v) { view = b.dataset.v; return draw(); }
       if (b.dataset.csv) {
-        const rows = [['IST', 'Parent time', 'Child', 'Age', 'Teacher', 'Program', 'Mode', 'Minutes', 'Status', 'Parent', 'WhatsApp', 'Email', 'Invoice', 'Amount', 'Paid']].concat(all.map(({ p, s }) => [ist(s.at), when(s.at, p.tz), p.child, p.age, tName(p.teacherId), p.program, p.mode, p.dur, s.state === 'cancelled' ? 'Cancelled' : s.makeup ? 'Make-up' : p.status, p.parent, p.phone, p.email, p.invoice?.no, p.invoice?.amount, p.invoice ? (p.invoice.paid ? 'Yes' : 'No') : '']));
+        const rows = [['IST', 'Parent time', 'Child', 'Age', 'Teacher', 'Program', 'Mode', 'Minutes', 'Status', 'Parent', 'WhatsApp', 'Email', 'Invoice', 'Amount', 'Paid']].concat(all.map(({ p, s }) => [ist(s.at), when(s.at, p.tz), p.child, p.age, tName(p.teacherId), p.program, p.mode, p.dur, s.state === 'cancelled' ? 'Cancelled' : s.state === 'pending' ? 'Make-up to confirm' : s.state === 'declined' ? 'Make-up declined' : s.makeup ? 'Make-up' : p.status, p.parent, p.phone, p.email, p.invoice?.no, p.invoice?.amount, p.invoice ? (p.invoice.paid ? 'Yes' : 'No') : '']));
         const csv = rows.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""').replace(/^[=+\-@]/, "'$&") + '"').join(',')).join('\n');
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `rah-classes-${month}.csv`; a.click(); return;
       }
@@ -556,6 +573,7 @@ async function adminPage(root) {
       else {
         patch = { adminNote: $('[data-note]', c).value.trim(), updated: now };
         if (b.dataset.st && b.dataset.st !== 'save') patch.status = b.dataset.st;
+        if (b.dataset.mk) patch.sessions = p.sessions.map(s => s.id === b.dataset.sid ? { ...s, state: b.dataset.mk === 'ok' ? 'booked' : 'declined', decidedAt: now } : s);
         if (b.dataset.rc) patch.sessions = p.sessions.map(s => s.id === b.dataset.rc ? { ...s, state: 'cancelled', by: 'rah', cancelledAt: now } : s);
       }
       try { await B.updatePlan(p.id, patch); } catch (x) { return alertIn(c, nice(x)); }
