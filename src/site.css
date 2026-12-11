@@ -267,3 +267,10 @@ label.inline{display:flex!important;align-items:center;gap:10px;font-weight:600}
 details.login[open] summary{display:inline-flex;width:auto}details.login summary{width:auto}.top{z-index:60}.login-menu{z-index:61}
 @media(max-width:560px){.login summary{padding:6px 8px;min-height:40px}.login .caret{display:none}.login-link span{display:none}}@media(max-width:420px){.top-in{gap:0 8px}.brand b{font-size:16px}.brand img{width:38px;height:38px}}
 .btn-s{min-height:36px;padding:6px 14px;font-size:14px}.ad-t tr.pend td{background:#fff8e1}
+/* make-up slots */
+.slots{border:0;padding:0;margin:0 0 10px;display:grid;gap:8px}.slots legend{font-weight:700;margin-bottom:6px}
+.slot{display:flex!important;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:600}
+.slot input{width:auto;min-height:0;accent-color:var(--g)}.slot:has(input:checked){border-color:var(--g);background:var(--gs)}
+.mk-adm{border-top:2px dashed var(--line);padding-top:12px;display:grid;gap:10px}.mk-adm h4{margin:0;font-size:17px}
+.slot-rows{display:grid;gap:8px}.slot-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.slot-row input,.slot-row select{width:auto;min-height:42px;padding:8px 12px}
+.mk-form .slots{flex:1 1 100%}.slot{max-width:420px}
