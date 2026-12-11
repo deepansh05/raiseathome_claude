@@ -137,7 +137,8 @@ function fits(teacher, date, time, dur) {
   return teacher.days.includes(WD.indexOf(parts.weekday)) && min >= toMin(teacher.start) && min + (dur || 60) <= toMin(teacher.end);
 }
 const okTimes = (teacher, date, dur) => TIMES.filter(t => fits(teacher, date, t, dur));
-const hoursText = t => t && t.days ? `${t.days.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => WD[d]).join(', ')}, ${t.start} to ${t.end} India time` : '';
+const clock = v => { const [h, m] = v.split(':').map(Number); return `${(h % 12) || 12}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`; };
+const hoursText = t => t && t.days ? `${t.days.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(d => WD[d]).join(', ')}, ${clock(t.start)} to ${clock(t.end)} India time` : '';
 
 // ---------- invoices and UPI ----------
 const PAY = CFG.pay || {};
@@ -505,11 +506,16 @@ async function adminPage(root) {
     if (s.state === 'declined') return 'Make-up declined';
     return s.makeup ? 'Make-up' : 'Booked';
   }
+  function istOpts(sel) {
+    let o = '';
+    for (let m = 6 * 60; m <= 23 * 60; m += 30) { const v = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; o += `<option value="${v}"${v === sel ? ' selected' : ''}>${clock(v)}</option>`; }
+    return o;
+  }
   function teacherForm(t) {
-    t = t || { days: [1, 2, 3, 4, 5], start: '15:00', end: '20:00' };
+    t = t || { days: [1, 2, 3, 4, 5, 6], start: '09:00', end: '20:00' };
     return `<form class="pl-card t-form" data-tid="${t.id || ''}"><div class="two"><label>Name<input name="name" required value="${esc(t.name)}"></label><label>Short intro for parents <span class="opt">(optional)</span><input name="about" value="${esc(t.about)}" placeholder="e.g. 8 years teaching phonics and storytelling"></label></div>
       <fieldset class="days"><legend>Teaches on (India time)</legend>${[1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" name="d" value="${d}"${(t.days || []).includes(d) ? ' checked' : ''}> ${WD[d]}</label>`).join('')}</fieldset>
-      <div class="two"><label>From (IST)<input type="time" name="start" value="${esc(t.start)}" step="1800"></label><label>Until (IST)<input type="time" name="end" value="${esc(t.end)}" step="1800"></label></div>
+      <div class="two"><label>From (India time)<select name="start">${istOpts(t.start)}</select></label><label>Until (India time)<select name="end">${istOpts(t.end)}</select></label></div>
       <div class="row"><button class="btn btn-main" type="submit">${t.id ? 'Save' : 'Add teacher'}</button></div></form>`;
   }
   function draw() {
@@ -530,6 +536,8 @@ async function adminPage(root) {
       const f = e.target.closest('.t-form'); if (!f) return; e.preventDefault();
       const d = { name: f.elements.name.value.trim(), about: f.elements.about.value.trim(), days: [...f.querySelectorAll('[name=d]:checked')].map(x => +x.value), start: f.elements.start.value || '09:00', end: f.elements.end.value || '20:00' };
       if (!d.name) return f.elements.name.classList.add('bad');
+      if (toMin(d.end) <= toMin(d.start)) return alertIn(f, '"Until" must be later than "From".');
+      if (!d.days.length) return alertIn(f, 'Tick at least one teaching day.');
       try { await B.saveTeacher(f.dataset.tid || null, d); } catch (x) { return alertIn(f, nice(x)); }
       load();
     };
