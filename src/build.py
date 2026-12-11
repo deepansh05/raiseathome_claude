@@ -52,7 +52,7 @@ IG_BTN = f'<a class="btn btn-ig" href="{INSTA}" target="_blank" rel="noopener">{
 E = html.escape
 import hashlib
 _here = os.path.dirname(os.path.abspath(__file__))
-VER = hashlib.sha1(b"".join(open(os.path.join(_here, f), "rb").read() for f in ("site.css", "site.js", "parent.js", "invoice-template.html", "content.py", "build.py"))).hexdigest()[:8]
+VER = hashlib.sha1(b"".join(open(os.path.join(_here, f), "rb").read() for f in ("site.css", "site.js", "parent.js", "importer.js", "invoice-template.html", "content.py", "build.py"))).hexdigest()[:8]
 
 def upi(label, amt):
     q = urllib.parse.urlencode({"pa": VPA, "pn": PAYEE, "am": f"{amt:.2f}", "cu": "INR",
@@ -490,7 +490,7 @@ service cloud.firestore {
       allow update: if mine() && resource.data.status == 'confirmed'
         && changed().hasOnly(['sessions', 'updated', 'payClaim']) && request.resource.data.sessions.size() <= resource.data.sessions.size() + 1
         && request.resource.data.sessions.size() <= 31 + CANCELS;
-      allow update: if isAdmin();
+      allow create, update: if isAdmin();
       allow delete: if false;
     }
   }
@@ -510,6 +510,7 @@ def main():
     shutil.copy(os.path.join(HERE, "site.js"), os.path.join(OUT, "js", "site.js"))
     shutil.copy(os.path.join(HERE, "parent.js"), os.path.join(OUT, "js", "parent.js"))
     shutil.copy(os.path.join(HERE, "vendor", "qrcode.mjs"), os.path.join(OUT, "js", "qrcode.mjs"))
+    shutil.copy(os.path.join(HERE, "importer.js"), os.path.join(OUT, "js", "importer.js"))
     shutil.copy(os.path.join(HERE, "invoice-template.html"), os.path.join(OUT, "invoice-template.html"))
     os.makedirs(os.path.join(ROOT, "firebase"), exist_ok=True)
     with open(os.path.join(ROOT, "firebase", "firestore.rules"), "w") as fh:
