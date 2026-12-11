@@ -24,6 +24,10 @@ To add a Parent Corner article, add an entry at the top of `ARTICLES` in `src/co
 - Payments use UPI to the Raise at Home HDFC SmartHub Vyapar account. Each pay button opens a UPI app on phones and shows a QR code on laptops. Families outside India arrange payment on WhatsApp.
 - The demo-class form has no server. It sends the parent's details to the Raise at Home WhatsApp number.
 
+## Parent login
+
+`site/my-classes.html` lets parents log in (Google or email), plan the month's classes, cancel up to 2 classes a month at least 2 days ahead, and book make-up classes. The team confirms plans on `site/admin.html`. It runs on Firebase's free plan: see `firebase/SETUP.md` to switch it on.
+
 ## Hosting
 
 Any static host works. For example, Cloudflare Pages, Netlify or GitHub Pages can publish the `site/` folder for free and connect to the raiseathome.com domain.

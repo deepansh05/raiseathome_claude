@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- Raise at Home monthly invoice, in the founder's desk invoice format.
+     Fields: {{invoice_no}} {{invoice_date}} {{balance_due}} {{paid_badge}} {{bill_name}} {{bill_place}} {{bill_phone}}
+     {{subject}} {{line}} {{rate}} {{qty}} {{subtotal}} {{gst_rate}} {{gst}} {{total}} {{session_rows}} {{qr}} {{base}} -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice {{invoice_no}}</title><style>body{margin:0;background:#fff}.inv{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:#3a3a3a;background:#fff;max-width:900px;margin:0 auto;padding:28px 30px;font-size:15px;line-height:1.45}
+.inv .iv-hd{display:flex;gap:28px;align-items:flex-start;padding-bottom:22px;border-bottom:2px solid #d6dde6}.inv .iv-logo{width:150px;height:150px;flex:none;display:block}
+.inv .iv-biz{flex:1;min-width:0}.inv .iv-biz h1{margin:0 0 10px;font-size:22px;color:#3a3a3a}.inv .iv-biz div{margin:5px 0;color:#555}
+.inv .iv-meta{text-align:right;flex:none}.inv .iv-meta .l{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#3a3a3a;margin-top:14px}.inv .iv-meta .l:first-child{margin-top:0}.inv .iv-meta .v{color:#555;margin-top:6px}
+.inv .iv-to{padding:20px 0 26px}.inv .iv-to .l{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.inv .iv-to h2,.inv .iv-biz h1{text-transform:none;letter-spacing:0;font-family:inherit;font-weight:700}.inv .iv-to h2{margin:14px 0 8px;font-size:20px;color:#3a3a3a}.inv .iv-to div{color:#555}
+.inv table{width:100%;border-collapse:collapse}.inv th{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-align:left;padding:12px 0;border-top:2px solid #111;border-bottom:2px solid #111}
+.inv th.n,.inv td.n{text-align:right;white-space:nowrap;padding-left:16px}.inv td{padding:12px 0;vertical-align:top;border-bottom:2px dashed #ccc;color:#111}.inv tr:last-child td{border-bottom:2px solid #ccc}
+.inv td b{display:block;font-weight:700}.inv td .s{color:#333;margin-top:4px}
+.inv .iv-tot{margin-left:auto;width:min(440px,100%);margin-top:18px}.inv .iv-tot .r{display:flex;justify-content:space-between;padding:14px 0;border-bottom:2px solid #ccc}.inv .iv-tot .r span:first-child{font-size:12px;font-weight:700;letter-spacing:.04em}
+.inv .iv-tot .iv-bd{text-align:right;padding:14px 0;border-bottom:2px solid #ccc}.inv .iv-tot .iv-bd .l{font-size:12px;font-weight:700;letter-spacing:.04em}.inv .iv-tot .iv-bd .v{font-size:21px;font-weight:700;margin-top:6px;color:#111}
+.inv .iv-ft{margin-top:30px;color:#222}.inv .iv-qr{margin-top:28px}.inv .iv-qr svg{width:170px;height:170px;display:block}.inv .iv-qr div{margin-top:6px;color:#222}.inv .iv-paid{display:inline-block;border:2px solid #1e7a4f;color:#1e7a4f;font-weight:700;border-radius:6px;padding:2px 10px;letter-spacing:.06em;margin-top:6px}
+.inv details{margin-top:24px}.inv summary{cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.inv details table{margin-top:8px}
+.bar{max-width:900px;margin:12px auto 0;padding:0 30px;display:flex;justify-content:flex-end}.bar button{background:#005f3f;color:#fff;border:0;border-radius:999px;padding:10px 20px;font:700 15px system-ui,sans-serif;cursor:pointer}
+@media(max-width:600px){.inv{padding:16px 12px;font-size:13px}.inv .iv-hd{flex-wrap:wrap;gap:14px}.inv .iv-logo{width:84px;height:84px}.inv .iv-meta{text-align:left;width:100%}.inv th.n,.inv td.n{padding-left:8px}}@media print{.inv{padding:0}.bar,.inv details{display:none}}</style></head><body>
+<div class="bar"><button type="button" onclick="window.print()">Save as PDF or print</button></div>
+<div class="inv"><div class="iv-hd"><img class="iv-logo" src="{{base}}img/logo.png" alt="RAH, Raise at Home"><div class="iv-biz"><h1>Raise at Home (RAH)</h1><div>Karnataka</div><div>Bengaluru</div><div>560066</div><div>7983755846</div><div>help@raiseathome.com</div></div>
+<div class="iv-meta"><div class="l">Invoice</div><div class="v">{{invoice_no}}</div><div class="l">Date</div><div class="v">{{invoice_date}}</div><div class="l">Balance due</div><div class="v">INR {{balance_due}}</div>{{paid_badge}}</div></div>
+<div class="iv-to"><div class="l">Bill to</div><h2>{{bill_name}}</h2><div>{{bill_place}}</div><div>{{bill_phone}}</div></div>
+<table><thead><tr><th>Description</th><th class="n">Rate</th><th class="n">Qty</th><th class="n">Amount</th></tr></thead><tbody><tr><td><b>{{subject}}</b><div class="s">{{line}}</div></td><td class="n">{{rate}}</td><td class="n">{{qty}}</td><td class="n">{{subtotal}}</td></tr></tbody></table>
+<div class="iv-tot"><div class="r"><span>SUBTOTAL</span><span>{{subtotal}}</span></div><div class="r"><span>GST ({{gst_rate}}%)</span><span>{{gst}}</span></div><div class="r"><span>TOTAL</span><span>{{total}}</span></div><div class="iv-bd"><div class="l">BALANCE DUE</div><div class="v">INR {{balance_due}}</div></div></div>
+<div class="iv-ft">Thank you for choosing us! We will try our best to nurture your child for a skillful tomorrow 😊<br>For any feedback, e-mail us on the official email address.</div><div class="iv-qr">{{qr}}<div>QR Code</div></div>
+<details><summary>Class dates (India time)</summary><table><thead><tr><th>#</th><th>Date and time (IST)</th><th>Type</th></tr></thead><tbody>{{session_rows}}</tbody></table></details>
+</div></body></html>
