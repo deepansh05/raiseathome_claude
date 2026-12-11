@@ -26,7 +26,14 @@ SHEET_URL = ""
 # Parent login and class planner (my-classes.html, team page admin.html). Free Firebase Spark plan.
 # Paste the web-app config from Firebase console > Project settings > Your apps. Empty = login off
 # (the page then says "coming soon"; add ?preview=1 to the URL to try it with data kept in the browser).
-FIREBASE = {}
+FIREBASE = {
+    "apiKey": "AIzaSyDGcSTbpuYj-xrkThsOT7Y8eKjGmW4pMyQ",
+    "authDomain": "raise-at-home.firebaseapp.com",
+    "projectId": "raise-at-home",
+    "storageBucket": "raise-at-home.firebasestorage.app",
+    "messagingSenderId": "22203951304",
+    "appId": "1:22203951304:web:5f68dfae7cfb4aa13fddfd",
+}
 # Team members who can open admin.html (must log in with one of these emails). Also written into firebase/firestore.rules.
 ADMIN_EMAILS = ["help@raiseathome.com"]
 # Parent self-service rules: cancellations a month, and how many hours ahead.
