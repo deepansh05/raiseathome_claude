@@ -460,7 +460,7 @@ async function parentPage(root) {
 async function adminPage(root) {
   const B = await backend().catch(() => null);
   if (!B) { root.innerHTML = '<p>The parent login is not switched on yet. Add the Firebase settings in src/build.py (see firebase/SETUP.md).</p>'; return; }
-  let month = ym(new Date()), plans = [], teachers = [], parents = [], view = 'plans', who = null, imp = null;
+  let month = ym(new Date()), plans = [], teachers = [], parents = [], view = 'plans', who = null, imp = null, knownT = [], findT = () => null;
   B.onUser(u => {
     who = u;
     if (!u) return authCard(root, B, 'For the Raise at Home team only.');
@@ -515,7 +515,7 @@ async function adminPage(root) {
       <p class="small">${esc(p.program)} &middot; ${esc(p.mode)} &middot; ${p.dur} min &middot; ${held} classes booked</p>
       <p class="small">${esc(p.parent)} &middot; <a href="${esc(waLink(p, `Hi ${p.parent}, this is Raise at Home about ${p.child}'s classes in ${monthName(p.month)}.`))}" target="_blank" rel="noopener">WhatsApp ${esc(p.phone)}</a> &middot; ${esc(p.email)} &middot; ${esc(p.place)} &middot; parent's time zone ${esc(p.tz)}</p></div>${badge(p.status)}</header>
       ${p.uid ? '' : linkBox(p)}
-      ${p.sessionsPaid && !(p.sessions || []).length ? `<p class="pl-note">Imported from Founder's Desk: ${p.sessionsPaid} sessions paid. Class dates are not in the sheet.</p>` : ''}
+      ${p.sessionsPaid && !(p.sessions || []).length ? `<p class="pl-note">Imported from Founder's Desk: ${p.sessionsPaid} sessions paid. No class days found: add this child to the teacher's Alloted slots, for example "Mon/Wed 16:15-17:15 (${esc(p.child)})", and import again.</p>` : ''}
       <div class="row"><label class="inline">Teacher <select data-teacher>${['<option value="">Not assigned yet</option>'].concat(teachers.map(t => `<option value="${t.id}"${t.id === p.teacherId ? ' selected' : ''}>${esc(t.name)}</option>`)).join('')}</select></label><button type="button" class="linkbtn" data-v="teachers">${teachers.length ? 'Manage teachers' : '+ Add a teacher first'}</button></div>
       ${fl.length ? `<p class="pl-flag">${fl.map(esc).join('<br>')}</p>` : ''}
       ${p.note ? `<p class="pl-note"><b>Parent's note:</b> ${esc(p.note)}</p>` : ''}
@@ -544,37 +544,56 @@ async function adminPage(root) {
       <div class="row"><select data-link><option value="">Choose a parent account</option>${opts.map(({ x, hit }) => `<option value="${x.id}">${hit ? 'Phone matches: ' : ''}${esc(x.name || '?')} (${esc(x.phone || '')}, ${esc(x.email || '')})</option>`).join('')}</select><button type="button" class="btn btn-main btn-s" data-linkbtn="1">Link</button></div></div>`;
   }
   async function runImport(box, data) {
-    const { planId } = await import('./importer.js');
+    const { planId, findT, tKey } = await import('./importer.js');
     const log = [], now = new Date().toISOString();
-    const tByName = Object.fromEntries(teachers.map(t => [t.name.trim().toLowerCase(), t]));
+    const known = teachers.map(t => ({ id: t.id, name: t.name, about: t.about }));
     for (const t of data.teachers) {
-      const ex = tByName[t.name.toLowerCase()];
-      const id = await B.saveTeacher(ex ? ex.id : null, ex ? (ex.about ? {} : { about: t.about }) : { name: t.name, about: t.about, days: [1, 2, 3, 4, 5, 6], start: '09:00', end: '20:00' });
-      tByName[t.name.toLowerCase()] = { id, name: t.name };
-      log.push(`${ex ? 'Kept' : 'Added'} teacher ${t.name}`);
+      const ex = known.find(k => tKey(k.name) === tKey(t.name));
+      // weekly slots become the teacher's hours; children's names are left out because parents can read the teacher record
+      const hrs = t.slots.length ? { days: [...new Set(t.slots.flatMap(s => s.days))].sort(), start: t.slots.map(s => s.start).sort()[0], end: t.slots.map(s => s.end).sort().pop(), slots: t.slots.map(s => ({ days: s.days, start: s.start, end: s.end, booked: !!s.who })) } : null;
+      const d = ex ? { ...(ex.about ? {} : { about: t.about }), ...(hrs || {}) } : { name: t.name, about: t.about, days: [1, 2, 3, 4, 5, 6], start: '09:00', end: '20:00', ...(hrs || {}) };
+      const id = await B.saveTeacher(ex ? ex.id : null, d);
+      if (!ex) known.push({ id, name: t.name });
+      log.push(`${ex ? 'Updated' : 'Added'} teacher ${t.name}${t.slots.length ? `, ${t.slots.length} weekly slots` : ''}`);
+    }
+    // a teacher named only in a family row (not on the Teachers tab) is added too
+    for (const f of data.families.filter(f => !f.problem && f.teacher)) {
+      if (findT(known, f.teacher)) continue;
+      const id = await B.saveTeacher(null, { name: f.teacher, about: '', days: [1, 2, 3, 4, 5, 6], start: '09:00', end: '20:00' });
+      known.push({ id, name: f.teacher });
+      log.push(`Added teacher ${f.teacher} (named on a family row)`);
     }
     const byMonth = {};
     for (const f of data.families.filter(f => !f.problem)) {
       byMonth[f.month] = byMonth[f.month] || await B.monthPlans(f.month);
       const mp = byMonth[f.month], id = planId(f), ex = mp.find(x => x.id === id);
-      const t = f.teacher ? tByName[f.teacher.toLowerCase()] : null;
+      const t = f.teacher ? findT(known, f.teacher) : null;
       const acct = parents.find(x => f.phoneKey && String(x.phone || '').replace(/\D/g, '').slice(-10) === f.phoneKey);
       const used = mp.map(x => x.invoice?.no || '').filter(n => n.startsWith(`INVRAH${f.month.slice(5)}${f.month.slice(0, 4)}`)).map(n => +n.slice(12) || 0);
       const no = ex?.invoice?.no || `INVRAH${f.month.slice(5)}${f.month.slice(0, 4)}${pad(Math.max(0, ...used) + 1)}`;
       const d = {
         parent: f.parent, phone: f.phone, phoneKey: f.phoneKey, child: f.child, age: ex?.age || '', program: f.program, mode: f.mode, place: f.place,
-        month: f.month, tz: ex?.tz || 'Asia/Kolkata', dur: ex?.dur || 60, note: f.note, sessionsPaid: f.sessionsPaid, imported: true,
-        status: 'confirmed', teacherId: t ? t.id : (ex?.teacherId || ''), teacher: t ? t.name : (ex?.teacher || ''),
+        month: f.month, tz: ex?.tz || 'Asia/Kolkata', dur: f.dur || ex?.dur || 60, note: f.note, sessionsPaid: f.sessionsPaid, imported: true,
+        sessions: keepS(ex, f), status: 'confirmed', teacherId: t ? t.id : (ex?.teacherId || ''), teacher: t ? t.name : (ex?.teacher || ''),
         invoice: { no, issued: f.paidOn || now, rate: f.rate, classes: f.classes, gstRate: f.gstRate, amount: f.amount, total: f.total, paid: true, paidOn: f.paidOn || now, note: '' },
         updated: now
       };
-      if (!ex) Object.assign(d, { uid: acct ? acct.id : '', email: acct ? acct.email || '' : '', sessions: [], adminNote: '', created: now });
+      if (!ex) Object.assign(d, { uid: acct ? acct.id : '', email: acct ? acct.email || '' : '', adminNote: '', created: now });
       await B.setPlan(id, d);
       if (!ex) mp.push({ id, ...d });
-      if (acct && d.teacherId) await B.setParentTeacher(acct.id, d.teacherId);
-      log.push(`${ex ? 'Updated' : 'Added'} ${f.child} (${f.parent}), ${monthName(f.month)}, ${inr(f.total)} paid${acct ? ', linked to their login' : ''}`);
+      const owner = ex?.uid || (acct ? acct.id : '');
+      if (owner && d.teacherId) await B.setParentTeacher(owner, d.teacherId);
+      const nb = d.sessions.filter(x => x.state === 'booked').length;
+      log.push(`${ex ? 'Updated' : 'Added'} ${f.child} (${f.parent}), ${monthName(f.month)}, ${inr(f.total)} paid${d.teacher ? `, teacher ${d.teacher}` : ', no teacher yet'}, ${nb ? `${nb} classes booked` : 'no class days'}${ex && d.sessions === ex.sessions && nb ? ' (kept, the parent already changed them)' : ''}${!ex && acct ? ', linked to their login' : ''}`);
     }
     box.innerHTML = `<p class="flash">Import finished.</p><ul class="ticks">${log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+  }
+  // re-import replaces the class list only while nobody has cancelled or added a make-up
+  function keepS(ex, f) {
+    const old = ex?.sessions || [];
+    const touched = old.some(x => x.state !== 'booked' || x.makeup);
+    if (touched || !f.slots.length) return old;
+    return f.slots.map(x => ({ id: sid(), date: x.date, time: x.time, at: x.at, state: 'booked', by: '', makeup: false }));
   }
   function sLabel(s) {
     if (s.state === 'cancelled') return `Cancelled by ${s.by === 'rah' ? 'RAH' : 'parent'}${s.cancelledAt ? ' on ' + esc(ist(s.cancelledAt)) : ''}`;
@@ -591,6 +610,7 @@ async function adminPage(root) {
   function teacherForm(t) {
     t = t || { days: [1, 2, 3, 4, 5, 6], start: '09:00', end: '20:00' };
     return `<form class="pl-card t-form" data-tid="${t.id || ''}"><div class="two"><label>Name<input name="name" required value="${esc(t.name)}"></label><label>Short intro for parents <span class="opt">(optional)</span><input name="about" value="${esc(t.about)}" placeholder="e.g. 8 years teaching phonics and storytelling"></label></div>
+      ${(t.slots || []).length ? `<p class="small">Weekly slots from the sheet (India time): ${t.slots.map(s => `${s.days.map(d => WD[d]).join('/')} ${clock(s.start)}-${clock(s.end)} ${s.booked ? 'booked' : '<b>free</b>'}`).join(' &middot; ')}</p>` : ''}
       <fieldset class="days"><legend>Teaches on (India time)</legend>${[1, 2, 3, 4, 5, 6, 0].map(d => `<label><input type="checkbox" name="d" value="${d}"${(t.days || []).includes(d) ? ' checked' : ''}> ${WD[d]}</label>`).join('')}</fieldset>
       <div class="two"><label>From (India time)<select name="start">${istOpts(t.start)}</select></label><label>Until (India time)<select name="end">${istOpts(t.end)}</select></label></div>
       <div class="row"><button class="btn btn-main" type="submit">${t.id ? 'Save' : 'Add teacher'}</button></div></form>`;
@@ -628,13 +648,15 @@ async function adminPage(root) {
         try {
           const I = await import('./importer.js');
           imp = I.parse(await I.readFile(e.target.files[0]));
+          knownT = [...teachers, ...imp.teachers]; findT = I.findT;
         } catch (x) { out.innerHTML = `<p class="err">Could not read this file: ${esc(x.message || x)}</p>`; return; }
         const ok = imp.families.filter(f => !f.problem);
         out.innerHTML = `<h3 class="h3">Preview</h3>
           <p><b>${imp.teachers.length}</b> teachers and <b>${ok.length}</b> paid family months found${imp.skipped.length ? `. Skipped tabs: ${esc(imp.skipped.join(', '))}` : ''}.</p>
-          ${imp.teachers.length ? `<table class="ad-t"><thead><tr><th>Teacher</th><th>Shown to their families</th></tr></thead><tbody>${imp.teachers.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.about)}</td></tr>`).join('')}</tbody></table>` : ''}
-          ${imp.families.length ? `<table class="ad-t"><thead><tr><th>Month</th><th>Parent</th><th>Child</th><th>Phone</th><th>Subject</th><th>Teacher</th><th>Sessions</th><th>Paid</th><th></th></tr></thead><tbody>${imp.families.map(f => `<tr${f.problem ? ' class="gone"' : ''}><td>${esc(f.month ? monthName(f.month) : '-')}</td><td>${esc(f.parent)}</td><td>${esc(f.child)}</td><td>${esc(f.phone)}</td><td>${esc(f.program)}</td><td>${esc(f.teacher || '-')}</td><td>${f.sessionsPaid}</td><td>${inr(f.total)}${f.gstRate ? ' incl. GST' : ''}</td><td>${f.problem ? `<b class="clash">${esc(f.problem)}, skipped</b>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}
-          <p class="small">Each family month is saved as confirmed with an invoice marked Paid. Tutor and RAH shares are not imported, because parents can see their own records. Families are linked to a parent login automatically when the phone number matches; otherwise you link them on the family card later.</p>
+          ${imp.teachers.length ? `<table class="ad-t"><thead><tr><th>Teacher</th><th>Shown to their families</th><th>Alloted slots (IST)</th></tr></thead><tbody>${imp.teachers.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.about)}</td><td>${t.slots.map(s => `${s.days.map(d => WD[d]).join('/')} ${clock(s.start)}-${clock(s.end)}${s.who ? ` (${esc(s.who)})` : ' <span class="opt">free</span>'}`).join('<br>') || '<span class="opt">-</span>'}${t.bad.length ? `<br><b class="clash">Could not read: ${esc(t.bad.join('; '))}</b>` : ''}${t.unused.length ? `<br><b class="clash">No paid family found for: ${esc(t.unused.join(', '))}</b>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}
+          ${imp.families.length ? `<table class="ad-t"><thead><tr><th>Month</th><th>Parent</th><th>Child</th><th>Phone</th><th>Subject</th><th>Teacher</th><th>Sessions</th><th>Classes booked (IST)</th><th>Paid</th><th></th></tr></thead><tbody>${imp.families.map(f => { const tk = f.teacher && (findT(knownT, f.teacher) ? '' : ' <span class="opt">(new, will be added)</span>');
+            return `<tr${f.problem ? ' class="gone"' : ''}><td>${esc(f.month ? monthName(f.month) : '-')}</td><td>${esc(f.parent)}</td><td>${esc(f.child)}</td><td>${esc(f.phone)}</td><td>${esc(f.program)}</td><td>${f.teacher ? esc(f.teacher) + tk : '-'}</td><td>${f.sessionsPaid}</td><td>${f.slots.length ? `${f.slots.length}: ${esc(f.slots.map(x => `${+x.date.slice(8)} ${clock(x.time)}`).join(', '))}` : f.when ? '' : '<span class="opt">No class days</span>'}${f.from === 'teacher' ? ' <span class="opt">(from the teacher\'s slots)</span>' : ''}${f.warn ? ` <b class="clash">${esc(f.warn)}</b>` : ''}</td><td>${inr(f.total)}${f.gstRate ? ' incl. GST' : ''}</td><td>${f.problem ? `<b class="clash">${esc(f.problem)}, skipped</b>` : ''}</td></tr>`; }).join('')}</tbody></table>` : ''}
+          <p class="small">Each family month is saved as confirmed with an invoice marked Paid. The teacher is matched by name (new names are added as teachers) and becomes the only teacher that family sees. Classes are booked from the child's slot in the teacher's Alloted slots (India time), up to the number of sessions paid; slots without a name count as the teacher's free time. A Class days column on the family row, if you add one, wins over the teacher's slots. On a re-import, classes are replaced only if the parent has not cancelled or booked a make-up. Tutor and RAH shares are not imported, because parents can see their own records. Families are linked to a parent login automatically when the phone number matches; otherwise you link them on the family card later.</p>
           <div class="row"><button type="button" class="btn btn-main" data-imp="go"${ok.length || imp.teachers.length ? '' : ' disabled'}>Import ${imp.teachers.length} teachers and ${ok.length} family months</button></div>`;
         return;
       }
