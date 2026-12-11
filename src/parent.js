@@ -272,10 +272,10 @@ async function parentPage(root) {
   }
   function mkBox(pl, cr) {
     const sl = openSlots(pl);
-    return `<div class="mk-box"><p><b>You can book ${cr.length} make-up class${cr.length > 1 ? 'es' : ''}.</b></p>
+    return `<div class="mk-box"><p><b>You can request ${cr.length} make-up class${cr.length > 1 ? 'es' : ''}.</b></p>
       ${sl.length ? `<form class="mk-form" data-plan="${pl.id}" data-for="${cr[0].id}"><fieldset class="slots"><legend>Choose a time ${pl.teacher ? esc(pl.teacher.split(' ')[0]) + ' has' : 'we have'} kept for you</legend>
         ${sl.map((x, i) => `<label class="slot"><input type="radio" name="slot" value="${esc(x.at)}"${i ? '' : ' checked'}><span>${esc(when(x.at))}</span></label>`).join('')}</fieldset>
-        <button class="btn btn-sun" type="submit">Book this make-up class</button></form>
+        <button class="btn btn-sun" type="submit">Request this make-up class</button></form>
         <p class="small">Times are in your time zone (${esc(TZ)}). None of these work? <a href="${esc(P.wa)}" target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>`
       : `<p>We are arranging make-up times with ${pl.teacher ? esc(pl.teacher.split(' ')[0]) : 'your teacher'}. They will appear here soon for you to pick from.</p><a class="btn btn-line" href="${esc(P.wa)}" target="_blank" rel="noopener">Message us on WhatsApp</a>`}
     </div>`;
@@ -299,7 +299,7 @@ async function parentPage(root) {
     <div class="pl-rules"><h3 class="h3">How it works</h3><ul class="ticks">
       <li>Choose the days and times you want for the month and send your request. We confirm it, usually within a day.</li>
       <li>You can cancel up to ${RULES.cancels} classes a month, at least ${RULES.noticeHours / 24} days before the class.</li>
-      <li>For each class you cancel, book a make-up class here from the times your teacher keeps free for you.</li>
+      <li>For each class you cancel, request a make-up class here from the times your teacher keeps free for you. We confirm it before it is booked.</li>
       <li>Need something else? <a href="${esc(P.wa)}" target="_blank" rel="noopener">Message us on WhatsApp</a>.</li></ul></div></section>`;
     if (!draft) newDraft(nextFreeMonth());
     drawPlanner();
@@ -420,7 +420,7 @@ async function parentPage(root) {
       const sessions = pl.sessions.map(x => x.id === s.id ? { ...x, state: 'cancelled', by: 'parent', cancelledAt: new Date().toISOString() } : x);
       try { await B.updatePlan(pl.id, { sessions, updated: new Date().toISOString() }); } catch (x) { return flash(nice(x)); }
       notify(`Class cancelled by parent: ${pl.child}`, `${when(s.at)} (IST ${ist(s.at)}) cancelled. Cancellations this month: ${parentCancels({ sessions })} of ${RULES.cancels}.`);
-      await reload(); flash('Class cancelled. You can book a make-up class below.');
+      await reload(); flash('Class cancelled. You can request a make-up class below.');
     }
   });
   app.addEventListener('change', e => {
@@ -445,10 +445,10 @@ async function parentPage(root) {
     e.preventDefault();
     const pl = plans.find(p => p.id === f.dataset.plan), at = (f.querySelector('[name=slot]:checked') || {}).value;
     if (!at || !openSlots(pl).some(x => x.at === at)) return flash('Please choose one of the times shown.');
-    const d = new Date(at), s = { id: sid(), date: ymd(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}`, at, state: 'booked', by: 'parent', makeup: true, makeupFor: f.dataset.for, bookedAt: new Date().toISOString() };
+    const d = new Date(at), s = { id: sid(), date: ymd(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}`, at, state: 'pending', by: 'parent', makeup: true, makeupFor: f.dataset.for, bookedAt: new Date().toISOString() };
     try { await B.updatePlan(pl.id, { sessions: [...pl.sessions, s], updated: s.bookedAt }); } catch (x) { return flash(nice(x)); }
-    notify(`Make-up class booked: ${pl.child}`, `${when(at)} (IST ${ist(at)}), from the make-up times offered on the team page.`);
-    await reload(); flash('Make-up class booked. See you then!');
+    notify(`Make-up class to confirm: ${pl.child}`, `${when(at)} (IST ${ist(at)}), picked from the offered make-up times. Please confirm or decline it on the team page.`);
+    await reload(); flash('Make-up class requested. We will confirm it with the teacher soon.');
   });
 }
 
@@ -508,9 +508,9 @@ async function adminPage(root) {
       <label>Note to parent <span class="opt">(shown on their page)</span><input data-note value="${esc(p.adminNote)}"></label>
       <div class="row">${p.status !== 'confirmed' ? '<button type="button" class="btn btn-main" data-st="confirmed">Confirm</button>' : ''}<button type="button" class="btn btn-line" data-st="changes">Ask for changes</button><button type="button" class="btn btn-line" data-st="save">Save note</button>
       <a class="btn btn-line" target="_blank" rel="noopener" href="${esc(waLink(p, `Hi ${p.parent}, ${p.child}'s classes for ${monthName(p.month)} are confirmed. You can see them, cancel (up to ${RULES.cancels} a month, ${RULES.noticeHours / 24} days ahead), book make-up classes and pay at ${location.origin + location.pathname.replace(/admin\.html$/, 'my-classes.html')}`))}">Send confirmation on WhatsApp</a></div>
-      <div class="mk-adm"><h4>Make-up times for ${esc(p.child)} <span class="opt">(up to ${MAXSLOTS}, India time; the parent picks one after cancelling)</span></h4>
+      <div class="mk-adm"><h4>Make-up times for ${esc(p.child)} <span class="opt">(up to ${MAXSLOTS}, India time; the parent picks one after cancelling, then you confirm it above)</span></h4>
         <div class="slot-rows">${Array.from({ length: MAXSLOTS }, (_, i) => { const x = (p.mkSlots || [])[i], dt = x ? istParts(x.at) : null; const use = x && (p.sessions || []).find(s => s.makeup && s.at === x.at), taken = use && LIVE(use);
-          return `<div class="slot-row"><input type="date" data-sd="${i}" value="${dt ? dt.date : ''}" aria-label="Make-up day ${i + 1}"><select data-st2="${i}" aria-label="Make-up time ${i + 1}">${istOpts(dt ? dt.time : '17:00')}</select>${taken ? '<span class="st st-ok">Booked</span>' : use ? '<span class="st st-off">Cancelled, replace with a new time</span>' : ''}</div>`; }).join('')}</div>
+          return `<div class="slot-row"><input type="date" data-sd="${i}" value="${dt ? dt.date : ''}" aria-label="Make-up day ${i + 1}"><select data-st2="${i}" aria-label="Make-up time ${i + 1}">${istOpts(dt ? dt.time : '17:00')}</select>${taken ? (use.state === 'pending' ? '<span class="st st-wait">Picked, waiting for your OK</span>' : '<span class="st st-ok">Booked</span>') : use ? '<span class="st st-off">Cancelled, replace with a new time</span>' : ''}</div>`; }).join('')}</div>
         <div class="row"><button type="button" class="btn btn-line" data-slots="save">Save make-up times</button></div></div>
       <div class="inv-adm"><h4>Invoice for ${esc(monthName(p.month))}${inv ? ` &middot; ${esc(inv.no)} &middot; ${inv.paid ? '<span class="st st-ok">Paid</span>' : '<span class="st st-wait">Due</span>'}` : ''}</h4>
         <div class="inv-f"><label>Invoice no.<input data-no value="${esc(inv?.no ?? nextNo(p.month))}"></label><label>Rate per class (&#8377;)<input data-rate inputmode="decimal" value="${esc(inv?.rate ?? '')}"></label><label>Qty (classes)<input data-cls inputmode="numeric" value="${esc(inv?.classes ?? held)}"></label><label>GST %<input data-gst inputmode="decimal" value="${esc(inv?.gstRate ?? CFG.gst ?? 18)}"></label></div>
