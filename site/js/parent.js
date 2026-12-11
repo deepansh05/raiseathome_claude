@@ -174,9 +174,11 @@ async function openInvoice(p) {
 // ---------- rules ----------
 const nowMs = () => Date.now();
 const isMine = s => s.by === 'parent';
+const LIVE = s => s.state === 'booked' || s.state === 'pending';
 function parentCancels(plan) { return (plan.sessions || []).filter(s => s.state === 'cancelled' && isMine(s)).length; }
 function credits(plan) {
-  const used = new Set((plan.sessions || []).filter(s => s.makeupFor && s.state !== 'declined').map(s => s.makeupFor));
+  // a make-up uses up its credit only while it is booked or waiting; if RAH declines or cancels it, the credit comes back
+  const used = new Set((plan.sessions || []).filter(s => s.makeupFor && LIVE(s)).map(s => s.makeupFor));
   return (plan.sessions || []).filter(s => s.state === 'cancelled' && !s.makeup && !used.has(s.id));
 }
 function canCancel(plan, s) {
@@ -255,7 +257,7 @@ async function parentPage(root) {
     return `<article class="pl-card" id="p-${pl.id}"><header><div><h3>${esc(monthName(pl.month))}</h3><p class="small">${esc(pl.child)} &middot; ${esc(pl.program)} &middot; ${esc(pl.mode)} &middot; ${pl.dur} min${pl.teacher ? ` &middot; with ${esc(pl.teacher)}` : ''}</p></div>${badge(pl.status)}</header>
       ${pl.adminNote ? `<p class="pl-note"><b>Note from RAH:</b> ${esc(pl.adminNote)}</p>` : ''}
       <ul class="sess-list">${rows}</ul>
-      ${pl.status === 'confirmed' ? `<p class="small">Cancellations used this month: ${used} of ${RULES.cancels}. Cancel at least ${RULES.noticeHours / 24} days before a class.</p>` : ''}
+      ${pl.status === 'confirmed' ? `<p class="small">Cancellations used this month: ${used} of ${RULES.cancels}. Cancel at least ${RULES.noticeHours / 24} days before a class. Classes RAH cancels do not count, and you always get a make-up for them.</p>` : ''}
       ${pl.status === 'confirmed' && cr.length ? mkBox(pl, cr) : ''}
       ${pl.invoice ? invBox(pl) : ''}
       ${edit ? `<div class="row"><button type="button" class="btn btn-line" data-act="edit" data-plan="${pl.id}">Change days and times</button><button type="button" class="linkbtn" data-act="withdraw" data-plan="${pl.id}">Withdraw this request</button></div>` : ''}
@@ -264,7 +266,8 @@ async function parentPage(root) {
 
   // make-up slots are offered by the team (up to 5 per child per month); picking one books it
   function openSlots(pl) {
-    const taken = new Set((pl.sessions || []).filter(s => s.makeup && s.state !== 'declined').map(s => s.at));
+    // a time RAH already cancelled or declined is not offered again; the team can add a new time instead
+    const taken = new Set((pl.sessions || []).filter(s => s.makeup).map(s => s.at));
     return (pl.mkSlots || []).filter(x => !taken.has(x.at) && new Date(x.at) - nowMs() > 12 * 3600e3).sort((a, b) => a.at.localeCompare(b.at));
   }
   function mkBox(pl, cr) {
@@ -506,8 +509,8 @@ async function adminPage(root) {
       <div class="row">${p.status !== 'confirmed' ? '<button type="button" class="btn btn-main" data-st="confirmed">Confirm</button>' : ''}<button type="button" class="btn btn-line" data-st="changes">Ask for changes</button><button type="button" class="btn btn-line" data-st="save">Save note</button>
       <a class="btn btn-line" target="_blank" rel="noopener" href="${esc(waLink(p, `Hi ${p.parent}, ${p.child}'s classes for ${monthName(p.month)} are confirmed. You can see them, cancel (up to ${RULES.cancels} a month, ${RULES.noticeHours / 24} days ahead), book make-up classes and pay at ${location.origin + location.pathname.replace(/admin\.html$/, 'my-classes.html')}`))}">Send confirmation on WhatsApp</a></div>
       <div class="mk-adm"><h4>Make-up times for ${esc(p.child)} <span class="opt">(up to ${MAXSLOTS}, India time; the parent picks one after cancelling)</span></h4>
-        <div class="slot-rows">${Array.from({ length: MAXSLOTS }, (_, i) => { const x = (p.mkSlots || [])[i], dt = x ? istParts(x.at) : null; const taken = x && (p.sessions || []).some(s => s.makeup && s.at === x.at && s.state !== 'declined');
-          return `<div class="slot-row"><input type="date" data-sd="${i}" value="${dt ? dt.date : ''}" aria-label="Make-up day ${i + 1}"><select data-st2="${i}" aria-label="Make-up time ${i + 1}">${istOpts(dt ? dt.time : '17:00')}</select>${taken ? '<span class="st st-ok">Booked</span>' : ''}</div>`; }).join('')}</div>
+        <div class="slot-rows">${Array.from({ length: MAXSLOTS }, (_, i) => { const x = (p.mkSlots || [])[i], dt = x ? istParts(x.at) : null; const use = x && (p.sessions || []).find(s => s.makeup && s.at === x.at), taken = use && LIVE(use);
+          return `<div class="slot-row"><input type="date" data-sd="${i}" value="${dt ? dt.date : ''}" aria-label="Make-up day ${i + 1}"><select data-st2="${i}" aria-label="Make-up time ${i + 1}">${istOpts(dt ? dt.time : '17:00')}</select>${taken ? '<span class="st st-ok">Booked</span>' : use ? '<span class="st st-off">Cancelled, replace with a new time</span>' : ''}</div>`; }).join('')}</div>
         <div class="row"><button type="button" class="btn btn-line" data-slots="save">Save make-up times</button></div></div>
       <div class="inv-adm"><h4>Invoice for ${esc(monthName(p.month))}${inv ? ` &middot; ${esc(inv.no)} &middot; ${inv.paid ? '<span class="st st-ok">Paid</span>' : '<span class="st st-wait">Due</span>'}` : ''}</h4>
         <div class="inv-f"><label>Invoice no.<input data-no value="${esc(inv?.no ?? nextNo(p.month))}"></label><label>Rate per class (&#8377;)<input data-rate inputmode="decimal" value="${esc(inv?.rate ?? '')}"></label><label>Qty (classes)<input data-cls inputmode="numeric" value="${esc(inv?.classes ?? held)}"></label><label>GST %<input data-gst inputmode="decimal" value="${esc(inv?.gstRate ?? CFG.gst ?? 18)}"></label></div>
