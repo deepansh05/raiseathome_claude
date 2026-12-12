@@ -100,7 +100,7 @@ def page(fname, title, desc, body, extra_js="", robots=""):
 </main>
 <footer class="foot"><div class="wrap foot-in">
   <div><img src="img/logo.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Nurturing young minds for a skilful future.</p>{IG_BTN}</div>
-  <div><h4>Where we teach</h4><p>Live online for families worldwide<br>At-home classes where our teachers are based</p></div>
+  <div><h4>Where we teach</h4><p>Live online for families worldwide<br>At-home classes where our teachers are based</p><p><a href="careers.html">Careers: teach with us</a></p></div>
   <div><h4>Talk to us</h4><p><a href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">WhatsApp {PHONE}</a><br><a href="tel:+917983755846">Call {PHONE}</a><br><a href="{INSTA}" target="_blank" rel="noopener">Instagram @raiseathome</a></p></div>
   <div><h4>Policies</h4><p><a href="terms.html">Terms for parents</a><br><a href="teacher-terms.html">Terms for teachers</a><br><a href="privacy.html">Privacy</a><br><a href="refunds.html">Refunds</a></p></div>
 </div><p class="wrap copy">&copy; 2026 Raise at Home. All rights reserved.</p></footer>
@@ -367,6 +367,31 @@ def demo():
 <aside class="contact"><h3>Prefer to talk first?</h3><p><a href="{E(wa('Hi RAH, I have a question about the demo class.'))}" target="_blank" rel="noopener">WhatsApp {PHONE}</a></p><p><a href="tel:+917983755846">Call {PHONE}</a></p><p>Families worldwide, online and at home</p><p class="small">A paid demo means every slot goes to a family that is ready to start. The fee covers a full 1-hour session and assessment.</p></aside>
 </div></section>'''
 
+def careers():
+    return f'''
+<section class="pagehead"><div class="wrap"><h1>We're hiring teachers!</h1><p class="lead">Join our team. If you love teaching children, apply here and attach your resume. We teach live online for families worldwide, and at home where our teachers are based.</p></div></section>
+<section class="band"><div class="wrap demo">
+<form id="career-form" class="form" novalidate>
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <h2 class="h2">Apply now</h2>
+  <label>Name<input name="name" required autocomplete="name"></label>
+  <div class="two"><label>Phone / WhatsApp<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+  <label>Email<input name="email" type="email" required autocomplete="email"></label></div>
+  <div class="two"><label>Country<input name="country" required autocomplete="country-name" value="India"></label>
+  <label>State<input name="state" required autocomplete="address-level1"></label></div>
+  <div class="two"><label>City<input name="city" required autocomplete="address-level2"></label>
+  <label><span>Locality <span class="opt">(optional)</span></span><input name="locality" placeholder="Area or neighbourhood"></label></div>
+  <div class="two"><label>Mode of teaching<select name="mode" required><option value="">Choose</option><option>Online</option><option>At home (in person)</option><option>Both online and at home</option></select></label>
+  <label>Convenient travel distance<select name="travel" required><option value="">Choose</option><option>Online only, no travel</option><option>Up to 3 km</option><option>Up to 5 km</option><option>Up to 10 km</option><option>Up to 15 km</option><option>More than 15 km</option></select></label></div>
+  <label><span>Message <span class="opt">(subjects you teach, experience, the role you are applying for)</span></span><textarea name="message" rows="4"></textarea></label>
+  <label>Resume <span class="opt">(PDF, Word or image, up to 5 MB)</span><input name="resume" type="file" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"></label>
+  <p class="err" role="alert" hidden>Please fill in the highlighted fields.</p>
+  <button class="btn btn-sun" type="submit">Submit application</button>
+</form>
+<div id="career-done" class="form" hidden role="status"><h2 class="h2">Thank you for applying!</h2><p>We have received your application and resume. Our team will contact you on WhatsApp or email if your profile matches an opening.</p></div>
+<aside class="contact"><h3>Teaching with Raise at Home</h3><p>We are looking for teachers for vocabulary, storytelling, creative writing, handwriting, communication, public speaking and homework help, for children aged 3 to 15.</p><p>Read our <a href="teacher-terms.html">terms for teachers</a>.</p><p class="small">Questions? Email <a href="mailto:help@raiseathome.com">help@raiseathome.com</a> or WhatsApp {PHONE}.</p></aside>
+</div></section>'''
+
 def policy(title, paras, draft=True):
     body = "".join(f"<h2 class='h3'>{E(h)}</h2><p>{E(p)}</p>" for h, p in paras)
     note = "Draft for review by Raise at Home. Last updated December 2026." if draft else "Last updated 8 December 2026. Full details are in our <a href='terms.html'>terms and conditions</a>."
@@ -539,6 +564,7 @@ def main():
     write("counselling.html", page("counselling.html", "Counselling | Raise at Home", d, counselling()))
     write("books-events.html", page("books-events.html", "Books and Events | Raise at Home", d, books()))
     write("book-demo.html", page("book-demo.html", "Book a demo class | Raise at Home", d, demo()))
+    write("careers.html", page("careers.html", "Careers: teach with us | Raise at Home", "Teach with Raise at Home. Apply online with your resume.", careers()))
     write("parent-corner.html", page("parent-corner.html", "Parent Corner | Raise at Home", "Practical parenting ideas from Raise at Home: vocabulary, confidence, handwriting and more.", parent_corner()))
     for a in C.ARTICLES:
         write(f"pc-{a['slug']}.html", page("parent-corner.html", f"{a['title']} | Raise at Home", a["summary"], article(a)))
