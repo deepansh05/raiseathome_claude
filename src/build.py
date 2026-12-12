@@ -155,6 +155,7 @@ def home():
   </div>
   <figure class="hero-pic"><img src="img/storytelling-session.jpg" alt="An RAH teacher leading a storytelling session with young children seated on cushions" width="968" height="630"></figure>
 </div></section>
+{awards_strip()}
 
 <section class="band"><div class="wrap">
   <h2 class="h2">Why parents choose RAH</h2>
@@ -191,6 +192,29 @@ TIPS_WA = wa("Hi RAH, please add me to your weekly parenting tips on WhatsApp.")
 
 GOOGLE_G = '<svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'
 TINTS = ["#ffe8a3", "#ffd1c2", "#c8f0e1", "#d6e0ff", "#ffd6e3", "#e5d8ff", "#dcf5c2"]
+
+AWARD_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="9" r="6" fill="#f5a623"/><circle cx="12" cy="9" r="3.6" fill="#ffd36b"/><path d="M8.2 13.6 6.5 21l5.5-2.6 5.5 2.6-1.7-7.4" fill="#0b5d3b"/></svg>'
+
+
+def awards_strip():
+    items = getattr(C, "AWARDS", [])
+    if not items:
+        return ""
+    def badge(a):
+        if a.get("logo") and not a.get("title"):
+            img = f'<img src="img/{a["logo"]}" alt="{E(a["name"])}" height="70" loading="lazy">'
+            if a.get("url"): img = f'<a href="{E(a["url"])}" target="_blank" rel="noopener">{img}</a>'
+            cap = f'<small>{E(a["note"])}</small>' if a.get("note") else ""
+            return f'<li class="aw-logo">{img}{cap}</li>'
+        ic = f'<img src="img/{a["logo"]}" alt="" width="34" height="34">' if a.get("logo") else AWARD_ICON
+        by = " &middot; ".join(E(x) for x in (a.get("by"), a.get("year")) if x)
+        return f'<li class="badge">{ic}<span><b>{E(a["title"])}</b>{f"<small>{by}</small>" if by else ""}</span></li>'
+    row = "".join(badge(a) for a in items)
+    reps = max(2, -(-6 // len(items)))  # enough copies to fill wide screens
+    half = row * reps
+    return f'''<section class="awards" aria-label="Recognition and awards"><div class="wrap aw-head"><p class="tagline">Recognition and awards</p></div>
+<div class="aw-strip"><ul class="aw-track">{half}</ul><ul class="aw-track" aria-hidden="true">{half}</ul></div></section>'''
+
 
 def testimonials():
     # Reviews copied from Raise at Home's Google reviews (C.TESTIMONIALS). The section is hidden while the list is empty.
@@ -590,6 +614,7 @@ def main():
         im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
+    shutil.copytree(os.path.join(PHOTOS, "awards"), os.path.join(OUT, "img", "awards"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "reviews"), os.path.join(OUT, "img", "reviews"), dirs_exist_ok=True)
     d = "Personalised live online and at-home learning for children aged 3 to 15, for families worldwide."
     write("index.html", page("index.html", "Raise at Home: personalised learning for kids, online and at home", d, home()))
