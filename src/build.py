@@ -139,8 +139,8 @@ PROGRAM_TYPES = [
 ]
 PROGRAMS = [(k, n, d, c) for k, n, d, c, _, _ in PROGRAM_TYPES]
 SESSIONS = [
+    ("Expert Child Psychology Support", "Online", 1000, "Specialised support for gifted and high-potential children, and for children with diverse learning, developmental and emotional needs."),
     ("RAH 1:1 counselling video call", "40 min", 1000, "One-to-one support for anxiety, stage fear, attention or behaviour."),
-    ("Know Your Child", "1 hr", 1000, "An in-depth session to understand your child's strengths, needs and learning style."),
 ]
 
 def icon(kind):
@@ -435,8 +435,7 @@ def counselling():
 <p><a class="btn btn-sun" href="{E(wa('Hi RAH, I would like to know more about child psychology support for my child.'))}" target="_blank" rel="noopener">Talk to us on WhatsApp</a></p></div>
 <h3 class="h3" style="margin-top:36px">Online counselling sessions</h3>
 <p>Pay by UPI, then send us the screenshot on WhatsApp. We reply within a day to fix a time.</p>
-<div class="sessions three"><article class="sess"><div class="sess-top"><h3>Expert Child Psychology Support</h3><p class="meta"><span>Online</span><b style="font-size:18px">Fee on request</b></p><p>Specialised support for gifted and high-potential children, and for children with diverse learning, developmental and emotional needs.</p></div>
-<a class="btn btn-main" href="{E(wa('Hi RAH, I would like to book an Expert Child Psychology Support session for my child.'))}" target="_blank" rel="noopener">Book on WhatsApp</a></article>{ss}</div></div></section>'''
+<div class="sessions">{ss}</div></div></section>'''
 
 def books():
     return f'''
