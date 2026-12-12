@@ -422,12 +422,6 @@ def counselling():
 <details><summary class="btn btn-main">Book and pay</summary>{pay_block(n, a)}</details></article>''' for n, t, a, d in SESSIONS)
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Counselling</h1><p class="lead">Some children need more than lessons. Our online counselling sessions help with the worries and habits that hold them back.</p></div></section>
-<section class="band"><div class="wrap"><h2 class="h2">What we help with</h2>
-<div class="split cs-split"><div><h3 class="h3">Child &amp; Parent Counselling Support</h3>
-<p style="font-size:19px"><b>Because every child deserves to feel heard, understood and supported.</b></p>
-<p>At Raise at Home, we provide guidance and counselling support to help children navigate their emotions, build self-confidence, develop positive relationships and overcome everyday challenges.</p>
-<p>We also support parents with expert guidance to better understand their child&rsquo;s needs and nurture a positive, encouraging home environment.</p></div>
-<div class="cs-box"><h4>Our Counselling Support Includes:</h4><ul class="cs-list"><li>Emotional Well-being &amp; Self-Confidence</li><li>Behavioural Guidance</li><li>Social Skills &amp; Peer Relationships</li><li>Anger &amp; Anxiety Management</li><li>Parent Counselling &amp; Parenting Guidance</li><li>School Adjustment &amp; Learning Challenges</li><li>Personalised Guidance for Every Child</li><li>Child Psychology Tests for Prodigy Kids</li></ul></div></div></div></section>
 <section class="band band-soft"><div class="wrap"><h2 class="h2">Online counselling sessions</h2>
 <p>Pay by UPI, then send us the screenshot on WhatsApp. We reply within a day to fix a time.</p>
 <div class="sessions">{ss}</div></div></section>'''
