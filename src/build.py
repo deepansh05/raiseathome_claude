@@ -186,6 +186,7 @@ def home():
 
 {pc_teaser()}
 {testimonials()}
+{awards_strip(getattr(C, "PARTNERS", []), "Our collaborators and partners", "aw-rev")}
 <section class="cta"><div class="wrap"><h2>Give your child a head start.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
 
 TIPS_WA = wa("Hi RAH, please add me to your weekly parenting tips on WhatsApp.")
@@ -196,13 +197,14 @@ TINTS = ["#ffe8a3", "#ffd1c2", "#c8f0e1", "#d6e0ff", "#ffd6e3", "#e5d8ff", "#dcf
 AWARD_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="9" r="6" fill="#f5a623"/><circle cx="12" cy="9" r="3.6" fill="#ffd36b"/><path d="M8.2 13.6 6.5 21l5.5-2.6 5.5 2.6-1.7-7.4" fill="#0b5d3b"/></svg>'
 
 
-def awards_strip():
-    items = getattr(C, "AWARDS", [])
+def awards_strip(items=None, title="Recognition and awards", cls=""):
+    items = getattr(C, "AWARDS", []) if items is None else items
     if not items:
         return ""
     def badge(a):
         if a.get("logo") and not a.get("title"):
-            img = f'<img src="img/{a["logo"]}" alt="{E(a["name"])}" height="70" loading="lazy">'
+            st = f' style="height:{a["h"]}px"' if a.get("h") else ""
+            img = f'<img src="img/{a["logo"]}" alt="{E(a["name"])}" height="70" loading="lazy"{st}>'
             if a.get("url"): img = f'<a href="{E(a["url"])}" target="_blank" rel="noopener">{img}</a>'
             cap = f'<small>{E(a["note"])}</small>' if a.get("note") else ""
             return f'<li class="aw-logo">{img}{cap}</li>'
@@ -212,7 +214,7 @@ def awards_strip():
     row = "".join(badge(a) for a in items)
     reps = max(2, -(-6 // len(items)))  # enough copies to fill wide screens
     half = row * reps
-    return f'''<section class="awards" aria-label="Recognition and awards"><div class="wrap aw-head"><p class="tagline">Recognition and awards</p></div>
+    return f'''<section class="awards {cls}" aria-label="{title}"><div class="wrap aw-head"><h2>{title}</h2></div>
 <div class="aw-strip"><ul class="aw-track">{half}</ul><ul class="aw-track" aria-hidden="true">{half}</ul></div></section>'''
 
 
@@ -234,11 +236,21 @@ def testimonials():
 <div class="ttrack" id="ttrack" tabindex="0" aria-label="Reviews">{cards}</div></div></section>'''
 
 def art_card(a):
-    return f'''<a class="art" href="pc-{a['slug']}.html"><img src="img/{a['img']}" alt="" loading="lazy"><div><p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])} &middot; {a['mins']} min read</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>'''
+    return f'''<a class="art" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div><p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>'''
 
 def tips_band():
     return f'''<section class="tipsband"><div class="wrap tipsband-in"><div><h2 class="h2">Free weekly parenting tips</h2><p>One practical idea every week, on WhatsApp. Games, reading ideas and confidence boosters. Leave any time.</p></div>
 <a class="btn btn-sun" href="{E(TIPS_WA)}" target="_blank" rel="noopener">Join on WhatsApp</a></div></section>'''
+
+def mins_txt(a):
+    return f" &middot; {a['mins']} min read" if a.get("mins") else ""
+
+
+def art_href(a):
+    if a.get("url"):
+        return f'href="{E(a["url"])}" target="_blank" rel="noopener"'
+    return f'href="pc-{a["slug"]}.html"'
+
 
 def pc_teaser():
     cards = "".join(art_card(a) for a in C.ARTICLES[:3])
@@ -248,14 +260,14 @@ def pc_teaser():
 
 def parent_corner():
     arts = C.ARTICLES
-    slides = "".join(f'''<a class="slide" href="pc-{a['slug']}.html"><img src="img/{a['img']}" alt=""><div class="slide-txt"><p class="tagline">{E(a['tag'])}</p><h2>{E(a['title'])}</h2><p>{E(a['summary'])}</p><p class="small">{E(a['ages'])} &middot; {a['mins']} min read</p><span class="more">Read article</span></div></a>''' for a in arts[:4])
+    slides = "".join(f'''<a class="slide" {art_href(a)}><img src="img/{a['img']}" alt=""><div class="slide-txt"><p class="tagline">{E(a['tag'])}</p><h2>{E(a['title'])}</h2><p>{E(a['summary'])}</p><p class="small">{E(a['ages'])}{mins_txt(a)}</p><span class="more">Read article</span></div></a>''' for a in arts[:4])
     dots = "".join(f'<button type="button" class="sdot" aria-label="Show article {i+1}"></button>' for i in range(min(4, len(arts))))
     tags = []
     for a in arts:
         if a["tag"] not in tags: tags.append(a["tag"])
     tabs = '<button type="button" class="ctab on" data-tag="all">All</button>' + "".join(f'<button type="button" class="ctab" data-tag="{E(t)}">{E(t)}</button>' for t in tags)
-    cards = "".join(f'''<a class="art" data-tag="{E(a['tag'])}" href="pc-{a['slug']}.html"><img src="img/{a['img']}" alt="" loading="lazy"><div><p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])} &middot; {a['mins']} min read</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>''' for a in arts)
-    latest = "".join(f'''<li><a href="pc-{a['slug']}.html"><img src="img/{a['img']}" alt="" loading="lazy"><span><b>{E(a['title'])}</b><small>{E(a['tag'])}</small></span></a></li>''' for a in arts[:4])
+    cards = "".join(f'''<a class="art" data-tag="{E(a['tag'])}" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div><p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>''' for a in arts)
+    latest = "".join(f'''<li><a {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><span><b>{E(a['title'])}</b><small>{E(a['tag'])}</small></span></a></li>''' for a in arts[:4])
     res = "".join(f'<li><a href="resources.html#{r["slug"]}">{E(r["title"])}</a></li>' for r in C.RESOURCES)
     return f'''<section class="mag-head"><div class="wrap"><p class="tagline">From the Raise at Home team</p><h1>Parent Corner</h1><p class="lead">Simple, practical ideas to help your child learn, speak and grow at home.</p></div></section>
 <section class="mag"><div class="wrap mag-in">
@@ -276,7 +288,7 @@ def parent_corner():
 
 def article(a):
     more = "".join(art_card(b) for b in C.ARTICLES if b is not a)[:]
-    return f'''<article class="post"><header class="post-head"><div class="wrap narrow"><p class="tagline"><a href="parent-corner.html">Parent Corner</a> &middot; {E(a['tag'])} &middot; {E(a['ages'])}</p><h1>{E(a['title'])}</h1><p class="small">By the Raise at Home team &middot; {E(a['date'])} &middot; {a['mins']} min read</p></div></header>
+    return f'''<article class="post"><header class="post-head"><div class="wrap narrow"><p class="tagline"><a href="parent-corner.html">Parent Corner</a> &middot; {E(a['tag'])} &middot; {E(a['ages'])}</p><h1>{E(a['title'])}</h1><p class="small">By the Raise at Home team &middot; {E(a['date'])}{mins_txt(a)}</p></div></header>
 <div class="wrap narrow post-body"><img class="post-img" src="img/{a['img']}" alt="" >{a['body']}
 <aside class="post-cta"><h3>Want an expert to work with your child?</h3><p>Our teachers build these skills through play, at your home or live online, wherever you are.</p><a class="btn btn-main" href="book-demo.html#{a['program']}">Book a demo class</a></aside></div></article>
 {tips_band()}<section class="band band-soft"><div class="wrap"><h2 class="h2">More from the Parent Corner</h2><div class="arts">{more}</div></div></section>'''
@@ -614,6 +626,7 @@ def main():
         im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
+    shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "awards"), os.path.join(OUT, "img", "awards"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "reviews"), os.path.join(OUT, "img", "reviews"), dirs_exist_ok=True)
     d = "Personalised live online and at-home learning for children aged 3 to 15, for families worldwide."
@@ -626,6 +639,7 @@ def main():
     write("careers.html", page("careers.html", "Careers: teach with us | Raise at Home", "Teach with Raise at Home. Apply online with your resume.", careers()))
     write("parent-corner.html", page("parent-corner.html", "Parent Corner | Raise at Home", "Practical parenting ideas from Raise at Home: vocabulary, confidence, handwriting and more.", parent_corner()))
     for a in C.ARTICLES:
+        if a.get("url"): continue
         write(f"pc-{a['slug']}.html", page("parent-corner.html", f"{a['title']} | Raise at Home", a["summary"], article(a)))
     write("resources.html", page("resources.html", "Free resources | Raise at Home", "Free printable learning activities for children, from Raise at Home.", resources()))
     build_pdfs()
