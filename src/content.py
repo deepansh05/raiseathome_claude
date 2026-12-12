@@ -290,6 +290,6 @@ TESTIMONIALS = [
 # Recognition and awards strip on the home page (hidden while empty).
 # Each: {"title": ..., "by": "awarding body", "year": "2025", "logo": "awards/file.png" (optional, in photos/awards)}
 AWARDS = [
-    {"name": "IIM Bangalore NSRCEL", "logo": "awards/iimb-nsrcel.png"},
+    {"name": "IIM Bangalore NSRCEL", "logo": "awards/iimb-nsrcel.png", "url": "https://nsrcel.org/", "note": "Recognised by IIM Bangalore NSRCEL in its startup programme"},
     {"name": "Manipal University Jaipur", "logo": "awards/manipal-university-jaipur.png"},
 ]

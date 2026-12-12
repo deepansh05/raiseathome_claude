@@ -202,7 +202,10 @@ def awards_strip():
         return ""
     def badge(a):
         if a.get("logo") and not a.get("title"):
-            return f'<li class="aw-logo"><img src="img/{a["logo"]}" alt="{E(a["name"])}" height="70" loading="lazy"></li>'
+            img = f'<img src="img/{a["logo"]}" alt="{E(a["name"])}" height="70" loading="lazy">'
+            if a.get("url"): img = f'<a href="{E(a["url"])}" target="_blank" rel="noopener">{img}</a>'
+            cap = f'<small>{E(a["note"])}</small>' if a.get("note") else ""
+            return f'<li class="aw-logo">{img}{cap}</li>'
         ic = f'<img src="img/{a["logo"]}" alt="" width="34" height="34">' if a.get("logo") else AWARD_ICON
         by = " &middot; ".join(E(x) for x in (a.get("by"), a.get("year")) if x)
         return f'<li class="badge">{ic}<span><b>{E(a["title"])}</b>{f"<small>{by}</small>" if by else ""}</span></li>'
