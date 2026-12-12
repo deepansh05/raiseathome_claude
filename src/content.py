@@ -291,5 +291,5 @@ TESTIMONIALS = [
 # Each: {"title": ..., "by": "awarding body", "year": "2025", "logo": "awards/file.png" (optional, in photos/awards)}
 AWARDS = [
     {"name": "IIM Bangalore NSRCEL", "logo": "awards/iimb-nsrcel.png", "url": "https://nsrcel.org/", "note": "Recognised by IIM Bangalore NSRCEL in its startup programme"},
-    {"name": "Manipal University Jaipur", "logo": "awards/manipal-university-jaipur.png", "url": "https://jaipur.manipal.edu/", "note": "Award for educational startup, Manipal University Jaipur"},
+    {"name": "Manipal University Jaipur", "logo": "awards/manipal-university-jaipur.png", "url": "https://jaipur.manipal.edu/", "note": "Educational startup award, CEO Conclave by Manipal University Jaipur"},
 ]
