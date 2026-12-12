@@ -288,31 +288,43 @@ function rahSend(subject, fields) {
   }
 }
 
-// home testimonials: arrow buttons scroll the card row by one card
+// home testimonials: a continuous gentle scroll (like the logo strips), arrows still work,
+// pauses on hover, touch, focus or an open review; still for reduced-motion users
 {
   const tr = document.getElementById('ttrack');
+  const moving = tr && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (moving) {
+    [...tr.children].forEach(c => { const k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.classList.add('clone'); tr.appendChild(k); });
+    tr.style.scrollSnapType = 'none';
+  }
   if (tr) tr.querySelectorAll('.tcard').forEach(c => {
     const q = c.querySelector('blockquote'), m = c.querySelector('.tc-more');
     if (q.scrollHeight > q.clientHeight + 2) { m.hidden = false; m.addEventListener('click', () => { const o = c.classList.toggle('open'); m.textContent = o ? 'Show less' : 'Read more'; }); }
   });
+  let pos = tr ? tr.scrollLeft : 0, rest = 0;
   if (tr) document.querySelectorAll('.tarr').forEach(b => b.addEventListener('click', () => {
     const card = tr.querySelector('.tcard'); const step = card ? card.getBoundingClientRect().width + 20 : 300;
+    rest = Date.now() + 1200;
     tr.scrollBy({ left: step * +b.dataset.dir, behavior: 'smooth' });
   }));
-  // auto-advance every 4.5s while on screen; pauses on hover, touch, focus or an open review; loops back to the start
-  if (tr && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let hold = false, seen = false, rest = 0;
+  if (moving) {
+    let hold = false, seen = false, last = 0;
     const box = tr.closest('section') || tr;
     box.addEventListener('mouseenter', () => hold = true); box.addEventListener('mouseleave', () => hold = false);
     box.addEventListener('focusin', () => hold = true); box.addEventListener('focusout', () => hold = false);
-    tr.addEventListener('touchstart', () => rest = Date.now() + 8000, { passive: true });
-    document.querySelectorAll('.tarr').forEach(b => b.addEventListener('click', () => rest = Date.now() + 8000));
-    new IntersectionObserver(es => seen = es[0].isIntersecting, { threshold: .3 }).observe(tr);
-    setInterval(() => {
-      if (hold || !seen || document.hidden || Date.now() < rest || tr.querySelector('.tcard.open')) return;
-      const card = tr.querySelector('.tcard'); const step = card ? card.getBoundingClientRect().width + 20 : 300;
-      if (tr.scrollLeft + tr.clientWidth >= tr.scrollWidth - 4) tr.scrollTo({ left: 0, behavior: 'smooth' });
-      else tr.scrollBy({ left: step, behavior: 'smooth' });
-    }, 4500);
+    tr.addEventListener('touchstart', () => rest = Date.now() + 4000, { passive: true });
+    tr.addEventListener('scroll', () => { if (Date.now() < rest || hold) pos = tr.scrollLeft; }, { passive: true });
+    new IntersectionObserver(es => seen = es[0].isIntersecting, { threshold: .2 }).observe(tr);
+    const tick = t => {
+      const dt = last ? Math.min(t - last, 50) : 0; last = t;
+      const half = tr.scrollWidth / 2;
+      if (!hold && seen && !document.hidden && Date.now() >= rest && !tr.querySelector('.tcard.open')) {
+        pos += dt * 0.035;              // about 35px a second
+        if (pos >= half) pos -= half;
+        tr.scrollLeft = pos;
+      } else if (tr.scrollLeft >= half) { tr.scrollLeft -= half; pos = tr.scrollLeft; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
 }
