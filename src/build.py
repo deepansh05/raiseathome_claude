@@ -212,7 +212,7 @@ def awards_strip():
     row = "".join(badge(a) for a in items)
     reps = max(2, -(-6 // len(items)))  # enough copies to fill wide screens
     half = row * reps
-    return f'''<section class="awards" aria-label="Recognition and awards"><div class="wrap aw-head"><p class="tagline">Recognition and awards</p></div>
+    return f'''<section class="awards" aria-label="Recognition and awards"><div class="wrap aw-head"><h2>Recognition and awards</h2></div>
 <div class="aw-strip"><ul class="aw-track">{half}</ul><ul class="aw-track" aria-hidden="true">{half}</ul></div></section>'''
 
 

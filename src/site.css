@@ -299,7 +299,7 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 @media(max-width:700px){.ttrack{grid-auto-columns:82%}.testi-side{max-width:none}}
 
 /* awards strip */
-.awards{padding:26px 0 30px;background:#f7faf8;border-block:1px solid rgba(0,0,0,.05);overflow:hidden}.aw-head .tagline{margin:0 0 14px;text-align:center}
+.awards{padding:34px 0 36px;background:#f7faf8;border-block:1px solid rgba(0,0,0,.05);overflow:hidden}.aw-head h2{margin:0 0 18px;text-align:center;font:800 clamp(24px,3vw,32px) Nunito,sans-serif;color:var(--ink,#13241b)}
 .aw-strip{display:flex;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .aw-track{display:flex;gap:16px;padding:0 8px 0 8px;margin:0;list-style:none;flex-shrink:0;animation:aw-move 40s linear infinite}
 .aw-strip:hover .aw-track{animation-play-state:paused}

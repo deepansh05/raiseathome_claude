@@ -299,4 +299,20 @@ function rahSend(subject, fields) {
     const card = tr.querySelector('.tcard'); const step = card ? card.getBoundingClientRect().width + 20 : 300;
     tr.scrollBy({ left: step * +b.dataset.dir, behavior: 'smooth' });
   }));
+  // auto-advance every 4.5s while on screen; pauses on hover, touch, focus or an open review; loops back to the start
+  if (tr && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let hold = false, seen = false, rest = 0;
+    const box = tr.closest('section') || tr;
+    box.addEventListener('mouseenter', () => hold = true); box.addEventListener('mouseleave', () => hold = false);
+    box.addEventListener('focusin', () => hold = true); box.addEventListener('focusout', () => hold = false);
+    tr.addEventListener('touchstart', () => rest = Date.now() + 8000, { passive: true });
+    document.querySelectorAll('.tarr').forEach(b => b.addEventListener('click', () => rest = Date.now() + 8000));
+    new IntersectionObserver(es => seen = es[0].isIntersecting, { threshold: .3 }).observe(tr);
+    setInterval(() => {
+      if (hold || !seen || document.hidden || Date.now() < rest || tr.querySelector('.tcard.open')) return;
+      const card = tr.querySelector('.tcard'); const step = card ? card.getBoundingClientRect().width + 20 : 300;
+      if (tr.scrollLeft + tr.clientWidth >= tr.scrollWidth - 4) tr.scrollTo({ left: 0, behavior: 'smooth' });
+      else tr.scrollBy({ left: step, behavior: 'smooth' });
+    }, 4500);
+  }
 }
