@@ -325,3 +325,15 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .pt-pic{margin:0;grid-column:2;grid-row:1}.pt-pic img{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line)}
 .prog-type .pt-body{grid-column:1;grid-row:1}
 @media(max-width:820px){.prog-type{grid-template-columns:1fr}.pt-pic,.prog-type .pt-body{grid-column:1;grid-row:auto}}
+/* programs: full-width split panels */
+.pt-split{display:grid;grid-template-columns:1fr 1fr;min-height:520px;position:relative;scroll-margin-top:80px}
+.pt-photo{margin:0;position:relative;overflow:hidden;min-height:340px}.pt-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pt-icon{background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.22),transparent 60%),var(--bg);display:grid;place-items:center;filter:saturate(.9)}.pt-icon svg{width:46%;max-width:280px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.pt-text{background:var(--bg);color:#fff;display:flex;align-items:center}.pt-in{padding:64px clamp(24px,6vw,96px);max-width:640px}
+.pt-split.flip .pt-photo{order:2}.pt-split.flip .pt-text{justify-content:flex-end}
+.pt-num{margin:0 0 6px;font:700 14px 'Nunito Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.pt-text h2{font:900 clamp(30px,3.6vw,46px)/1.12 Nunito,sans-serif;margin:0 0 16px;color:#fff}.pt-text p{color:rgba(255,255,255,.92);font-size:17px;line-height:1.6;margin:0 0 14px}
+.pt-skills{list-style:none;padding:0;margin:6px 0 18px;display:flex;flex-wrap:wrap;gap:8px}.pt-skills li{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;font:700 14.5px 'Nunito Sans',sans-serif;scroll-margin-top:100px}
+.pt-meta{font-size:14px!important;opacity:.85;margin-top:6px!important}
+@media(max-width:820px){.pt-split{grid-template-columns:1fr;min-height:0}.pt-split.flip .pt-photo{order:0}.pt-photo{min-height:240px}.pt-in{padding:36px 22px}.pt-split.flip .pt-text{justify-content:flex-start}}
+.pt-split>.anchor{position:absolute;top:-80px;left:0;height:0}

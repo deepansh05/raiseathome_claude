@@ -379,24 +379,44 @@ def about():
 </div></section>
 <section class="cta"><div class="wrap"><h2>See how we work with your child.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
 
+PROGRAM_LOOK = {  # panel colour, photo in img/ (None = icon panel until a real photo is added)
+    "skills": ("#12707a", "storytelling-session.jpg", "An RAH teacher leading a storytelling session with young children"),
+    "stem": ("#5b3a9b", None, "STEM"),
+    "catchup": ("#24804a", "coro-vocabulary.jpg", "A child smiling while working through an RAH worksheet"),
+    "piano": ("#b8326b", None, "Piano"),
+    "yoga": ("#c9582e", None, "Yoga"),
+}
+PROGRAM_ICON = {
+    "stem": '<ellipse cx="50" cy="50" rx="42" ry="15"/><ellipse cx="50" cy="50" rx="42" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="42" ry="15" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="6"/>',
+    "piano": '<path d="M38 76V20l40-10v54"/><ellipse cx="28" cy="76" rx="12" ry="9"/><ellipse cx="68" cy="66" rx="12" ry="9"/><path d="M38 34l40-10"/>',
+    "yoga": '<circle cx="50" cy="18" r="9"/><path d="M50 28v34M20 40q16 8 30 6q14 2 30-6M26 82q12-16 24-20q12 4 24 20M18 84h64"/>',
+}
+
+
 def programs():
-    def row(k, n, d, c, alias, skills):
+    def row(i, k, n, d, c, alias, skills):
+        bg, photo, alt = PROGRAM_LOOK[k]
         anchors = "".join(f'<span id="{x}" class="anchor"></span>' for x in alias.split() if x not in {s_[0] for s_ in (skills or [])})
         inner = ""
         if skills:
-            inner = '<ul class="skill-list">' + "".join(f'<li id="{sk}"><b>{E(sn)}</b><span>{E(sd)}</span></li>' for sk, sn, sd in skills) + '</ul>'
+            inner = '<ul class="pt-skills">' + "".join(f'<li id="{sk}" title="{E(sd)}">{E(sn)}</li>' for sk, sn, sd in skills) + '</ul>'
         btn = "Book a demo for skill development" if skills else "Book a demo"
-        return f'''<article class="prog-type" id="{k}" style="--c:{c}">{anchors}<figure class="pt-pic"><img src="img/programs/{k}.jpg" alt="{E(n)}" width="1200" height="750" loading="lazy"></figure><div class="pt-body"><div class="pt-head"><span class="dot"></span><div><p class="tagline">Program {PROGRAM_TYPES.index((k, n, d, c, alias, skills)) + 1}</p><h2>{E(n)}</h2></div></div>
-<p class="pt-desc">{E(d)}</p>{inner}<div class="pt-foot"><p class="small">Live online or at home &middot; Hourly or monthly</p><a class="btn btn-sun" href="book-demo.html#{k}">{btn}</a></div></div></article>'''
-    rows = "".join(row(*t) for t in PROGRAM_TYPES)
+        if photo:
+            pic = f'<figure class="pt-photo"><img src="img/{photo}" alt="{E(alt)}" loading="lazy"></figure>'
+        else:
+            pic = f'<figure class="pt-photo pt-icon" style="--bg:{bg}"><svg viewBox="0 0 100 100" aria-hidden="true">{PROGRAM_ICON[k]}</svg></figure>'
+        return f'''<section class="pt-split{' flip' if i % 2 else ''}" id="{k}" style="--bg:{bg}">{anchors}{pic}
+<div class="pt-text"><div class="pt-in"><p class="pt-num">Program {i + 1}</p><h2>{E(n)}</h2><p>{E(d)}</p>{inner}
+<p class="pt-meta">Live online or at home &middot; Hourly or monthly</p><a class="btn btn-sun" href="book-demo.html#{k}">{btn}</a></div></div></section>'''
+    rows = "".join(row(i, *t) for i, t in enumerate(PROGRAM_TYPES))
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Programs</h1><p class="lead">Hourly or monthly classes, live online from anywhere in the world or at your home. Every program starts with a 1-hour demo class (&#8377;1,000), where we assess your child and suggest a plan.</p></div></section>
 <section class="band"><div class="wrap split prog-intro">
-  <figure class="pic"><img src="img/coro-vocabulary.jpg" alt="A child smiling while working through an RAH vocabulary worksheet" width="1400" height="933"></figure>
+  <figure class="pic"><img src="img/coro-ribbon-dance.jpg" alt="An RAH teacher leading a ribbon movement activity with young children" width="1400" height="933"></figure>
   <div><h2 class="h2">Learning that feels like play</h2><p>Every class mixes games, stories and hands-on activity sheets, so children build real skills without it feeling like extra school.</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
 </div></section>
-<section class="band band-soft"><div class="wrap ptypes">{rows}</div>
-<p class="wrap small note">Class fees depend on hours and format. We share a plan and fees after the demo.</p></section>'''
+<div class="pt-list">{rows}</div>
+<section class="band band-soft"><p class="wrap small note" style="margin:0">Class fees depend on hours and format. We share a plan and fees after the demo.</p></section>'''
 
 def counselling():
     help_ = [("Social anxiety", "Fear and nervousness when meeting or talking to others."),
@@ -658,7 +678,6 @@ def main():
         im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
-    shutil.copytree(os.path.join(PHOTOS, "programs"), os.path.join(OUT, "img", "programs"), dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.py"))
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "awards"), os.path.join(OUT, "img", "awards"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "reviews"), os.path.join(OUT, "img", "reviews"), dirs_exist_ok=True)
