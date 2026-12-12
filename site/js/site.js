@@ -328,3 +328,20 @@ function rahSend(subject, fields) {
     requestAnimationFrame(tick);
   }
 }
+
+// programs page: panels slide in when scrolled to, photos drift gently (parallax)
+{
+  const panels = document.querySelectorAll('.pt-split');
+  if (panels.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('js-anim');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .18 });
+    panels.forEach(p => io.observe(p));
+    const imgs = [...document.querySelectorAll('.pt-photo img')];
+    let ticking = false;
+    const drift = () => { ticking = false; const h = innerHeight;
+      imgs.forEach(im => { const r = im.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > h) return;
+        const t = ((r.top + r.height / 2) - h / 2) / h; im.style.transform = `scale(1.12) translateY(${(t * -6).toFixed(2)}%)`; }); };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(drift); } }, { passive: true });
+    drift();
+  }
+}
