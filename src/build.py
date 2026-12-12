@@ -386,8 +386,8 @@ def programs():
         if skills:
             inner = '<ul class="skill-list">' + "".join(f'<li id="{sk}"><b>{E(sn)}</b><span>{E(sd)}</span></li>' for sk, sn, sd in skills) + '</ul>'
         btn = "Book a demo for skill development" if skills else "Book a demo"
-        return f'''<article class="prog-type" id="{k}" style="--c:{c}">{anchors}<div class="pt-head"><span class="dot"></span><div><p class="tagline">Program {PROGRAM_TYPES.index((k, n, d, c, alias, skills)) + 1}</p><h2>{E(n)}</h2></div></div>
-<p class="pt-desc">{E(d)}</p>{inner}<div class="pt-foot"><p class="small">Live online or at home &middot; Hourly or monthly</p><a class="btn btn-sun" href="book-demo.html#{k}">{btn}</a></div></article>'''
+        return f'''<article class="prog-type" id="{k}" style="--c:{c}">{anchors}<figure class="pt-pic"><img src="img/programs/{k}.jpg" alt="{E(n)}" width="1200" height="750" loading="lazy"></figure><div class="pt-body"><div class="pt-head"><span class="dot"></span><div><p class="tagline">Program {PROGRAM_TYPES.index((k, n, d, c, alias, skills)) + 1}</p><h2>{E(n)}</h2></div></div>
+<p class="pt-desc">{E(d)}</p>{inner}<div class="pt-foot"><p class="small">Live online or at home &middot; Hourly or monthly</p><a class="btn btn-sun" href="book-demo.html#{k}">{btn}</a></div></div></article>'''
     rows = "".join(row(*t) for t in PROGRAM_TYPES)
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Programs</h1><p class="lead">Hourly or monthly classes, live online from anywhere in the world or at your home. Every program starts with a 1-hour demo class (&#8377;1,000), where we assess your child and suggest a plan.</p></div></section>
@@ -658,6 +658,7 @@ def main():
         im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
+    shutil.copytree(os.path.join(PHOTOS, "programs"), os.path.join(OUT, "img", "programs"), dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.py"))
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "awards"), os.path.join(OUT, "img", "awards"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "reviews"), os.path.join(OUT, "img", "reviews"), dirs_exist_ok=True)

@@ -321,3 +321,7 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .skill-list li{background:#fafaf7;border-radius:14px;padding:14px 16px;border-left:5px solid var(--c);scroll-margin-top:110px}.skill-list b{display:block;font-family:Nunito,sans-serif;font-size:16.5px}.skill-list span{display:block;color:var(--mut);font-size:14.5px;margin-top:3px}
 .pt-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.pt-foot p{margin:0}
 .anchor{position:relative;top:-110px;display:block;height:0}
+.prog-type{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,36%);gap:28px;align-items:start}.pt-body{min-width:0}
+.pt-pic{margin:0;grid-column:2;grid-row:1}.pt-pic img{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line)}
+.prog-type .pt-body{grid-column:1;grid-row:1}
+@media(max-width:820px){.prog-type{grid-template-columns:1fr}.pt-pic,.prog-type .pt-body{grid-column:1;grid-row:auto}}
