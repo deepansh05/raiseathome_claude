@@ -139,10 +139,8 @@ PROGRAM_TYPES = [
 ]
 PROGRAMS = [(k, n, d, c) for k, n, d, c, _, _ in PROGRAM_TYPES]
 SESSIONS = [
-    ("Skill development consultation", "10 min", 200, "A quick online call to talk through your child's needs and the right program."),
-    ("Communication and expression skills", "1 hr", 400, "A guided online session on speaking, listening and expressing feelings."),
-    ("RAH 1:1 counselling video call", "40 min", 1000, "One-to-one support for anxiety, stage fear, attention or behaviour."),
-    ("Know Your Child", "1 hr", 1000, "An in-depth session to understand your child's strengths, needs and learning style."),
+    ("Expert Child Psychologist Support", "30 min", 1000, "Specialised support for gifted and high-potential children, and for children with diverse learning, developmental and emotional needs.\nOur aim is to understand each child’s unique strengths and challenges and provide guidance that supports their overall growth, confidence and well-being."),
+    ("Child & Parent Counselling Support", "40 min", 1000, "Because every child deserves to feel heard, understood and supported.\nAt Raise at Home, we provide guidance and counselling support to help children navigate their emotions, build self-confidence, develop positive relationships and overcome everyday challenges."),
 ]
 
 def icon(kind):
@@ -159,8 +157,8 @@ def home():
 <section class="hero"><div class="wrap hero-in">
   <div class="hero-txt">
     <p class="kicker">Live online and at-home learning for kids</p>
-    <h1>Confident kids, one skill at a time</h1>
-    <p class="lead">Personalised classes at your home or online, for children aged 3 to 15. Vocabulary, writing, storytelling, public speaking and more.</p>
+    <h1>Skilling the next generation</h1>
+    <p class="lead"><strong>Every Child Is Unique. So Is Their Learning Journey.</strong><br>Personalised Home &amp; Online Classes Tailored to Your Child's Needs.</p>
     <div class="row"><a class="btn btn-sun" href="book-demo.html">Book a demo class</a><a class="btn btn-ghost" href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
   </div>
   <figure class="hero-pic"><img src="img/storytelling-session.jpg" alt="An RAH teacher leading a storytelling session with young children seated on cushions" width="968" height="630"></figure>
@@ -303,7 +301,7 @@ def parent_corner():
   <div class="side-box"><h3>Latest</h3><ul class="latest">{latest}</ul></div>
   <div class="side-box side-g"><h3>Free weekly tips</h3><p>One practical idea every week, on WhatsApp.</p><a class="btn btn-sun" href="{E(TIPS_WA)}" target="_blank" rel="noopener">Join on WhatsApp</a></div>
   <div class="side-box"><h3>Free printables</h3><ul class="reslist">{res}</ul></div>
-  <div class="side-box side-sun"><h3>Want expert help?</h3><p>Live online or at-home classes for ages 3 to 15.</p><a class="btn btn-main" href="book-demo.html">Book a demo class</a></div>
+  <div class="side-box side-sun"><h3>Want expert help?</h3><p>Live online or at-home classes for ages 3 to 16.</p><a class="btn btn-main" href="book-demo.html">Book a demo class</a></div>
 </aside>
 </div></section>'''
 
@@ -326,7 +324,7 @@ def resources():
 <section class="band band-soft"><div class="wrap"><h2 class="h2">More printables</h2><div class="res-grid">{rest}</div></div></section>{tips_band()}{dl_dialog()}'''
 
 def dl_dialog():
-    ages = "".join(f"<option>{a}</option>" for a in range(3, 16))
+    ages = "".join(f"<option>{a}</option>" for a in range(3, 17))
     return f'''<dialog id="dl-dialog" class="dl-dialog" aria-labelledby="dl-h">
 <button class="dl-x" id="dl-x" type="button" aria-label="Close">&times;</button>
 <form id="dl-form" class="form" novalidate>
@@ -353,7 +351,7 @@ def build_pdfs():
         for r in C.RESOURCES:
             htm = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><style>{C.PRINT_CSS}</style></head><body>
 <header><img src="{logo}" alt=""><b>Raise at Home</b><span>raiseathome.com &middot; WhatsApp {PHONE}</span></header>
-{C.RESOURCE_PAGES[r['slug']]()}<footer>Free printable from Raise at Home. Personalised learning at home and online for ages 3 to 15. Book a demo class at raiseathome.com</footer></body></html>'''
+{C.RESOURCE_PAGES[r['slug']]()}<footer>Free printable from Raise at Home. Personalised learning at home and online for ages 3 to 16. Book a demo class at raiseathome.com</footer></body></html>'''
             src = os.path.join(td, r["slug"] + ".html")
             open(src, "w", encoding="utf-8").write(htm)
             subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
@@ -364,7 +362,7 @@ def about():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>About Raise at Home</h1><p class="lead">A learning company for children everywhere, building the skills textbooks don't teach.</p></div></section>
 <section class="band"><div class="wrap split">
-  <div><h2 class="h2">Who we are</h2><p>Raise at Home (RAH) is a learning company for children aged 3 to 15, working with families around the world. Our trained teachers meet your child live online, or come to your home where we teach in person, to build practical skills: clear speaking, confident writing, creative thinking and good learning habits.</p>
+  <div><h2 class="h2">Who we are</h2><p>Raise at Home (RAH) is a learning company for children aged 3 to 16, working with families around the world. Our trained teachers meet your child live online, or come to your home where we teach in person, to build practical skills: clear speaking, confident writing, creative thinking and good learning habits.</p>
   <p>Alongside our skill development classes, we also run <a href="programs.html#stem">STEM and first principles thinking</a> classes, where children explore science, technology, engineering and maths through hands-on activities and learn to break a problem down to basics; <a href="programs.html#piano">piano classes</a> that take children from their first notes to playing songs they love; and playful <a href="programs.html#yoga">yoga for kids</a> that builds focus, flexibility and calm.</p>
   </div>
   <figure class="pic"><img src="img/coro-child.jpg" alt="A young child holding a ribbon wand during an RAH session" width="1400" height="933" loading="lazy"></figure>
@@ -420,17 +418,22 @@ def programs():
 <div class="wrap"><p class="small note" style="margin:0 0 56px">Class fees depend on hours and format. We share a plan and fees after the demo.</p></div>'''
 
 def counselling():
-    help_ = [("Social anxiety", "Fear and nervousness when meeting or talking to others."),
-             ("Public speaking and stage fear", "Freezing up when speaking in class or on stage."),
-             ("Sitting behaviour and attention", "Hyperactivity, distraction, finding it hard to sit in one place."),
-             ("Group learning", "Difficulty learning or joining in with other children.")]
-    hl = "".join(f"<div><h3>{E(a)}</h3><p>{E(b)}</p></div>" for a, b in help_)
-    ss = "".join(f'''<article class="sess"><div class="sess-top"><h3>{E(n)}</h3><p class="meta"><span>{t}</span><b>&#8377;{a:,}</b></p><p>{E(d)}</p></div>
+    ss = "".join(f'''<article class="sess"><div class="sess-top"><h3>{E(n)}</h3><p class="meta"><span>{t}</span><b>&#8377;{a:,}</b></p><p>{E(d).replace(chr(10), '<br>')}</p></div>
 <details><summary class="btn btn-main">Book and pay</summary>{pay_block(n, a)}</details></article>''' for n, t, a, d in SESSIONS)
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Counselling</h1><p class="lead">Some children need more than lessons. Our online counselling sessions help with the worries and habits that hold them back.</p></div></section>
-<section class="band"><div class="wrap"><h2 class="h2">What we help with</h2><div class="quad">{hl}</div></div></section>
-<section class="band band-soft"><div class="wrap"><h2 class="h2">Online sessions</h2>
+<section class="band"><div class="wrap"><h2 class="h2">What we help with</h2>
+<div class="split cs-split"><div><h3 class="h3">Child &amp; Parent Counselling Support</h3>
+<p style="font-size:19px"><b>Because every child deserves to feel heard, understood and supported.</b></p>
+<p>At Raise at Home, we provide guidance and counselling support to help children navigate their emotions, build self-confidence, develop positive relationships and overcome everyday challenges.</p>
+<p>We also support parents with expert guidance to better understand their child&rsquo;s needs and nurture a positive, encouraging home environment.</p></div>
+<div class="cs-box"><h4>Our Counselling Support Includes:</h4><ul class="cs-list"><li>Emotional Well-being &amp; Self-Confidence</li><li>Behavioural Guidance</li><li>Social Skills &amp; Peer Relationships</li><li>Anger &amp; Anxiety Management</li><li>Parent Counselling &amp; Parenting Guidance</li><li>School Adjustment &amp; Learning Challenges</li><li>Personalised Guidance for Every Child</li><li>Child Psychology Tests for Prodigy Kids</li></ul></div></div></div></section>
+<section class="band band-soft"><div class="wrap"><div style="max-width:780px"><h2 class="h2">Expert Child Psychologist Support</h2>
+<p style="font-size:19px"><b>Every child deserves to be understood, supported and encouraged.</b></p>
+<p>At Raise at Home, we offer specialised child psychology support for gifted and high-potential children, as well as children with diverse learning, developmental and emotional needs.</p>
+<p>Our aim is to understand each child&rsquo;s unique strengths and challenges and provide guidance that supports their overall growth, confidence and well-being.</p>
+<p><a class="btn btn-sun" href="{E(wa('Hi RAH, I would like to know more about child psychology support for my child.'))}" target="_blank" rel="noopener">Talk to us on WhatsApp</a></p></div>
+<h3 class="h3" style="margin-top:36px">Online counselling sessions</h3>
 <p>Pay by UPI, then send us the screenshot on WhatsApp. We reply within a day to fix a time.</p>
 <div class="sessions">{ss}</div></div></section>'''
 
@@ -455,7 +458,7 @@ def books():
 
 def demo():
     opts = "".join(f'<option value="{E(n)}" data-k="{k} {al}">{E(n)}</option>' for k, n, _, _, al, _ in PROGRAM_TYPES)
-    ages = "".join(f"<option>{a}</option>" for a in range(3, 16))
+    ages = "".join(f"<option>{a}</option>" for a in range(3, 17))
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Book a demo class, &#8377;1,000</h1><p class="lead">Tell us a little about your child and where you are. After paying, we call or WhatsApp you within a day to fix a time in your time zone.</p></div></section>
 <section class="band"><div class="wrap demo">
@@ -485,7 +488,9 @@ def demo():
 
 def careers():
     return f'''
-<section class="pagehead"><div class="wrap"><h1>We're hiring teachers!</h1><p class="lead">Join our team. If you love teaching children, apply here and attach your resume. We teach live online for families worldwide, and at home where our teachers are based.</p></div></section>
+<section class="pagehead"><div class="wrap"><h1>We are Growing!</h1><p class="lead">Join our team. If you love teaching children, apply here and attach your resume. We teach live online for families worldwide, and at home where our teachers are based.</p></div></section>
+<section class="band band-soft"><div class="wrap"><div class="trio why-join"><div><h3>Teach your way</h3><p>Choose live online classes, at-home classes or both, and tell us how far you are happy to travel.</p></div><div><h3>Children around the world</h3><p>Teach children aged 3 to 16 from families in many countries, live online, from wherever you are.</p></div><div><h3>Five programs to grow in</h3><p>Skill development, STEM and first principles thinking, school catch-up, piano and yoga. Bring your strength and learn new ones.</p></div><div><h3>A schedule you can plan</h3><p>Class times are fixed once booked, and families give 48 hours' notice to cancel, so your week stays steady.</p></div><div><h3>Respected and protected</h3><p>Our educators are our pride. RAH handles fees, payments and parent concerns, so you can focus on teaching.</p></div><div><h3>A recognised, growing team</h3><p>Selected for IIM Bangalore NSRCEL's Women Startup Program and working with partners like Coro. Grow with us through events, content and new programs.</p></div></div>
+<p class="small" style="margin-top:18px">Not a teacher but want to help us grow, in events, content or operations? Apply below and tell us in your message.</p></div></section>
 <section class="band"><div class="wrap demo">
 <form id="career-form" class="form" novalidate>
   <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
@@ -505,7 +510,7 @@ def careers():
   <button class="btn btn-sun" type="submit">Submit application</button>
 </form>
 <div id="career-done" class="form" hidden role="status"><h2 class="h2">Thank you for applying!</h2><p>We have received your application and resume. Our team will contact you on WhatsApp or email if your profile matches an opening.</p></div>
-<aside class="contact"><h3>Teaching with Raise at Home</h3><p>We are looking for teachers for vocabulary, storytelling, creative writing, handwriting, communication, public speaking and homework help, for children aged 3 to 15.</p><p><a class="btn btn-line" href="teacher-terms.html">Terms for teachers</a></p><p class="small">Please read these before you apply. Every Raise at Home teacher agrees to them before starting work.</p><p class="small">Questions? Email <a href="mailto:help@raiseathome.com">help@raiseathome.com</a> or WhatsApp {PHONE}.</p></aside>
+<aside class="contact"><h3>Teaching with Raise at Home</h3><p>We are looking for teachers for skill development (vocabulary, storytelling, creative writing, handwriting, communication and public speaking), STEM, school catch-up, piano and yoga, for children aged 3 to 16.</p><p><a class="btn btn-line" href="teacher-terms.html">Terms for teachers</a></p><p class="small">Please read these before you apply. Every Raise at Home teacher agrees to them before starting work.</p><p class="small">Questions? Email <a href="mailto:help@raiseathome.com">help@raiseathome.com</a> or WhatsApp {PHONE}.</p></aside>
 </div></section>'''
 
 def policy(title, paras, draft=True):
@@ -683,7 +688,7 @@ def main():
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "awards"), os.path.join(OUT, "img", "awards"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "reviews"), os.path.join(OUT, "img", "reviews"), dirs_exist_ok=True)
-    d = "Personalised live online and at-home learning for children aged 3 to 15, for families worldwide."
+    d = "Personalised live online and at-home learning for children aged 3 to 16, for families worldwide."
     write("index.html", page("index.html", "Raise at Home: personalised learning for kids, online and at home", d, home()))
     write("about.html", page("about.html", "About | Raise at Home", d, about()))
     write("programs.html", page("programs.html", "Programs | Raise at Home", d, programs()))

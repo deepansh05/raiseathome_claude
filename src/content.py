@@ -216,7 +216,7 @@ REFUND_TERMS = [
 WA_LINK = "https://wa.me/917983755846"
 FAQ = [
  ("What is Raise at Home?", "about raise home rah what who company do does",
-  "Raise at Home offers live learning for children aged 3 to 15: online for families anywhere in the world, or at home with a teacher. "
+  "Raise at Home offers live learning for children aged 3 to 16: online for families anywhere in the world, or at home with a teacher. "
   "We build the skills school often has no time for: vocabulary, storytelling, creative writing, handwriting, communication, social skills and public speaking, plus homework help. "
   "<a href=\"about.html\">More about us</a>"),
  ("How can you help my child?", "help child kid son daughter shy confidence struggle improve benefit",
@@ -228,7 +228,7 @@ FAQ = [
   "<li><b>Worried about anxiety or attention?</b> Our <a href=\"counselling.html\">counselling sessions</a>.</li></ul>"
   "The plan fits your child's age, pace and goals. <a href=\"programs.html\">See all programs</a>"),
  ("What ages do you teach?", "age ages old year years toddler teen 3 15",
-  "We teach children aged <b>3 to 15</b>. Activities are matched to your child's age and level."),
+  "We teach children aged <b>3 to 16</b>. Activities are matched to your child's age and level."),
  ("Which programs do you offer?", "program programs course courses subject subjects offer vocabulary storytelling writing handwriting communication speaking homework",
   "Vocabulary, Storytelling, Creative Writing, Handwriting, Effective Communication, Social Skills &amp; Public Speaking, and Homework Help. "
   "<a href=\"programs.html\">See the programs</a>"),
@@ -238,7 +238,7 @@ FAQ = [
  ("How much are the fees?", "fee fees price prices cost costs charge charges much rate rates expensive",
   "Class fees depend on your child's plan: the program, hours per week, and online or at home. We share them after understanding your child's needs.<ul>"
   "<li><b>Demo class:</b> &#8377;1,000</li>"
-  "<li><b>Counselling:</b> &#8377;200 to &#8377;1,000 per session (<a href=\"counselling.html\">details</a>)</li>"
+  "<li><b>Counselling:</b> &#8377;1,000 per session (<a href=\"counselling.html\">details</a>)</li>"
   "<li><b>Creative Writing books:</b> &#8377;2,400 for the set of 5</li></ul>"
   "For class fee options, message us on WhatsApp with your child's age and program."),
  ("How do I book a demo class?", "demo trial book booking start join enrol enroll register first",
@@ -254,8 +254,8 @@ FAQ = [
   "Fees once paid are non-refundable, except in special cases at our discretion. If we cancel a program, we offer a refund or an alternative. "
   "<a href=\"refunds.html\">Read the refund policy</a>"),
  ("Do you offer counselling?", "counselling counseling counsellor anxiety stage fear attention behaviour behavior therapy session sessions",
-  "Yes, online sessions: a 10-minute skill consult (&#8377;200), a 1-hour communication session (&#8377;400), 40-minute 1:1 counselling (&#8377;1,000) and a 1-hour Know Your Child session (&#8377;1,000). "
-  "<a href=\"counselling.html\">Book a session</a>"),
+  "Yes. We offer expert child psychology support for gifted and high-potential children, and for children with diverse learning, developmental and emotional needs. "
+  "Online sessions: a 30-minute Expert Child Psychologist Support session (&#8377;1,000) and a 40-minute Child &amp; Parent Counselling Support session (&#8377;1,000). <a href=\"counselling.html\">Learn more and book</a>"),
  ("Do you sell books?", "book books workbook workbooks buy shop set",
   "Yes. Our Creative Writing books come as a set of 5 levels for &#8377;2,400. <a href=\"books-events.html\">See books and events</a>"),
  ("Any free resources?", "free resource resources printable printables pdf worksheet worksheets tips parent corner article articles",
