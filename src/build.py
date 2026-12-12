@@ -140,7 +140,7 @@ PROGRAM_TYPES = [
 PROGRAMS = [(k, n, d, c) for k, n, d, c, _, _ in PROGRAM_TYPES]
 SESSIONS = [
     ("Expert Child Psychologist Support", "30 min", 1000, "Specialised support for gifted and high-potential children, and for children with diverse learning, developmental and emotional needs."),
-    ("RAH 1:1 counselling video call", "40 min", 1000, "One-to-one support for anxiety, stage fear, attention or behaviour."),
+    ("Child & Parent Counselling Support", "40 min", 1000, "Because every child deserves to feel heard, understood and supported.\nAt Raise at Home, we provide guidance and counselling support to help children navigate their emotions, build self-confidence, develop positive relationships and overcome everyday challenges."),
 ]
 
 def icon(kind):
@@ -423,7 +423,7 @@ def counselling():
              ("Sitting behaviour and attention", "Hyperactivity, distraction, finding it hard to sit in one place."),
              ("Group learning", "Difficulty learning or joining in with other children.")]
     hl = "".join(f"<div><h3>{E(a)}</h3><p>{E(b)}</p></div>" for a, b in help_)
-    ss = "".join(f'''<article class="sess"><div class="sess-top"><h3>{E(n)}</h3><p class="meta"><span>{t}</span><b>&#8377;{a:,}</b></p><p>{E(d)}</p></div>
+    ss = "".join(f'''<article class="sess"><div class="sess-top"><h3>{E(n)}</h3><p class="meta"><span>{t}</span><b>&#8377;{a:,}</b></p><p>{E(d).replace(chr(10), '<br>')}</p></div>
 <details><summary class="btn btn-main">Book and pay</summary>{pay_block(n, a)}</details></article>''' for n, t, a, d in SESSIONS)
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Counselling</h1><p class="lead">Some children need more than lessons. Our online counselling sessions help with the worries and habits that hold them back.</p></div></section>
