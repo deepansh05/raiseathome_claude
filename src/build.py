@@ -384,7 +384,7 @@ PROGRAM_LOOK = {  # panel colour, photo in img/ (None = icon panel until a real 
     "stem": ("#5b3a9b", "programs/stem.jpg", "STEM: science, technology, engineering and mathematics", "center", "contain"),
     "catchup": ("#24804a", "programs/catchup.jpg", "A teacher helping a young child read through his schoolbook", "12% 50%"),
     "piano": ("#b8326b", "programs/piano.jpg", "A child's hand playing the keys of a white piano", "55% 50%"),
-    "yoga": ("#c9582e", None, "Yoga"),
+    "yoga": ("#c9582e", "programs/yoga.jpg", "Young children moving and stretching with coloured ribbons in an RAH movement class", "50% 45%"),
 }
 PROGRAM_ICON = {
     "stem": '<ellipse cx="50" cy="50" rx="42" ry="15"/><ellipse cx="50" cy="50" rx="42" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="42" ry="15" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="6"/>',
@@ -412,7 +412,7 @@ def programs():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Programs</h1><p class="lead">Hourly or monthly classes, live online from anywhere in the world or at your home. Every program starts with a 1-hour demo class (&#8377;1,000), where we assess your child and suggest a plan.</p></div></section>
 <section class="band"><div class="wrap split prog-intro">
-  <figure class="pic"><img src="img/coro-ribbon-dance.jpg" alt="An RAH teacher leading a ribbon movement activity with young children" width="1400" height="933"></figure>
+  <figure class="pic"><img src="img/coro-vocabulary.jpg" alt="A child smiling while working through an RAH worksheet" width="1400" height="933"></figure>
   <div><h2 class="h2">Learning that feels like play</h2><p>Every class mixes games, stories and hands-on activity sheets, so children build real skills without it feeling like extra school.</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
 </div></section>
 <div class="pt-list wrap">{rows}</div>
