@@ -393,11 +393,11 @@ def books():
   <div><h2 class="h2">Creative Writing Books, set of 5</h2>
   <p>Fun, easy activities that spark creativity and build strong writing skills. Available in 5 levels, starting at Level 1 for ages 5 to 7.</p>
   <p class="price"><s>&#8377;2,500</s> &#8377;2,400 <span class="small">Free shipping</span></p>
-  <details><summary class="btn btn-sun">Buy now</summary>{pay_block("Creative Writing Books set of 5", 2400)}<p class="small">Share your delivery address and preferred level on WhatsApp after paying.</p></details></div>
+  <details><summary class="btn btn-sun">Buy now</summary>{pay_block("Creative Writing Books set of 5", 2400)}<p class="small">Share your delivery address and preferred level on WhatsApp after paying.</p></details>
+  <figure class="pic ev-photo"><img src="img/coro-book-table.jpg" alt="Parents browsing RAH activity books at our book stall" width="1400" height="933" loading="lazy"></figure><p class="small ev-cap">Parents browsing the books at our stall at CORO space</p></div>
 </div></section>
-<section class="band band-soft"><div class="wrap split">
+<section class="band band-soft"><div class="wrap split ev-split">
   <div><h2 class="h2">Events</h2><p>Musical storytelling, movement and music workshops, and book fairs, like our Musical Storytelling Time. New events are coming soon.</p>
-  <figure class="pic ev-photo"><img src="img/coro-book-table.jpg" alt="A parent browsing RAH activity books at an event" width="1400" height="933" loading="lazy"></figure>
   </div>
   <figure class="ev-video"><video class="fvid" controls preload="none" playsinline poster="media/coro-storytelling-poster.jpg" width="464" height="832"><source src="media/coro-storytelling.mp4" type="video/mp4">Your browser can't play this video.</video>
   <figcaption>Musical Storytelling at CORO space, Bangalore</figcaption></figure>
