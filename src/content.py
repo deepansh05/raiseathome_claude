@@ -298,6 +298,7 @@ AWARDS = [
 PARTNERS = [
     {"name": "Coro", "logo": "partners/coro.png", "note": "Musical storytelling events at Coro"},
     {"name": "The Project Genie", "logo": "partners/project-genie.png", "note": "The Project Genie"},
+    {"name": "Amazon.in", "logo": "partners/amazon-in.png", "h": 48, "note": "Amazon.in"},
     {"name": "The ParentInc", "logo": "partners/the-parentinc.png", "h": 40, "url": "https://sg.theasianparent.com/10-simple-ways-to-improve-your-childs-handwriting-at-home", "note": "Parenting article with theAsianparent"},
 ]
 
