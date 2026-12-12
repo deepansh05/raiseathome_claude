@@ -329,12 +329,12 @@ function rahSend(subject, fields) {
   }
 }
 
-// programs page: panels slide in when scrolled to, photos drift gently (parallax)
+// programs page: panels open like album pages when scrolled to, photos drift gently (parallax)
 {
   const panels = document.querySelectorAll('.pt-split');
   if (panels.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('js-anim');
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .18 });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .3 });
     panels.forEach(p => io.observe(p));
     const imgs = [...document.querySelectorAll('.pt-photo img')];
     let ticking = false;
