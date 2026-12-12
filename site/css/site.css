@@ -284,3 +284,15 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 /* swipeable menu: no fade once scrolled to the last tab */
 .nav.at-end{-webkit-mask-image:none!important;mask-image:none!important}
 .res-prog{margin:4px 0 0!important;font-size:13px;font-weight:800;color:var(--g)!important;text-transform:uppercase;letter-spacing:.04em}.res-intro{color:var(--mut);margin:-6px 0 18px}.band-soft .res{background:#fff}
+/* testimonials (home) */
+.testi-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:24px}.testi-head .h2{margin:8px 0 0}
+.pill{display:inline-block;margin:0;padding:5px 12px;border:1.5px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;color:var(--mut)}
+.testi-side{max-width:380px}.testi-side p{margin:0 0 12px;color:var(--mut)}.testi-ctl{display:flex;gap:10px;align-items:center}
+.tarr{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:24px;line-height:1;cursor:pointer}.tarr:hover{background:var(--g)}
+.ttrack{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,calc((100% - 60px)/4));gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
+.tcard{scroll-snap-align:start;margin:0;min-height:340px;border-radius:22px;padding:22px;display:flex;flex-direction:column;background:linear-gradient(160deg,var(--t),#fff 130%);border:1px solid rgba(0,0,0,.05)}
+.tc-top{display:flex;justify-content:space-between;align-items:center}.tc-av{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 22px Nunito,sans-serif;color:var(--g);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tc-stars{color:#f5a623;font-size:18px;letter-spacing:1px}.tc-stars .off{color:rgba(0,0,0,.15)}
+.tcard blockquote{margin:22px 0 18px;font-size:17px;line-height:1.5;flex:1;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
+.tcard figcaption{display:flex;flex-direction:column;gap:2px;border-top:1px solid rgba(0,0,0,.08);padding-top:12px}.tcard figcaption span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+@media(max-width:700px){.ttrack{grid-auto-columns:82%}.testi-side{max-width:none}}

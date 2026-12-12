@@ -271,3 +271,7 @@ for _p in PACKS:
                       "color": _p["color"], "group": "packs", "program": _p["program"]})
     RESOURCE_PAGES[_p["slug"]] = _p["fn"]
 PRINT_CSS += PACK_CSS
+
+# Testimonials on the home page: copied from Raise at Home's Google reviews (name, stars, text, optional "when").
+GOOGLE_REVIEWS_URL = "https://www.google.com/maps/reviews/@21.618842,76.128255,17z/data=!3m1!4b1!4m6!14m5!1m4!2m3!1sChZDSUhNMG9nS0VJQ0FnSUNYbVpMVkx3EAE!2m1!1s0x0:0xaeaf422ccee61814?entry=ttu"
+TESTIMONIALS = []

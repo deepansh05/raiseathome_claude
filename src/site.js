@@ -287,3 +287,12 @@ function rahSend(subject, fields) {
     });
   }
 }
+
+// home testimonials: arrow buttons scroll the card row by one card
+{
+  const tr = document.getElementById('ttrack');
+  if (tr) document.querySelectorAll('.tarr').forEach(b => b.addEventListener('click', () => {
+    const card = tr.querySelector('.tcard'); const step = card ? card.getBoundingClientRect().width + 20 : 300;
+    tr.scrollBy({ left: step * +b.dataset.dir, behavior: 'smooth' });
+  }));
+}

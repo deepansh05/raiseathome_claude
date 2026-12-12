@@ -184,9 +184,27 @@ def home():
 </div></section>
 
 {pc_teaser()}
+{testimonials()}
 <section class="cta"><div class="wrap"><h2>Give your child a head start.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
 
 TIPS_WA = wa("Hi RAH, please add me to your weekly parenting tips on WhatsApp.")
+
+GOOGLE_G = '<svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'
+TINTS = ["#ffe8a3", "#ffd1c2", "#c8f0e1", "#d6e0ff", "#ffd6e3", "#e5d8ff", "#dcf5c2"]
+
+def testimonials():
+    # Reviews copied from Raise at Home's Google reviews (C.TESTIMONIALS). The section is hidden while the list is empty.
+    if not C.TESTIMONIALS:
+        return ""
+    cards = ""
+    for i, t in enumerate(C.TESTIMONIALS):
+        stars = "&#9733;" * int(t.get("stars", 5)) + '<span class="off">' + "&#9733;" * (5 - int(t.get("stars", 5))) + "</span>"
+        cards += f'''<figure class="tcard" style="--t:{TINTS[i % len(TINTS)]}"><div class="tc-top"><span class="tc-av" aria-hidden="true">{E(t['name'].strip()[:1].upper())}</span><span class="tc-stars" aria-label="{int(t.get('stars', 5))} out of 5 stars">{stars}</span></div>
+<blockquote>&ldquo;{E(t['text'])}&rdquo;</blockquote><figcaption><b>{E(t['name'])}</b><span>{GOOGLE_G} {E(t.get('when') or 'Google review')}</span></figcaption></figure>'''
+    return f'''<section class="band testi" aria-labelledby="testi-h"><div class="wrap">
+<div class="testi-head"><div><p class="pill">&#8599; Testimonials</p><h2 class="h2" id="testi-h">Loved by families</h2></div>
+<div class="testi-side"><p>What parents say about Raise at Home, in their own words on Google.</p><div class="testi-ctl"><a class="btn btn-line btn-s" href="{E(C.GOOGLE_REVIEWS_URL)}" target="_blank" rel="noopener">Read all reviews &#8594;</a><button type="button" class="tarr" data-dir="-1" aria-label="Previous reviews">&#8249;</button><button type="button" class="tarr" data-dir="1" aria-label="Next reviews">&#8250;</button></div></div></div>
+<div class="ttrack" id="ttrack" tabindex="0" aria-label="Reviews">{cards}</div></div></section>'''
 
 def art_card(a):
     return f'''<a class="art" href="pc-{a['slug']}.html"><img src="img/{a['img']}" alt="" loading="lazy"><div><p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])} &middot; {a['mins']} min read</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>'''
