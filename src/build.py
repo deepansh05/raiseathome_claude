@@ -92,7 +92,7 @@ def page(fname, title, desc, body, extra_js="", robots=""):
 <link rel="stylesheet" href="css/site.css?v={VER}"></head>
 <body>
 <header class="top"><div class="wrap top-in">
-  <a class="brand" href="index.html"><img src="img/logo.png" alt="" width="44" height="44"><span><b>Raise at Home</b><small>Learning for every child</small></span></a>
+  <a class="brand" href="index.html"><img src="img/logo.png" alt="" width="44" height="44"><span><b>Raise at Home</b><small>Magic of skills</small></span></a>
   <a class="btn btn-sun top-cta" href="book-demo.html">Book a demo</a>
   <nav class="nav" aria-label="Main">{links}<a class="btn btn-sun nav-cta" href="book-demo.html">Book a demo</a></nav>
   <details class="login"><summary class="login-link" aria-label="Log in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Log in</span><svg class="caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
@@ -102,7 +102,7 @@ def page(fname, title, desc, body, extra_js="", robots=""):
 {body}
 </main>
 <footer class="foot"><div class="wrap foot-in">
-  <div class="foot-brand"><img src="img/logo-white.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Nurturing young minds for a skilful future.</p><p class="foot-blurb">Live online classes for families worldwide, and at-home classes where our teachers are based.</p>{IG_BTN}</div>
+  <div class="foot-brand"><img src="img/logo-white.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Magic of skills</p><p class="foot-blurb">Live online classes for families worldwide, and at-home classes where our teachers are based.</p>{IG_BTN}</div>
   <nav aria-label="Quick links"><h4>Quick links</h4><ul class="foot-list"><li><a href="programs.html">Our programs</a></li><li><a href="about.html">About us</a></li><li><a href="parent-corner.html">Parent Corner</a></li><li><a href="resources.html">Free resources</a></li><li><a href="careers.html">Careers</a></li></ul></nav>
   <div><h4>Talk to us</h4><ul class="foot-list foot-contact"><li><a href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">{FI_WA}<span>Chat on WhatsApp</span></a></li><li><a href="tel:+917983755846">{FI_PHONE}<span>{PHONE}</span></a></li><li><a href="mailto:help@raiseathome.com">{FI_MAIL}<span>help@raiseathome.com</span></a></li></ul></div>
   <nav aria-label="Policies"><h4>Policies</h4><ul class="foot-list"><li><a href="terms.html">Terms for parents</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="refunds.html">Refunds</a></li></ul></nav>
@@ -119,15 +119,25 @@ def page(fname, title, desc, body, extra_js="", robots=""):
 <script src="js/site.js?v={VER}"></script>{extra_js}
 </body></html>'''
 
-PROGRAMS = [
-    ("vocabulary", "Vocabulary Development", "Learn new words through games and stories, and use them with confidence.", "#ffd43b"),
-    ("storytelling", "Storytelling", "Build imagination, memory and expression by telling and acting out stories.", "#ff8a65"),
-    ("creative-writing", "Creative Writing", "Turn ideas into stories, poems and letters, step by step across 5 levels.", "#7ccfb4"),
-    ("handwriting", "Handwriting Improvement", "Neater, faster, more confident handwriting with guided practice.", "#9fb7ff"),
-    ("communication", "Effective Communication", "Speak clearly, listen well and put feelings into words.", "#ffb3c7"),
-    ("public-speaking", "Social Skills and Public Speaking", "Make friends, work in groups and speak up in class or on stage.", "#c5a3ff"),
-    ("homework", "Homework Help and Catch-up", "Support with homework and catching up in all school subjects.", "#a5e36b"),
+# Five program types. Skill development has one shared demo for all its skills.
+# (key, name, description, colour, aliases for old links, skills)
+SKILLS = [
+    ("handwriting", "Handwriting improvement", "Neater, faster, more confident handwriting with guided practice."),
+    ("storytelling", "Storytelling", "Build imagination, memory and expression by telling and acting out stories."),
+    ("vocabulary", "Vocabulary and pronunciation", "Learn new words through games and stories, and say them clearly and confidently."),
+    ("communication", "Effective communication and public speaking", "Speak clearly, listen well and speak up in class or on stage."),
+    ("social", "Social and behavioural skills", "Make friends, work in groups, manage feelings and build good habits."),
+    ("creative-writing", "Creative writing", "Turn ideas into stories, poems and letters, step by step across 5 levels."),
 ]
+PROGRAM_TYPES = [
+    ("skills", "Skill development", "Six core skills that help children write, speak and connect with confidence. One demo class covers them all: we assess your child and suggest the right mix.", "#ffd43b",
+     "vocabulary storytelling creative-writing handwriting communication public-speaking social", SKILLS),
+    ("stem", "STEM and first principles thinking", "Hands-on science, technology, engineering and maths, and learning to break a problem down to basics and reason it through.", "#7ccfb4", "", None),
+    ("catchup", "All subjects catch-up classes", "Support with homework and catching up in every school subject, at your child's pace.", "#a5e36b", "homework", None),
+    ("piano", "Piano classes", "Learn to play the piano step by step, from first notes to favourite songs.", "#c5a3ff", "", None),
+    ("yoga", "Yoga classes", "Playful yoga for kids that builds focus, flexibility and calm.", "#ff8a65", "", None),
+]
+PROGRAMS = [(k, n, d, c) for k, n, d, c, _, _ in PROGRAM_TYPES]
 SESSIONS = [
     ("Skill development consultation", "10 min", 200, "A quick online call to talk through your child's needs and the right program."),
     ("Communication and expression skills", "1 hr", 400, "A guided online session on speaking, listening and expressing feelings."),
@@ -369,16 +379,44 @@ def about():
 </div></section>
 <section class="cta"><div class="wrap"><h2>See how we work with your child.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
 
+PROGRAM_LOOK = {  # panel colour, photo in img/ (None = icon panel until a real photo is added)
+    "skills": ("#12707a", "programs/skills.jpg", "An RAH teacher telling a story with a colourful monster puppet while a musician plays guitar", "62% 30%"),
+    "stem": ("#5b3a9b", None, "STEM"),
+    "catchup": ("#24804a", "coro-vocabulary.jpg", "A child smiling while working through an RAH worksheet"),
+    "piano": ("#b8326b", None, "Piano"),
+    "yoga": ("#c9582e", None, "Yoga"),
+}
+PROGRAM_ICON = {
+    "stem": '<ellipse cx="50" cy="50" rx="42" ry="15"/><ellipse cx="50" cy="50" rx="42" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="42" ry="15" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="6"/>',
+    "piano": '<path d="M38 76V20l40-10v54"/><ellipse cx="28" cy="76" rx="12" ry="9"/><ellipse cx="68" cy="66" rx="12" ry="9"/><path d="M38 34l40-10"/>',
+    "yoga": '<circle cx="50" cy="18" r="9"/><path d="M50 28v34M20 40q16 8 30 6q14 2 30-6M26 82q12-16 24-20q12 4 24 20M18 84h64"/>',
+}
+
+
 def programs():
-    rows = "".join(f'''<article class="prog-row" id="{k}" style="--c:{c}"><span class="dot"></span><div><h3>{E(n)}</h3><p>{E(d)}</p><p class="small">Live online or at home &middot; Hourly or monthly</p></div><a class="btn btn-line" href="book-demo.html#{k}">Book a demo</a></article>''' for k, n, d, c in PROGRAMS)
+    def row(i, k, n, d, c, alias, skills):
+        bg, photo, alt, *pos = PROGRAM_LOOK[k]
+        anchors = "".join(f'<span id="{x}" class="anchor"></span>' for x in alias.split() if x not in {s_[0] for s_ in (skills or [])})
+        inner = ""
+        if skills:
+            inner = '<ul class="pt-skills">' + "".join(f'<li id="{sk}" title="{E(sd)}">{E(sn)}</li>' for sk, sn, sd in skills) + '</ul>'
+        btn = "Book a demo for skill development" if skills else "Book a demo"
+        if photo:
+            pic = f'<figure class="pt-photo"><img src="img/{photo}" alt="{E(alt)}" loading="lazy"{f' style="object-position:{pos[0]}"' if pos else ''}></figure>'
+        else:
+            pic = f'<figure class="pt-photo pt-icon" style="--bg:{bg}"><svg viewBox="0 0 100 100" aria-hidden="true">{PROGRAM_ICON[k]}</svg></figure>'
+        return f'''<section class="pt-split{' flip' if i % 2 else ''}" id="{k}" style="--bg:{bg}">{anchors}{pic}
+<div class="pt-text"><div class="pt-in"><p class="pt-num">Program {i + 1}</p><h2>{E(n)}</h2><p>{E(d)}</p>{inner}
+<p class="pt-meta">Live online or at home &middot; Hourly or monthly</p><a class="btn btn-sun" href="book-demo.html#{k}">{btn}</a></div></div></section>'''
+    rows = "".join(row(i, *t) for i, t in enumerate(PROGRAM_TYPES))
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Programs</h1><p class="lead">Hourly or monthly classes, live online from anywhere in the world or at your home. Every program starts with a 1-hour demo class (&#8377;1,000), where we assess your child and suggest a plan.</p></div></section>
 <section class="band"><div class="wrap split prog-intro">
-  <figure class="pic"><img src="img/coro-vocabulary.jpg" alt="A child smiling while working through an RAH vocabulary worksheet" width="1400" height="933"></figure>
+  <figure class="pic"><img src="img/coro-ribbon-dance.jpg" alt="An RAH teacher leading a ribbon movement activity with young children" width="1400" height="933"></figure>
   <div><h2 class="h2">Learning that feels like play</h2><p>Every class mixes games, stories and hands-on activity sheets, so children build real skills without it feeling like extra school.</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
 </div></section>
-<section class="band band-soft"><div class="wrap list">{rows}</div>
-<p class="wrap small note">Class fees depend on hours and format. We share a plan and fees after the demo.</p></section>'''
+<div class="pt-list">{rows}</div>
+<section class="band band-soft"><p class="wrap small note" style="margin:0">Class fees depend on hours and format. We share a plan and fees after the demo.</p></section>'''
 
 def counselling():
     help_ = [("Social anxiety", "Fear and nervousness when meeting or talking to others."),
@@ -415,7 +453,7 @@ def books():
 </div></section>'''
 
 def demo():
-    opts = "".join(f'<option value="{E(n)}" data-k="{k}">{E(n)}</option>' for k, n, _, _ in PROGRAMS)
+    opts = "".join(f'<option value="{E(n)}" data-k="{k} {al}">{E(n)}</option>' for k, n, _, _, al, _ in PROGRAM_TYPES)
     ages = "".join(f"<option>{a}</option>" for a in range(3, 16))
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Book a demo class, &#8377;1,000</h1><p class="lead">Tell us a little about your child and where you are. After paying, we call or WhatsApp you within a day to fix a time in your time zone.</p></div></section>
@@ -640,6 +678,7 @@ def main():
         im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
+    shutil.copytree(os.path.join(PHOTOS, "programs"), os.path.join(OUT, "img", "programs"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "awards"), os.path.join(OUT, "img", "awards"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "reviews"), os.path.join(OUT, "img", "reviews"), dirs_exist_ok=True)

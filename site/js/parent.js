@@ -230,7 +230,7 @@ async function parentPage(root) {
       <label>Country and city<input name="place" required value="${esc(p.place)}" placeholder="e.g. India, Bengaluru"></label>
       <div class="two"><label>Child's name<input name="child" required value="${esc(p.child)}"></label>
       <label>Child's age<input name="age" required inputmode="numeric" value="${esc(p.age)}"></label></div>
-      <div class="two"><label>Program<select name="program" required>${P.programs.map(n => `<option${n === p.program ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <div class="two"><label>Program<select name="program" required>${(p.program && !P.programs.includes(p.program) ? [p.program, ...P.programs] : P.programs).map(n => `<option${n === p.program ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
       <label>Mode<select name="mode">${['Live online', 'At home'].map(n => `<option${n === p.mode ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
       <p class="err" hidden>Please fill in every field.</p>
       <div class="row"><button class="btn btn-main" type="submit">Save and continue</button>${profile ? '<button type="button" class="btn btn-line" data-act="home">Back</button>' : ''}</div>
