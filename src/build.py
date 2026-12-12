@@ -92,7 +92,7 @@ def page(fname, title, desc, body, extra_js="", robots=""):
 <link rel="stylesheet" href="css/site.css?v={VER}"></head>
 <body>
 <header class="top"><div class="wrap top-in">
-  <a class="brand" href="index.html"><img src="img/logo.png" alt="" width="44" height="44"><span><b>Raise at Home</b><small>Learning for every child</small></span></a>
+  <a class="brand" href="index.html"><img src="img/logo.png" alt="" width="44" height="44"><span><b>Raise at Home</b><small>Magic of skills</small></span></a>
   <a class="btn btn-sun top-cta" href="book-demo.html">Book a demo</a>
   <nav class="nav" aria-label="Main">{links}<a class="btn btn-sun nav-cta" href="book-demo.html">Book a demo</a></nav>
   <details class="login"><summary class="login-link" aria-label="Log in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Log in</span><svg class="caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
@@ -102,7 +102,7 @@ def page(fname, title, desc, body, extra_js="", robots=""):
 {body}
 </main>
 <footer class="foot"><div class="wrap foot-in">
-  <div class="foot-brand"><img src="img/logo-white.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Nurturing young minds for a skilful future.</p><p class="foot-blurb">Live online classes for families worldwide, and at-home classes where our teachers are based.</p>{IG_BTN}</div>
+  <div class="foot-brand"><img src="img/logo-white.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Magic of skills</p><p class="foot-blurb">Live online classes for families worldwide, and at-home classes where our teachers are based.</p>{IG_BTN}</div>
   <nav aria-label="Quick links"><h4>Quick links</h4><ul class="foot-list"><li><a href="programs.html">Our programs</a></li><li><a href="about.html">About us</a></li><li><a href="parent-corner.html">Parent Corner</a></li><li><a href="resources.html">Free resources</a></li><li><a href="careers.html">Careers</a></li></ul></nav>
   <div><h4>Talk to us</h4><ul class="foot-list foot-contact"><li><a href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">{FI_WA}<span>Chat on WhatsApp</span></a></li><li><a href="tel:+917983755846">{FI_PHONE}<span>{PHONE}</span></a></li><li><a href="mailto:help@raiseathome.com">{FI_MAIL}<span>help@raiseathome.com</span></a></li></ul></div>
   <nav aria-label="Policies"><h4>Policies</h4><ul class="foot-list"><li><a href="terms.html">Terms for parents</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="refunds.html">Refunds</a></li></ul></nav>
