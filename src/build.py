@@ -485,7 +485,7 @@ def demo():
 
 def careers():
     return f'''
-<section class="pagehead"><div class="wrap"><h1>We're hiring teachers!</h1><p class="lead">Join our team. If you love teaching children, apply here and attach your resume. We teach live online for families worldwide, and at home where our teachers are based.</p></div></section>
+<section class="pagehead"><div class="wrap"><h1>We are Growing!</h1><p class="lead">Join our team. If you love teaching children, apply here and attach your resume. We teach live online for families worldwide, and at home where our teachers are based.</p></div></section>
 <section class="band"><div class="wrap demo">
 <form id="career-form" class="form" novalidate>
   <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
