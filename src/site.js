@@ -287,3 +287,16 @@ function rahSend(subject, fields) {
     });
   }
 }
+
+// home testimonials: arrow buttons scroll the card row by one card
+{
+  const tr = document.getElementById('ttrack');
+  if (tr) tr.querySelectorAll('.tcard').forEach(c => {
+    const q = c.querySelector('blockquote'), m = c.querySelector('.tc-more');
+    if (q.scrollHeight > q.clientHeight + 2) { m.hidden = false; m.addEventListener('click', () => { const o = c.classList.toggle('open'); m.textContent = o ? 'Show less' : 'Read more'; }); }
+  });
+  if (tr) document.querySelectorAll('.tarr').forEach(b => b.addEventListener('click', () => {
+    const card = tr.querySelector('.tcard'); const step = card ? card.getBoundingClientRect().width + 20 : 300;
+    tr.scrollBy({ left: step * +b.dataset.dir, behavior: 'smooth' });
+  }));
+}
