@@ -486,6 +486,8 @@ def demo():
 def careers():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>We are Growing!</h1><p class="lead">Join our team. If you love teaching children, apply here and attach your resume. We teach live online for families worldwide, and at home where our teachers are based.</p></div></section>
+<section class="band band-soft"><div class="wrap"><h2 class="h2">Why join RAH?</h2><div class="trio why-join"><div><h3>Teach your way</h3><p>Choose live online classes, at-home classes or both, and tell us how far you are happy to travel.</p></div><div><h3>Children around the world</h3><p>Teach children aged 3 to 16 from families in many countries, live online, from wherever you are.</p></div><div><h3>Five programs to grow in</h3><p>Skill development, STEM and first principles thinking, school catch-up, piano and yoga. Bring your strength and learn new ones.</p></div><div><h3>A schedule you can plan</h3><p>Class times are fixed once booked, and families give 48 hours' notice to cancel, so your week stays steady.</p></div><div><h3>Respected and protected</h3><p>Our educators are our pride. RAH handles fees, payments and parent concerns, so you can focus on teaching.</p></div><div><h3>A recognised, growing team</h3><p>Selected for IIM Bangalore NSRCEL's Women Startup Program and working with partners like Coro. Grow with us through events, content and new programs.</p></div></div>
+<p class="small" style="margin-top:18px">Not a teacher but want to help us grow, in events, content or operations? Apply below and tell us in your message.</p></div></section>
 <section class="band"><div class="wrap demo">
 <form id="career-form" class="form" novalidate>
   <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
@@ -505,7 +507,7 @@ def careers():
   <button class="btn btn-sun" type="submit">Submit application</button>
 </form>
 <div id="career-done" class="form" hidden role="status"><h2 class="h2">Thank you for applying!</h2><p>We have received your application and resume. Our team will contact you on WhatsApp or email if your profile matches an opening.</p></div>
-<aside class="contact"><h3>Teaching with Raise at Home</h3><p>We are looking for teachers for vocabulary, storytelling, creative writing, handwriting, communication, public speaking and homework help, for children aged 3 to 16.</p><p><a class="btn btn-line" href="teacher-terms.html">Terms for teachers</a></p><p class="small">Please read these before you apply. Every Raise at Home teacher agrees to them before starting work.</p><p class="small">Questions? Email <a href="mailto:help@raiseathome.com">help@raiseathome.com</a> or WhatsApp {PHONE}.</p></aside>
+<aside class="contact"><h3>Teaching with Raise at Home</h3><p>We are looking for teachers for skill development (vocabulary, storytelling, creative writing, handwriting, communication and public speaking), STEM, school catch-up, piano and yoga, for children aged 3 to 16.</p><p><a class="btn btn-line" href="teacher-terms.html">Terms for teachers</a></p><p class="small">Please read these before you apply. Every Raise at Home teacher agrees to them before starting work.</p><p class="small">Questions? Email <a href="mailto:help@raiseathome.com">help@raiseathome.com</a> or WhatsApp {PHONE}.</p></aside>
 </div></section>'''
 
 def policy(title, paras, draft=True):
