@@ -285,3 +285,11 @@ TESTIMONIALS = [
  {"name": "Saumya Mehrotra", "photo": "reviews/saumya.jpg", "stars": 5, "when": "Oct 2025", "title": "Writing skills improved", "text": "Thanks to Roopam, I have seen a lot of improvement in my daughter's English writing skills."},
  {"name": "Nidhi Gite", "stars": 5, "when": "Sep 2024", "title": "Impressed", "text": "I am thoroughly impressed with RAH and would enthusiastically recommend it to anyone looking for a platform dedicated to enriching children's development. I wanted to extend my gratitude for the exceptional experience I've had with your platform. RAH has proven to be an invaluable resource for fostering cognitive, emotional, and self-confidence development in children. Thank you for your outstanding efforts and commitment to empowering young learners."},
 ]
+
+
+# Recognition and awards strip on the home page (hidden while empty).
+# Each: {"title": ..., "by": "awarding body", "year": "2025", "logo": "awards/file.png" (optional, in photos/awards)}
+AWARDS = [
+    {"name": "IIM Bangalore NSRCEL", "logo": "awards/iimb-nsrcel.png"},
+    {"name": "Manipal University Jaipur", "logo": "awards/manipal-university-jaipur.png"},
+]
