@@ -160,7 +160,7 @@ def home():
   <div class="hero-txt">
     <p class="kicker">Live online and at-home learning for kids</p>
     <h1>Skilling the next generation</h1>
-    <p class="lead">Personalised classes live online or at your home, for children aged 3 to 15: communication and writing skills, STEM, school catch-up, piano and yoga.</p>
+    <p class="lead">Tailored programs for every child's needs, at home or online, for children aged 3 to 16.</p>
     <div class="row"><a class="btn btn-sun" href="book-demo.html">Book a demo class</a><a class="btn btn-ghost" href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
   </div>
   <figure class="hero-pic"><img src="img/storytelling-session.jpg" alt="An RAH teacher leading a storytelling session with young children seated on cushions" width="968" height="630"></figure>
