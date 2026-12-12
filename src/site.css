@@ -283,3 +283,4 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 
 /* swipeable menu: no fade once scrolled to the last tab */
 .nav.at-end{-webkit-mask-image:none!important;mask-image:none!important}
+.res-prog{margin:4px 0 0!important;font-size:13px;font-weight:800;color:var(--g)!important;text-transform:uppercase;letter-spacing:.04em}.res-intro{color:var(--mut);margin:-6px 0 18px}.band-soft .res{background:#fff}

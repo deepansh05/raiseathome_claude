@@ -88,7 +88,7 @@ ARTICLES = [
 ]
 
 RESOURCES = [
- {"slug": "word-play-games", "title": "Word Play: 20 vocabulary games for home", "ages": "Ages 3 to 10", "pages": "2 pages",
+ {"slug": "word-play-games", "title": "Word Play: 20 vocabulary games for home", "ages": "Ages 3 to 10", "pages": "1 page",
   "desc": "Quick, no-prep word games sorted by age, with a tick box to track what you've tried.", "color": "#ffd43b"},
  {"slug": "confident-speaker-plan", "title": "My Confident Speaker: a 7-day plan", "ages": "Ages 4 to 12", "pages": "1 page",
   "desc": "One small speaking challenge a day, with a sticker chart your child fills in.", "color": "#c5a3ff"},
@@ -263,3 +263,11 @@ FAQ = [
  ("Talk to a person", "talk person human call phone contact whatsapp number speak someone",
   "Happy to help. Message us on WhatsApp at <b>+91 79837 55846</b>. Use the green button below."),
 ]
+
+# Program activity packs (src/packs.py): one 2-page printable per program, listed in their own section on Free Resources.
+from packs import PACKS, PACK_CSS
+for _p in PACKS:
+    RESOURCES.append({"slug": _p["slug"], "title": _p["title"], "ages": _p["ages"], "pages": "2 pages", "desc": _p["desc"],
+                      "color": _p["color"], "group": "packs", "program": _p["program"]})
+    RESOURCE_PAGES[_p["slug"]] = _p["fn"]
+PRINT_CSS += PACK_CSS
