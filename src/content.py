@@ -255,7 +255,7 @@ FAQ = [
   "<a href=\"refunds.html\">Read the refund policy</a>"),
  ("Do you offer counselling?", "counselling counseling counsellor anxiety stage fear attention behaviour behavior therapy session sessions",
   "Yes. We offer expert child psychology support for gifted and high-potential children, and for children with diverse learning, developmental and emotional needs. "
-  "Online sessions: an Expert Child Psychology Support session (&#8377;1,000) and a 40-minute 1:1 counselling video call (&#8377;1,000). <a href=\"counselling.html\">Learn more and book</a>"),
+  "Online sessions: a 30-minute Expert Child Psychologist Support session (&#8377;1,000) and a 40-minute 1:1 counselling video call (&#8377;1,000). <a href=\"counselling.html\">Learn more and book</a>"),
  ("Do you sell books?", "book books workbook workbooks buy shop set",
   "Yes. Our Creative Writing books come as a set of 5 levels for &#8377;2,400. <a href=\"books-events.html\">See books and events</a>"),
  ("Any free resources?", "free resource resources printable printables pdf worksheet worksheets tips parent corner article articles",

@@ -139,7 +139,7 @@ PROGRAM_TYPES = [
 ]
 PROGRAMS = [(k, n, d, c) for k, n, d, c, _, _ in PROGRAM_TYPES]
 SESSIONS = [
-    ("Expert Child Psychology Support", "Online", 1000, "Specialised support for gifted and high-potential children, and for children with diverse learning, developmental and emotional needs."),
+    ("Expert Child Psychologist Support", "30 min", 1000, "Specialised support for gifted and high-potential children, and for children with diverse learning, developmental and emotional needs."),
     ("RAH 1:1 counselling video call", "40 min", 1000, "One-to-one support for anxiety, stage fear, attention or behaviour."),
 ]
 
@@ -428,7 +428,7 @@ def counselling():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Counselling</h1><p class="lead">Some children need more than lessons. Our online counselling sessions help with the worries and habits that hold them back.</p></div></section>
 <section class="band"><div class="wrap"><h2 class="h2">What we help with</h2><div class="quad">{hl}</div></div></section>
-<section class="band band-soft"><div class="wrap"><div style="max-width:780px"><h2 class="h2">Expert Child Psychology Support</h2>
+<section class="band band-soft"><div class="wrap"><div style="max-width:780px"><h2 class="h2">Expert Child Psychologist Support</h2>
 <p style="font-size:19px"><b>Every child deserves to be understood, supported and encouraged.</b></p>
 <p>At Raise at Home, we offer specialised child psychology support for gifted and high-potential children, as well as children with diverse learning, developmental and emotional needs.</p>
 <p>Our aim is to understand each child&rsquo;s unique strengths and challenges and provide guidance that supports their overall growth, confidence and well-being.</p>
