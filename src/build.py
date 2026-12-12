@@ -365,6 +365,7 @@ def about():
 <section class="pagehead"><div class="wrap"><h1>About Raise at Home</h1><p class="lead">A learning company for children everywhere, building the skills textbooks don't teach.</p></div></section>
 <section class="band"><div class="wrap split">
   <div><h2 class="h2">Who we are</h2><p>Raise at Home (RAH) is a learning company for children aged 3 to 15, working with families around the world. Our trained teachers meet your child live online, or come to your home where we teach in person, to build practical skills: clear speaking, confident writing, creative thinking and good learning habits.</p>
+  <p>Alongside our skill development classes, we also run <a href="programs.html#stem">STEM and first principles thinking</a> classes, where children explore science, technology, engineering and maths through hands-on activities and learn to break a problem down to basics; <a href="programs.html#piano">piano classes</a> that take children from their first notes to playing songs they love; and playful <a href="programs.html#yoga">yoga for kids</a> that builds focus, flexibility and calm.</p>
   <p><a class="btn btn-main" href="{VIDEO}" target="_blank" rel="noopener">Watch our story on Instagram</a></p></div>
   <figure class="pic"><img src="img/coro-child.jpg" alt="A young child holding a ribbon wand during an RAH session" width="1400" height="933" loading="lazy"></figure>
 </div></section>
