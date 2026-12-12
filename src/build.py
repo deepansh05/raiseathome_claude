@@ -415,8 +415,8 @@ def programs():
   <figure class="pic"><img src="img/coro-ribbon-dance.jpg" alt="An RAH teacher leading a ribbon movement activity with young children" width="1400" height="933"></figure>
   <div><h2 class="h2">Learning that feels like play</h2><p>Every class mixes games, stories and hands-on activity sheets, so children build real skills without it feeling like extra school.</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
 </div></section>
-<div class="pt-list">{rows}</div>
-<section class="band band-soft"><p class="wrap small note" style="margin:0">Class fees depend on hours and format. We share a plan and fees after the demo.</p></section>'''
+<div class="pt-list wrap">{rows}</div>
+<div class="wrap"><p class="small note" style="margin:0 0 56px">Class fees depend on hours and format. We share a plan and fees after the demo.</p></div>'''
 
 def counselling():
     help_ = [("Social anxiety", "Fear and nervousness when meeting or talking to others."),

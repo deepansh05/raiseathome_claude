@@ -346,3 +346,9 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .pt-photo img{transition:transform .2s linear;will-change:transform}
 @media (prefers-reduced-motion:reduce){.js-anim .pt-split .pt-photo,.js-anim .pt-split .pt-in{opacity:1!important;transform:none!important;transition:none}}
 .pt-split{background:var(--bg);overflow:hidden}
+/* programs: panels sit inside the page margins like the rest of the page */
+.pt-list{display:grid;gap:28px;padding-bottom:20px}
+.pt-split{border-radius:24px;min-height:460px;box-shadow:0 14px 36px rgba(0,0,0,.08)}
+.pt-in{padding:52px clamp(24px,4vw,56px)}
+.pt-split.flip .pt-text{justify-content:flex-start}
+@media(max-width:820px){.pt-list{gap:20px;padding-bottom:36px}.pt-split{border-radius:18px}}
