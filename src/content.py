@@ -238,7 +238,6 @@ FAQ = [
  ("How much are the fees?", "fee fees price prices cost costs charge charges much rate rates expensive",
   "Class fees depend on your child's plan: the program, hours per week, and online or at home. We share them after understanding your child's needs.<ul>"
   "<li><b>Demo class:</b> &#8377;1,000</li>"
-  "<li><b>Counselling:</b> &#8377;200 to &#8377;1,000 per session (<a href=\"counselling.html\">details</a>)</li>"
   "<li><b>Creative Writing books:</b> &#8377;2,400 for the set of 5</li></ul>"
   "For class fee options, message us on WhatsApp with your child's age and program."),
  ("How do I book a demo class?", "demo trial book booking start join enrol enroll register first",
@@ -254,8 +253,8 @@ FAQ = [
   "Fees once paid are non-refundable, except in special cases at our discretion. If we cancel a program, we offer a refund or an alternative. "
   "<a href=\"refunds.html\">Read the refund policy</a>"),
  ("Do you offer counselling?", "counselling counseling counsellor anxiety stage fear attention behaviour behavior therapy session sessions",
-  "Yes, online sessions: a 10-minute skill consult (&#8377;200), a 1-hour communication session (&#8377;400), 40-minute 1:1 counselling (&#8377;1,000) and a 1-hour Know Your Child session (&#8377;1,000). "
-  "<a href=\"counselling.html\">Book a session</a>"),
+  "Yes. We offer expert child psychology support for gifted and high-potential children, and for children with diverse learning, developmental and emotional needs. "
+  "<a href=\"counselling.html\">Learn more</a>, or message us on WhatsApp to talk it through."),
  ("Do you sell books?", "book books workbook workbooks buy shop set",
   "Yes. Our Creative Writing books come as a set of 5 levels for &#8377;2,400. <a href=\"books-events.html\">See books and events</a>"),
  ("Any free resources?", "free resource resources printable printables pdf worksheet worksheets tips parent corner article articles",
