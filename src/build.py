@@ -138,6 +138,11 @@ PROGRAM_TYPES = [
     ("yoga", "Yoga classes", "Playful yoga for kids that builds focus, flexibility and calm.", "#ff8a65", "", None),
 ]
 PROGRAMS = [(k, n, d, c) for k, n, d, c, _, _ in PROGRAM_TYPES]
+SESSIONS = [
+    ("RAH 1:1 counselling video call", "40 min", 1000, "One-to-one support for anxiety, stage fear, attention or behaviour."),
+    ("Know Your Child", "1 hr", 1000, "An in-depth session to understand your child's strengths, needs and learning style."),
+]
+
 def icon(kind):
     paths = {
         "plan": '<circle cx="24" cy="24" r="18"/><path d="M16 24l6 6 11-12"/>',
@@ -418,6 +423,8 @@ def counselling():
              ("Sitting behaviour and attention", "Hyperactivity, distraction, finding it hard to sit in one place."),
              ("Group learning", "Difficulty learning or joining in with other children.")]
     hl = "".join(f"<div><h3>{E(a)}</h3><p>{E(b)}</p></div>" for a, b in help_)
+    ss = "".join(f'''<article class="sess"><div class="sess-top"><h3>{E(n)}</h3><p class="meta"><span>{t}</span><b>&#8377;{a:,}</b></p><p>{E(d)}</p></div>
+<details><summary class="btn btn-main">Book and pay</summary>{pay_block(n, a)}</details></article>''' for n, t, a, d in SESSIONS)
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Counselling</h1><p class="lead">Some children need more than lessons. Our online counselling sessions help with the worries and habits that hold them back.</p></div></section>
 <section class="band"><div class="wrap"><h2 class="h2">What we help with</h2><div class="quad">{hl}</div></div></section>
@@ -425,7 +432,10 @@ def counselling():
 <p style="font-size:19px"><b>Every child deserves to be understood, supported and encouraged.</b></p>
 <p>At Raise at Home, we offer specialised child psychology support for gifted and high-potential children, as well as children with diverse learning, developmental and emotional needs.</p>
 <p>Our aim is to understand each child&rsquo;s unique strengths and challenges and provide guidance that supports their overall growth, confidence and well-being.</p>
-<p><a class="btn btn-sun" href="{E(wa('Hi RAH, I would like to know more about child psychology support for my child.'))}" target="_blank" rel="noopener">Talk to us on WhatsApp</a></p></div></div></section>'''
+<p><a class="btn btn-sun" href="{E(wa('Hi RAH, I would like to know more about child psychology support for my child.'))}" target="_blank" rel="noopener">Talk to us on WhatsApp</a></p></div>
+<h3 class="h3" style="margin-top:36px">Online counselling sessions</h3>
+<p>Pay by UPI, then send us the screenshot on WhatsApp. We reply within a day to fix a time.</p>
+<div class="sessions">{ss}</div></div></section>'''
 
 def books():
     return f'''
