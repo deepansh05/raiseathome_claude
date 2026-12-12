@@ -381,7 +381,7 @@ def about():
 
 PROGRAM_LOOK = {  # panel colour, photo in img/ (None = icon panel until a real photo is added)
     "skills": ("#12707a", "programs/skills.jpg", "An RAH teacher telling a story with a colourful monster puppet while a musician plays guitar", "62% 30%"),
-    "stem": ("#5b3a9b", None, "STEM"),
+    "stem": ("#5b3a9b", "programs/stem.jpg", "STEM: science, technology, engineering and mathematics", "center", "contain"),
     "catchup": ("#24804a", "coro-vocabulary.jpg", "A child smiling while working through an RAH worksheet"),
     "piano": ("#b8326b", None, "Piano"),
     "yoga": ("#c9582e", None, "Yoga"),
@@ -402,7 +402,7 @@ def programs():
             inner = '<ul class="pt-skills">' + "".join(f'<li id="{sk}" title="{E(sd)}">{E(sn)}</li>' for sk, sn, sd in skills) + '</ul>'
         btn = "Book a demo for skill development" if skills else "Book a demo"
         if photo:
-            pic = f'<figure class="pt-photo"><img src="img/{photo}" alt="{E(alt)}" loading="lazy"{f' style="object-position:{pos[0]}"' if pos else ''}></figure>'
+            pic = f'<figure class="pt-photo{' pt-contain' if pos[1:] == ['contain'] else ''}"><img src="img/{photo}" alt="{E(alt)}" loading="lazy"{f' style="object-position:{pos[0]}"' if pos else ''}></figure>'
         else:
             pic = f'<figure class="pt-photo pt-icon" style="--bg:{bg}"><svg viewBox="0 0 100 100" aria-hidden="true">{PROGRAM_ICON[k]}</svg></figure>'
         return f'''<section class="pt-split{' flip' if i % 2 else ''}" id="{k}" style="--bg:{bg}">{anchors}{pic}

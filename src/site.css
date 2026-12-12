@@ -352,3 +352,4 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .pt-in{padding:52px clamp(24px,4vw,56px)}
 .pt-split.flip .pt-text{justify-content:flex-start}
 @media(max-width:820px){.pt-list{gap:20px;padding-bottom:36px}.pt-split{border-radius:18px}}
+.pt-contain{background:#fff}.pt-contain img{object-fit:contain;padding:24px;box-sizing:border-box}
