@@ -313,3 +313,11 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .ev-photo figcaption{margin-top:8px;color:var(--mut)}
 .ev-cap{margin-top:8px;color:var(--mut)}.ev-split{align-items:start}.ev-split>div:first-child{padding-top:40px}
 .aw-cta{text-align:center;margin-top:26px;padding:0 20px}.aw-cta p{margin:0 0 12px;color:var(--mut)}.aw-cta .row{justify-content:center;gap:12px;flex-wrap:wrap}.ev-host{margin-top:18px}
+/* programs page: 5 program types */
+.ptypes{display:grid;gap:22px}.prog-type{background:#fff;border-radius:var(--r);border:2px solid var(--line);border-top:8px solid var(--c);padding:26px 28px;scroll-margin-top:110px}
+.pt-head{display:flex;align-items:center;gap:14px}.pt-head .dot{margin:0}.pt-head .tagline{margin:0}.pt-head h2{margin:2px 0 0;font:800 clamp(22px,2.6vw,28px) Nunito,sans-serif}
+.pt-desc{margin:14px 0 0;color:var(--mut);max-width:70ch}
+.skill-list{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.skill-list li{background:#fafaf7;border-radius:14px;padding:14px 16px;border-left:5px solid var(--c);scroll-margin-top:110px}.skill-list b{display:block;font-family:Nunito,sans-serif;font-size:16.5px}.skill-list span{display:block;color:var(--mut);font-size:14.5px;margin-top:3px}
+.pt-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.pt-foot p{margin:0}
+.anchor{position:relative;top:-110px;display:block;height:0}

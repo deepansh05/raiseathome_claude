@@ -14,7 +14,7 @@ function rahSend(subject, fields) {
     const sel = form.elements.program;
     // pre-select a program from the link, e.g. book-demo.html#storytelling
     const k = location.hash.slice(1);
-    if (k) for (const o of sel.options) if (o.dataset.k === k) sel.value = o.value;
+    if (k) for (const o of sel.options) if ((o.dataset.k || '').split(' ').includes(k)) sel.value = o.value;
     form.elements.mode.addEventListener('change', e => { area.hidden = !e.target.value.startsWith('At home'); });
     form.addEventListener('submit', e => {
       e.preventDefault();

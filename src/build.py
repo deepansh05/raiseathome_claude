@@ -119,15 +119,25 @@ def page(fname, title, desc, body, extra_js="", robots=""):
 <script src="js/site.js?v={VER}"></script>{extra_js}
 </body></html>'''
 
-PROGRAMS = [
-    ("vocabulary", "Vocabulary Development", "Learn new words through games and stories, and use them with confidence.", "#ffd43b"),
-    ("storytelling", "Storytelling", "Build imagination, memory and expression by telling and acting out stories.", "#ff8a65"),
-    ("creative-writing", "Creative Writing", "Turn ideas into stories, poems and letters, step by step across 5 levels.", "#7ccfb4"),
-    ("handwriting", "Handwriting Improvement", "Neater, faster, more confident handwriting with guided practice.", "#9fb7ff"),
-    ("communication", "Effective Communication", "Speak clearly, listen well and put feelings into words.", "#ffb3c7"),
-    ("public-speaking", "Social Skills and Public Speaking", "Make friends, work in groups and speak up in class or on stage.", "#c5a3ff"),
-    ("homework", "Homework Help and Catch-up", "Support with homework and catching up in all school subjects.", "#a5e36b"),
+# Five program types. Skill development has one shared demo for all its skills.
+# (key, name, description, colour, aliases for old links, skills)
+SKILLS = [
+    ("handwriting", "Handwriting improvement", "Neater, faster, more confident handwriting with guided practice."),
+    ("storytelling", "Storytelling", "Build imagination, memory and expression by telling and acting out stories."),
+    ("vocabulary", "Vocabulary and pronunciation", "Learn new words through games and stories, and say them clearly and confidently."),
+    ("communication", "Effective communication and public speaking", "Speak clearly, listen well and speak up in class or on stage."),
+    ("social", "Social and behavioural skills", "Make friends, work in groups, manage feelings and build good habits."),
+    ("creative-writing", "Creative writing", "Turn ideas into stories, poems and letters, step by step across 5 levels."),
 ]
+PROGRAM_TYPES = [
+    ("skills", "Skill development", "Six core skills that help children write, speak and connect with confidence. One demo class covers them all: we assess your child and suggest the right mix.", "#ffd43b",
+     "vocabulary storytelling creative-writing handwriting communication public-speaking social", SKILLS),
+    ("stem", "STEM and first principles thinking", "Hands-on science, technology, engineering and maths, and learning to break a problem down to basics and reason it through.", "#7ccfb4", "", None),
+    ("catchup", "All subjects catch-up classes", "Support with homework and catching up in every school subject, at your child's pace.", "#a5e36b", "homework", None),
+    ("piano", "Piano classes", "Learn to play the piano step by step, from first notes to favourite songs.", "#c5a3ff", "", None),
+    ("yoga", "Yoga classes", "Playful yoga for kids that builds focus, flexibility and calm.", "#ff8a65", "", None),
+]
+PROGRAMS = [(k, n, d, c) for k, n, d, c, _, _ in PROGRAM_TYPES]
 SESSIONS = [
     ("Skill development consultation", "10 min", 200, "A quick online call to talk through your child's needs and the right program."),
     ("Communication and expression skills", "1 hr", 400, "A guided online session on speaking, listening and expressing feelings."),
@@ -370,14 +380,22 @@ def about():
 <section class="cta"><div class="wrap"><h2>See how we work with your child.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
 
 def programs():
-    rows = "".join(f'''<article class="prog-row" id="{k}" style="--c:{c}"><span class="dot"></span><div><h3>{E(n)}</h3><p>{E(d)}</p><p class="small">Live online or at home &middot; Hourly or monthly</p></div><a class="btn btn-line" href="book-demo.html#{k}">Book a demo</a></article>''' for k, n, d, c in PROGRAMS)
+    def row(k, n, d, c, alias, skills):
+        anchors = "".join(f'<span id="{x}" class="anchor"></span>' for x in alias.split() if x not in {s_[0] for s_ in (skills or [])})
+        inner = ""
+        if skills:
+            inner = '<ul class="skill-list">' + "".join(f'<li id="{sk}"><b>{E(sn)}</b><span>{E(sd)}</span></li>' for sk, sn, sd in skills) + '</ul>'
+        btn = "Book a demo for skill development" if skills else "Book a demo"
+        return f'''<article class="prog-type" id="{k}" style="--c:{c}">{anchors}<div class="pt-head"><span class="dot"></span><div><p class="tagline">Program {PROGRAM_TYPES.index((k, n, d, c, alias, skills)) + 1}</p><h2>{E(n)}</h2></div></div>
+<p class="pt-desc">{E(d)}</p>{inner}<div class="pt-foot"><p class="small">Live online or at home &middot; Hourly or monthly</p><a class="btn btn-sun" href="book-demo.html#{k}">{btn}</a></div></article>'''
+    rows = "".join(row(*t) for t in PROGRAM_TYPES)
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Programs</h1><p class="lead">Hourly or monthly classes, live online from anywhere in the world or at your home. Every program starts with a 1-hour demo class (&#8377;1,000), where we assess your child and suggest a plan.</p></div></section>
 <section class="band"><div class="wrap split prog-intro">
   <figure class="pic"><img src="img/coro-vocabulary.jpg" alt="A child smiling while working through an RAH vocabulary worksheet" width="1400" height="933"></figure>
   <div><h2 class="h2">Learning that feels like play</h2><p>Every class mixes games, stories and hands-on activity sheets, so children build real skills without it feeling like extra school.</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
 </div></section>
-<section class="band band-soft"><div class="wrap list">{rows}</div>
+<section class="band band-soft"><div class="wrap ptypes">{rows}</div>
 <p class="wrap small note">Class fees depend on hours and format. We share a plan and fees after the demo.</p></section>'''
 
 def counselling():
@@ -415,7 +433,7 @@ def books():
 </div></section>'''
 
 def demo():
-    opts = "".join(f'<option value="{E(n)}" data-k="{k}">{E(n)}</option>' for k, n, _, _ in PROGRAMS)
+    opts = "".join(f'<option value="{E(n)}" data-k="{k} {al}">{E(n)}</option>' for k, n, _, _, al, _ in PROGRAM_TYPES)
     ages = "".join(f"<option>{a}</option>" for a in range(3, 16))
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Book a demo class, &#8377;1,000</h1><p class="lead">Tell us a little about your child and where you are. After paying, we call or WhatsApp you within a day to fix a time in your time zone.</p></div></section>
