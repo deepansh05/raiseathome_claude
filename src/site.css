@@ -280,3 +280,6 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .mk-adm{border-top:2px dashed var(--line);padding-top:12px;display:grid;gap:10px}.mk-adm h4{margin:0;font-size:17px}
 .slot-rows{display:grid;gap:8px}.slot-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.slot-row input,.slot-row select{width:auto;min-height:42px;padding:8px 12px}
 .mk-form .slots{flex:1 1 100%}.slot{max-width:420px}
+
+/* swipeable menu: no fade once scrolled to the last tab */
+.nav.at-end{-webkit-mask-image:none!important;mask-image:none!important}
