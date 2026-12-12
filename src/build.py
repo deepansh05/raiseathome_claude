@@ -198,9 +198,12 @@ def testimonials():
         return ""
     cards = ""
     for i, t in enumerate(C.TESTIMONIALS):
-        stars = "&#9733;" * int(t.get("stars", 5)) + '<span class="off">' + "&#9733;" * (5 - int(t.get("stars", 5))) + "</span>"
-        cards += f'''<figure class="tcard" style="--t:{TINTS[i % len(TINTS)]}"><div class="tc-top"><span class="tc-av" aria-hidden="true">{E(t['name'].strip()[:1].upper())}</span><span class="tc-stars" aria-label="{int(t.get('stars', 5))} out of 5 stars">{stars}</span></div>
-<blockquote>&ldquo;{E(t['text'])}&rdquo;</blockquote><figcaption><b>{E(t['name'])}</b><span>{GOOGLE_G} {E(t.get('when') or 'Google review')}</span></figcaption></figure>'''
+        n = int(t.get("stars") or 0)
+        stars = f'<span class="tc-stars" aria-label="{n} out of 5 stars">' + "&#9733;" * n + '<span class="off">' + "&#9733;" * (5 - n) + "</span></span>" if n else ""
+        title = f'<h3 class="tc-title">{E(t["title"])}</h3>' if t.get("title") else ""
+        when = "Google review" + (f" &middot; {E(t['when'])}" if t.get("when") else "")
+        cards += f'''<figure class="tcard" style="--t:{TINTS[i % len(TINTS)]}"><div class="tc-top"><span class="tc-av" aria-hidden="true">{E(t['name'].strip()[:1].upper())}</span>{stars}</div>
+{title}<blockquote>&ldquo;{E(t['text'])}&rdquo;</blockquote><button type="button" class="tc-more" hidden>Read more</button><figcaption><b>{E(t['name'])}</b><span>{GOOGLE_G} {when}</span></figcaption></figure>'''
     return f'''<section class="band testi" aria-labelledby="testi-h"><div class="wrap">
 <div class="testi-head"><div><p class="pill">&#8599; Testimonials</p><h2 class="h2" id="testi-h">Loved by families</h2></div>
 <div class="testi-side"><p>What parents say about Raise at Home, in their own words on Google.</p><div class="testi-ctl"><a class="btn btn-line btn-s" href="{E(C.GOOGLE_REVIEWS_URL)}" target="_blank" rel="noopener">Read all reviews &#8594;</a><button type="button" class="tarr" data-dir="-1" aria-label="Previous reviews">&#8249;</button><button type="button" class="tarr" data-dir="1" aria-label="Next reviews">&#8250;</button></div></div></div>
