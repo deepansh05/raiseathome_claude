@@ -55,7 +55,7 @@ FI_MAIL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="c
 E = html.escape
 import hashlib
 _here = os.path.dirname(os.path.abspath(__file__))
-VER = hashlib.sha1(b"".join(open(os.path.join(_here, f), "rb").read() for f in ("site.css", "site.js", "parent.js", "importer.js", "invoice-template.html", "content.py", "build.py"))).hexdigest()[:8]
+VER = hashlib.sha1(b"".join(open(os.path.join(_here, f), "rb").read() for f in ("site.css", "site.js", "parent.js", "importer.js", "invoice-template.html", "content.py", "packs.py", "build.py"))).hexdigest()[:8]
 
 def upi(label, amt):
     q = urllib.parse.urlencode({"pa": VPA, "pn": PAYEE, "am": f"{amt:.2f}", "cu": "INR",
@@ -237,12 +237,15 @@ def article(a):
 {tips_band()}<section class="band band-soft"><div class="wrap"><h2 class="h2">More from the Parent Corner</h2><div class="arts">{more}</div></div></section>'''
 
 def resources():
-    cards = ""
-    for r in C.RESOURCES:
-        cards += f'''<article class="res" id="{r['slug']}" style="--c:{r['color']}"><div class="res-top"><span class="dot"></span><p class="tagline">{E(r['ages'])} &middot; {E(r['pages'])} &middot; Printable PDF</p></div>
-<h3>{E(r['title'])}</h3><p>{E(r['desc'])}</p><div class="res-btns"><a class="btn btn-main dl-gate" href="resources/{r['slug']}.pdf" data-title="{E(r['title'])}" target="_blank" rel="noopener">Download free PDF</a></div></article>'''
+    def card(r):
+        prog = f'<p class="res-prog">{E(r["program"])}</p>' if r.get("program") else ""
+        return f'''<article class="res" id="{r['slug']}" style="--c:{r['color']}"><div class="res-top"><span class="dot"></span><p class="tagline">{E(r['ages'])} &middot; {E(r['pages'])} &middot; Printable PDF</p></div>
+{prog}<h3>{E(r['title'])}</h3><p>{E(r['desc'])}</p><div class="res-btns"><a class="btn btn-main dl-gate" href="resources/{r['slug']}.pdf" data-title="{E(r['title'])}" target="_blank" rel="noopener">Download free PDF</a></div></article>'''
+    packs = "".join(card(r) for r in C.RESOURCES if r.get("group") == "packs")
+    rest = "".join(card(r) for r in C.RESOURCES if r.get("group") != "packs")
     return f'''<section class="pagehead"><div class="wrap"><h1>Free resources</h1><p class="lead">Printable activities for home, made by Raise at Home teachers. Download any of them free. We'll also send you our weekly parenting tips if you'd like them.</p></div></section>
-<section class="band"><div class="wrap res-grid">{cards}</div></section>{tips_band()}{dl_dialog()}'''
+<section class="band"><div class="wrap"><h2 class="h2">Activity packs for each program</h2><p class="res-intro">Two colourful pages per program: a picture word mat to stick on the fridge, plus creative activities to do together.</p><div class="res-grid">{packs}</div></div></section>
+<section class="band band-soft"><div class="wrap"><h2 class="h2">More printables</h2><div class="res-grid">{rest}</div></div></section>{tips_band()}{dl_dialog()}'''
 
 def dl_dialog():
     ages = "".join(f"<option>{a}</option>" for a in range(3, 16))
