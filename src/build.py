@@ -139,7 +139,7 @@ PROGRAM_TYPES = [
 ]
 PROGRAMS = [(k, n, d, c) for k, n, d, c, _, _ in PROGRAM_TYPES]
 SESSIONS = [
-    ("Expert Child Psychologist Support", "30 min", 1000, "Specialised support for gifted and high-potential children, and for children with diverse learning, developmental and emotional needs."),
+    ("Expert Child Psychologist Support", "30 min", 1000, "Specialised support for gifted and high-potential children, and for children with diverse learning, developmental and emotional needs.\nOur aim is to understand each child’s unique strengths and challenges and provide guidance that supports their overall growth, confidence and well-being."),
     ("Child & Parent Counselling Support", "40 min", 1000, "Because every child deserves to feel heard, understood and supported.\nAt Raise at Home, we provide guidance and counselling support to help children navigate their emotions, build self-confidence, develop positive relationships and overcome everyday challenges."),
 ]
 
