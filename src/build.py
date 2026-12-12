@@ -381,10 +381,10 @@ def about():
 
 PROGRAM_LOOK = {  # panel colour, photo in img/ (None = icon panel until a real photo is added)
     "skills": ("#12707a", "programs/skills.jpg", "An RAH teacher telling a story with a colourful monster puppet while a musician plays guitar", "62% 30%"),
-    "stem": ("#5b3a9b", None, "STEM"),
-    "catchup": ("#24804a", "coro-vocabulary.jpg", "A child smiling while working through an RAH worksheet"),
-    "piano": ("#b8326b", None, "Piano"),
-    "yoga": ("#c9582e", None, "Yoga"),
+    "stem": ("#5b3a9b", "programs/stem.jpg", "STEM: science, technology, engineering and mathematics", "center", "contain"),
+    "catchup": ("#24804a", "programs/catchup.jpg", "A teacher helping a young child read through his schoolbook", "12% 50%"),
+    "piano": ("#b8326b", "programs/piano.jpg", "A child's hand playing the keys of a white piano", "55% 50%"),
+    "yoga": ("#c9582e", "programs/yoga.jpg", "Young children moving and stretching with coloured ribbons in an RAH movement class", "50% 45%"),
 }
 PROGRAM_ICON = {
     "stem": '<ellipse cx="50" cy="50" rx="42" ry="15"/><ellipse cx="50" cy="50" rx="42" ry="15" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="42" ry="15" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="6"/>',
@@ -402,7 +402,7 @@ def programs():
             inner = '<ul class="pt-skills">' + "".join(f'<li id="{sk}" title="{E(sd)}">{E(sn)}</li>' for sk, sn, sd in skills) + '</ul>'
         btn = "Book a demo for skill development" if skills else "Book a demo"
         if photo:
-            pic = f'<figure class="pt-photo"><img src="img/{photo}" alt="{E(alt)}" loading="lazy"{f' style="object-position:{pos[0]}"' if pos else ''}></figure>'
+            pic = f'<figure class="pt-photo{' pt-contain' if pos[1:] == ['contain'] else ''}"><img src="img/{photo}" alt="{E(alt)}" loading="lazy"{f' style="object-position:{pos[0]}"' if pos else ''}></figure>'
         else:
             pic = f'<figure class="pt-photo pt-icon" style="--bg:{bg}"><svg viewBox="0 0 100 100" aria-hidden="true">{PROGRAM_ICON[k]}</svg></figure>'
         return f'''<section class="pt-split{' flip' if i % 2 else ''}" id="{k}" style="--bg:{bg}">{anchors}{pic}
@@ -412,11 +412,11 @@ def programs():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Programs</h1><p class="lead">Hourly or monthly classes, live online from anywhere in the world or at your home. Every program starts with a 1-hour demo class (&#8377;1,000), where we assess your child and suggest a plan.</p></div></section>
 <section class="band"><div class="wrap split prog-intro">
-  <figure class="pic"><img src="img/coro-ribbon-dance.jpg" alt="An RAH teacher leading a ribbon movement activity with young children" width="1400" height="933"></figure>
+  <figure class="pic"><img src="img/coro-vocabulary.jpg" alt="A child smiling while working through an RAH worksheet" width="1400" height="933"></figure>
   <div><h2 class="h2">Learning that feels like play</h2><p>Every class mixes games, stories and hands-on activity sheets, so children build real skills without it feeling like extra school.</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
 </div></section>
-<div class="pt-list">{rows}</div>
-<section class="band band-soft"><p class="wrap small note" style="margin:0">Class fees depend on hours and format. We share a plan and fees after the demo.</p></section>'''
+<div class="pt-list wrap">{rows}</div>
+<div class="wrap"><p class="small note" style="margin:0 0 56px">Class fees depend on hours and format. We share a plan and fees after the demo.</p></div>'''
 
 def counselling():
     help_ = [("Social anxiety", "Fear and nervousness when meeting or talking to others."),
