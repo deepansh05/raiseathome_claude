@@ -80,7 +80,7 @@ def pay_block(label, amt):
 
 NAV = [("index.html", "Home"), ("about.html", "About"), ("programs.html", "Programs"),
        ("counselling.html", "Counselling"), ("books-events.html", "Books & Events"),
-       ("parent-corner.html", "Parent Corner"), ("resources.html", "Free Resources")]
+       ("parent-corner.html", "Parent Corner"), ("resources.html", "Free Resources"), ("careers.html", "Careers")]
 
 def page(fname, title, desc, body, extra_js="", robots=""):
     links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == fname else ""}>{t}</a>' for h, t in NAV)
@@ -105,7 +105,7 @@ def page(fname, title, desc, body, extra_js="", robots=""):
   <div class="foot-brand"><img src="img/logo-white.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Nurturing young minds for a skilful future.</p><p class="foot-blurb">Live online classes for families worldwide, and at-home classes where our teachers are based.</p>{IG_BTN}</div>
   <nav aria-label="Quick links"><h4>Quick links</h4><ul class="foot-list"><li><a href="programs.html">Our programs</a></li><li><a href="about.html">About us</a></li><li><a href="parent-corner.html">Parent Corner</a></li><li><a href="resources.html">Free resources</a></li><li><a href="careers.html">Careers</a></li></ul></nav>
   <div><h4>Talk to us</h4><ul class="foot-list foot-contact"><li><a href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">{FI_WA}<span>Chat on WhatsApp</span></a></li><li><a href="tel:+917983755846">{FI_PHONE}<span>{PHONE}</span></a></li><li><a href="mailto:help@raiseathome.com">{FI_MAIL}<span>help@raiseathome.com</span></a></li></ul></div>
-  <nav aria-label="Policies"><h4>Policies</h4><ul class="foot-list"><li><a href="terms.html">Terms for parents</a></li><li><a href="teacher-terms.html">Terms for teachers</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="refunds.html">Refunds</a></li></ul></nav>
+  <nav aria-label="Policies"><h4>Policies</h4><ul class="foot-list"><li><a href="terms.html">Terms for parents</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="refunds.html">Refunds</a></li></ul></nav>
 </div><div class="wrap copy"><p>&copy; 2026 Raise at Home. All rights reserved.</p></div></footer>
 <div class="chat" id="chat">
 <button class="chat-btn" id="chat-btn" type="button" aria-expanded="false" aria-controls="chat-panel"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" transform="translate(0 2)"/></svg><span>Chat with us</span></button>
@@ -392,7 +392,7 @@ def careers():
   <button class="btn btn-sun" type="submit">Submit application</button>
 </form>
 <div id="career-done" class="form" hidden role="status"><h2 class="h2">Thank you for applying!</h2><p>We have received your application and resume. Our team will contact you on WhatsApp or email if your profile matches an opening.</p></div>
-<aside class="contact"><h3>Teaching with Raise at Home</h3><p>We are looking for teachers for vocabulary, storytelling, creative writing, handwriting, communication, public speaking and homework help, for children aged 3 to 15.</p><p>Read our <a href="teacher-terms.html">terms for teachers</a>.</p><p class="small">Questions? Email <a href="mailto:help@raiseathome.com">help@raiseathome.com</a> or WhatsApp {PHONE}.</p></aside>
+<aside class="contact"><h3>Teaching with Raise at Home</h3><p>We are looking for teachers for vocabulary, storytelling, creative writing, handwriting, communication, public speaking and homework help, for children aged 3 to 15.</p><p><a class="btn btn-line" href="teacher-terms.html">Terms for teachers</a></p><p class="small">Please read these before you apply. Every Raise at Home teacher agrees to them before starting work.</p><p class="small">Questions? Email <a href="mailto:help@raiseathome.com">help@raiseathome.com</a> or WhatsApp {PHONE}.</p></aside>
 </div></section>'''
 
 def policy(title, paras, draft=True):
@@ -459,7 +459,7 @@ def parent_terms():
         if lead: out.append(f"<p>{E(lead)}</p>")
         out.append("<ul class='tlist'>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>")
     return f'''<section class="pagehead"><div class="wrap"><h1>Terms and conditions for parents</h1><p class="small">Last updated 8 December 2026</p></div></section>
-<section class="band"><div class="wrap prose"><p class="lead">{E(C.PARENT_TERMS_INTRO)}</p>{"".join(out)}<p>Teachers follow their own <a href="teacher-terms.html">terms and conditions</a>. Questions? WhatsApp or call {PHONE}.</p></div></section>'''
+<section class="band"><div class="wrap prose"><p class="lead">{E(C.PARENT_TERMS_INTRO)}</p>{"".join(out)}<p>Teachers follow their own terms and conditions. Questions? WhatsApp or call {PHONE}.</p></div></section>'''
 
 def my_classes():
     data = {"programs": [n for _, n, _, _ in PROGRAMS] + ["Counselling"], "wa": wa("Hi RAH, I need help with my child's class schedule."), "waPay": wa("Hi RAH, I have paid my monthly invoice. Sharing the screenshot.")}

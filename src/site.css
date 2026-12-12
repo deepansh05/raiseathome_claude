@@ -248,6 +248,7 @@ label.inline{display:flex!important;align-items:center;gap:10px;font-weight:600}
 @media(max-width:600px){.inv-f{grid-template-columns:1fr}}
 .inv-qr .qr{flex:none;width:180px;margin:0}.inv-qr{justify-content:flex-start}
 /* header fit: site.js adds .icon (login shows only its icon) and then .tight (two-row menu) when items would overlap */
+@media(max-width:1400px){.nav a:not(.btn){padding:10px 6px;font-size:15px}.top-in{gap:10px}.nav-cta{padding:10px 16px}.brand small{display:none}}
 .nav a{flex:none}
 .top.icon .login-link span{display:none}.top.icon .login-link{padding:8px 10px}
 .top.tight .top-in{flex-wrap:wrap;gap:0 12px;min-height:0;padding-top:10px}
