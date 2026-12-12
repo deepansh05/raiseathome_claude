@@ -66,6 +66,11 @@ function rahSend(subject, fields) {
   const cur = document.querySelector('.nav a[aria-current]');
   const nav = document.querySelector('.nav');
   if (cur && nav && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - 16;
+  // fade the right edge only while there are more tabs to swipe to, so the last tab (e.g. Careers) is never faded out
+  if (nav) {
+    const edge = () => nav.classList.toggle('at-end', nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 2);
+    edge(); nav.addEventListener('scroll', edge, { passive: true }); addEventListener('resize', edge);
+  }
   // parent corner slider
   const sl = document.getElementById('slider');
   if (sl) {
