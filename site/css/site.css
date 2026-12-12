@@ -312,3 +312,4 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .ev-photo{margin-top:22px}.ev-video{margin:0 auto;max-width:380px;justify-self:center;width:100%}.ev-video .fvid{aspect-ratio:464/832}.ev-video figcaption{text-align:center;font-size:14px;color:var(--mut);margin-top:10px}
 .ev-photo figcaption{margin-top:8px;color:var(--mut)}
 .ev-cap{margin-top:8px;color:var(--mut)}.ev-split{align-items:start}.ev-split>div:first-child{padding-top:40px}
+.aw-cta{text-align:center;margin-top:26px;padding:0 20px}.aw-cta p{margin:0 0 12px;color:var(--mut)}.aw-cta .row{justify-content:center;gap:12px;flex-wrap:wrap}.ev-host{margin-top:18px}
