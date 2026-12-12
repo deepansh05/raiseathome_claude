@@ -303,7 +303,7 @@ def parent_corner():
   <div class="side-box"><h3>Latest</h3><ul class="latest">{latest}</ul></div>
   <div class="side-box side-g"><h3>Free weekly tips</h3><p>One practical idea every week, on WhatsApp.</p><a class="btn btn-sun" href="{E(TIPS_WA)}" target="_blank" rel="noopener">Join on WhatsApp</a></div>
   <div class="side-box"><h3>Free printables</h3><ul class="reslist">{res}</ul></div>
-  <div class="side-box side-sun"><h3>Want expert help?</h3><p>Live online or at-home classes for ages 3 to 15.</p><a class="btn btn-main" href="book-demo.html">Book a demo class</a></div>
+  <div class="side-box side-sun"><h3>Want expert help?</h3><p>Live online or at-home classes for ages 3 to 16.</p><a class="btn btn-main" href="book-demo.html">Book a demo class</a></div>
 </aside>
 </div></section>'''
 
@@ -326,7 +326,7 @@ def resources():
 <section class="band band-soft"><div class="wrap"><h2 class="h2">More printables</h2><div class="res-grid">{rest}</div></div></section>{tips_band()}{dl_dialog()}'''
 
 def dl_dialog():
-    ages = "".join(f"<option>{a}</option>" for a in range(3, 16))
+    ages = "".join(f"<option>{a}</option>" for a in range(3, 17))
     return f'''<dialog id="dl-dialog" class="dl-dialog" aria-labelledby="dl-h">
 <button class="dl-x" id="dl-x" type="button" aria-label="Close">&times;</button>
 <form id="dl-form" class="form" novalidate>
@@ -353,7 +353,7 @@ def build_pdfs():
         for r in C.RESOURCES:
             htm = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><style>{C.PRINT_CSS}</style></head><body>
 <header><img src="{logo}" alt=""><b>Raise at Home</b><span>raiseathome.com &middot; WhatsApp {PHONE}</span></header>
-{C.RESOURCE_PAGES[r['slug']]()}<footer>Free printable from Raise at Home. Personalised learning at home and online for ages 3 to 15. Book a demo class at raiseathome.com</footer></body></html>'''
+{C.RESOURCE_PAGES[r['slug']]()}<footer>Free printable from Raise at Home. Personalised learning at home and online for ages 3 to 16. Book a demo class at raiseathome.com</footer></body></html>'''
             src = os.path.join(td, r["slug"] + ".html")
             open(src, "w", encoding="utf-8").write(htm)
             subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-pdf-header-footer",
@@ -364,7 +364,7 @@ def about():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>About Raise at Home</h1><p class="lead">A learning company for children everywhere, building the skills textbooks don't teach.</p></div></section>
 <section class="band"><div class="wrap split">
-  <div><h2 class="h2">Who we are</h2><p>Raise at Home (RAH) is a learning company for children aged 3 to 15, working with families around the world. Our trained teachers meet your child live online, or come to your home where we teach in person, to build practical skills: clear speaking, confident writing, creative thinking and good learning habits.</p>
+  <div><h2 class="h2">Who we are</h2><p>Raise at Home (RAH) is a learning company for children aged 3 to 16, working with families around the world. Our trained teachers meet your child live online, or come to your home where we teach in person, to build practical skills: clear speaking, confident writing, creative thinking and good learning habits.</p>
   <p>Alongside our skill development classes, we also run <a href="programs.html#stem">STEM and first principles thinking</a> classes, where children explore science, technology, engineering and maths through hands-on activities and learn to break a problem down to basics; <a href="programs.html#piano">piano classes</a> that take children from their first notes to playing songs they love; and playful <a href="programs.html#yoga">yoga for kids</a> that builds focus, flexibility and calm.</p>
   </div>
   <figure class="pic"><img src="img/coro-child.jpg" alt="A young child holding a ribbon wand during an RAH session" width="1400" height="933" loading="lazy"></figure>
@@ -455,7 +455,7 @@ def books():
 
 def demo():
     opts = "".join(f'<option value="{E(n)}" data-k="{k} {al}">{E(n)}</option>' for k, n, _, _, al, _ in PROGRAM_TYPES)
-    ages = "".join(f"<option>{a}</option>" for a in range(3, 16))
+    ages = "".join(f"<option>{a}</option>" for a in range(3, 17))
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Book a demo class, &#8377;1,000</h1><p class="lead">Tell us a little about your child and where you are. After paying, we call or WhatsApp you within a day to fix a time in your time zone.</p></div></section>
 <section class="band"><div class="wrap demo">
@@ -505,7 +505,7 @@ def careers():
   <button class="btn btn-sun" type="submit">Submit application</button>
 </form>
 <div id="career-done" class="form" hidden role="status"><h2 class="h2">Thank you for applying!</h2><p>We have received your application and resume. Our team will contact you on WhatsApp or email if your profile matches an opening.</p></div>
-<aside class="contact"><h3>Teaching with Raise at Home</h3><p>We are looking for teachers for vocabulary, storytelling, creative writing, handwriting, communication, public speaking and homework help, for children aged 3 to 15.</p><p><a class="btn btn-line" href="teacher-terms.html">Terms for teachers</a></p><p class="small">Please read these before you apply. Every Raise at Home teacher agrees to them before starting work.</p><p class="small">Questions? Email <a href="mailto:help@raiseathome.com">help@raiseathome.com</a> or WhatsApp {PHONE}.</p></aside>
+<aside class="contact"><h3>Teaching with Raise at Home</h3><p>We are looking for teachers for vocabulary, storytelling, creative writing, handwriting, communication, public speaking and homework help, for children aged 3 to 16.</p><p><a class="btn btn-line" href="teacher-terms.html">Terms for teachers</a></p><p class="small">Please read these before you apply. Every Raise at Home teacher agrees to them before starting work.</p><p class="small">Questions? Email <a href="mailto:help@raiseathome.com">help@raiseathome.com</a> or WhatsApp {PHONE}.</p></aside>
 </div></section>'''
 
 def policy(title, paras, draft=True):
@@ -683,7 +683,7 @@ def main():
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "awards"), os.path.join(OUT, "img", "awards"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "reviews"), os.path.join(OUT, "img", "reviews"), dirs_exist_ok=True)
-    d = "Personalised live online and at-home learning for children aged 3 to 15, for families worldwide."
+    d = "Personalised live online and at-home learning for children aged 3 to 16, for families worldwide."
     write("index.html", page("index.html", "Raise at Home: personalised learning for kids, online and at home", d, home()))
     write("about.html", page("about.html", "About | Raise at Home", d, about()))
     write("programs.html", page("programs.html", "Programs | Raise at Home", d, programs()))

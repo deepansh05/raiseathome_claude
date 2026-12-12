@@ -216,7 +216,7 @@ REFUND_TERMS = [
 WA_LINK = "https://wa.me/917983755846"
 FAQ = [
  ("What is Raise at Home?", "about raise home rah what who company do does",
-  "Raise at Home offers live learning for children aged 3 to 15: online for families anywhere in the world, or at home with a teacher. "
+  "Raise at Home offers live learning for children aged 3 to 16: online for families anywhere in the world, or at home with a teacher. "
   "We build the skills school often has no time for: vocabulary, storytelling, creative writing, handwriting, communication, social skills and public speaking, plus homework help. "
   "<a href=\"about.html\">More about us</a>"),
  ("How can you help my child?", "help child kid son daughter shy confidence struggle improve benefit",
@@ -228,7 +228,7 @@ FAQ = [
   "<li><b>Worried about anxiety or attention?</b> Our <a href=\"counselling.html\">counselling sessions</a>.</li></ul>"
   "The plan fits your child's age, pace and goals. <a href=\"programs.html\">See all programs</a>"),
  ("What ages do you teach?", "age ages old year years toddler teen 3 15",
-  "We teach children aged <b>3 to 15</b>. Activities are matched to your child's age and level."),
+  "We teach children aged <b>3 to 16</b>. Activities are matched to your child's age and level."),
  ("Which programs do you offer?", "program programs course courses subject subjects offer vocabulary storytelling writing handwriting communication speaking homework",
   "Vocabulary, Storytelling, Creative Writing, Handwriting, Effective Communication, Social Skills &amp; Public Speaking, and Homework Help. "
   "<a href=\"programs.html\">See the programs</a>"),
