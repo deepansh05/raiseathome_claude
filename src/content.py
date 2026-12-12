@@ -293,3 +293,19 @@ AWARDS = [
     {"name": "IIM Bangalore NSRCEL", "logo": "awards/iimb-nsrcel.png", "url": "https://nsrcel.org/", "note": "Selected for the Women Startup Program by IIM Bangalore NSRCEL"},
     {"name": "Manipal University Jaipur", "logo": "awards/manipal-university-jaipur.png", "url": "https://jaipur.manipal.edu/", "note": "Educational startup award, CEO Conclave by Manipal University Jaipur"},
 ]
+
+# Collaborators and partners strip on the home page (hidden while empty). Logos in photos/partners.
+PARTNERS = [
+    {"name": "Coro", "logo": "partners/coro.png", "note": "Musical storytelling events at Coro"},
+    {"name": "The ParentInc", "logo": "partners/the-parentinc.png", "h": 40, "url": "https://sg.theasianparent.com/10-simple-ways-to-improve-your-childs-handwriting-at-home", "note": "Parenting article with theAsianparent"},
+]
+
+# Articles published with partners (open on the partner's site; no page of our own).
+ARTICLES.append({
+    "slug": "theasianparent-handwriting", "url": "https://sg.theasianparent.com/10-simple-ways-to-improve-your-childs-handwriting-at-home",
+    "title": "10 simple ways to improve your child's handwriting at home",
+    "tag": "Handwriting", "ages": "Featured on theAsianparent", "mins": 0, "date": "",
+    "img": "creative-writing-books.jpg",
+    "summary": "Our collaboration with The ParentInc: practical, playful ways to build neater handwriting at home. Opens on theAsianparent.",
+    "program": "handwriting", "body": "",
+})
