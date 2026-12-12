@@ -309,3 +309,4 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 @media (prefers-reduced-motion:reduce){.aw-track{animation:none}.aw-strip{overflow-x:auto}}
 .aw-rev .aw-track{animation-direction:reverse}.awards+.cta,.aw-rev{margin-top:0}
 .aw-logo{justify-content:flex-start;gap:10px}.aw-img{height:70px;display:flex;align-items:center;justify-content:center}@media (max-width:700px){.aw-img{height:52px}}
+.ev-photo{margin-top:22px}.ev-video{margin:0 auto;max-width:380px;justify-self:center;width:100%}.ev-video .fvid{aspect-ratio:464/832}.ev-video figcaption{text-align:center;font-size:14px;color:var(--mut);margin-top:10px}

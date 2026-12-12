@@ -397,8 +397,10 @@ def books():
 </div></section>
 <section class="band band-soft"><div class="wrap split">
   <div><h2 class="h2">Events</h2><p>Musical storytelling, movement and music workshops, and book fairs, like our Musical Storytelling Time. New events are coming soon.</p>
+  <figure class="pic ev-photo"><img src="img/coro-book-table.jpg" alt="A parent browsing RAH activity books at an event" width="1400" height="933" loading="lazy"></figure>
   </div>
-  <figure class="pic"><img src="img/coro-book-table.jpg" alt="A parent browsing RAH activity books at an event" width="1400" height="933" loading="lazy"></figure>
+  <figure class="ev-video"><video class="fvid" controls preload="none" playsinline poster="media/coro-storytelling-poster.jpg" width="464" height="832"><source src="media/coro-storytelling.mp4" type="video/mp4">Your browser can't play this video.</video>
+  <figcaption>Musical Storytelling at CORO space, Bangalore</figcaption></figure>
 </div></section>'''
 
 def demo():
@@ -609,7 +611,7 @@ def main():
         fh.write("window.RAH_FB=" + json.dumps({"config": FIREBASE, "rules": {"cancels": CANCELS_PER_MONTH, "noticeHours": NOTICE_HOURS}, "slots": SLOTS, "pay": {"vpa": VPA, "payee": PAYEE}, "gst": GST_RATE, "ver": VER}) + ";\n")
         fh.write("window.RAH_FAQ=" + json.dumps([{"q": q, "k": k, "a": a} for q, k, a in C.FAQ], ensure_ascii=False) + ";\n")
     os.makedirs(os.path.join(OUT, "media"))
-    for m in ("founder-intro.mp4", "founder-intro-poster.jpg"):
+    for m in ("founder-intro.mp4", "founder-intro-poster.jpg", "coro-storytelling.mp4", "coro-storytelling-poster.jpg"):
         shutil.copy(os.path.join(ROOT, "media", m), os.path.join(OUT, "media", m))
     Image.open(LOGO_SRC).convert("RGB").resize((192, 192), Image.LANCZOS).save(os.path.join(OUT, "img", "logo.png"), optimize=True)
     # white-on-transparent logo for the dark footer: the green square drops out, the artwork turns white
