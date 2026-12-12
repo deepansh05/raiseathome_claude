@@ -186,7 +186,7 @@ def home():
 
 {pc_teaser()}
 {testimonials()}
-{awards_strip(getattr(C, "PARTNERS", []), "Our collaborators and partners", "aw-rev")}
+{awards_strip(getattr(C, "PARTNERS", []), "Our collaborators and partners", "aw-rev", partner_cta())}
 <section class="cta"><div class="wrap"><h2>Give your child a head start.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
 
 TIPS_WA = wa("Hi RAH, please add me to your weekly parenting tips on WhatsApp.")
@@ -197,7 +197,17 @@ TINTS = ["#ffe8a3", "#ffd1c2", "#c8f0e1", "#d6e0ff", "#ffd6e3", "#e5d8ff", "#dcf
 AWARD_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="9" r="6" fill="#f5a623"/><circle cx="12" cy="9" r="3.6" fill="#ffd36b"/><path d="M8.2 13.6 6.5 21l5.5-2.6 5.5 2.6-1.7-7.4" fill="#0b5d3b"/></svg>'
 
 
-def awards_strip(items=None, title="Recognition and awards", cls=""):
+PARTNER_MSG = ("Hi RAH, we would like to create an event with Raise at Home.\n"
+               "Organisation:\nEvent idea:\nPreferred date and city (or online):\nExpected number of children and age group:")
+
+
+def partner_cta():
+    mail = "mailto:help@raiseathome.com?" + urllib.parse.urlencode({"subject": "Event collaboration with Raise at Home", "body": PARTNER_MSG.replace("Hi RAH, w", "Hi RAH,\n\nW")}, quote_via=urllib.parse.quote)
+    return f'''<div class="aw-cta"><p>Want to host a storytelling session, workshop or book fair with us?</p>
+<div class="row"><a class="btn btn-sun" href="{E(wa(PARTNER_MSG))}" target="_blank" rel="noopener">Create an event with us</a><a class="btn btn-line" href="{E(mail)}">Email us</a></div></div>'''
+
+
+def awards_strip(items=None, title="Recognition and awards", cls="", cta=""):
     items = getattr(C, "AWARDS", []) if items is None else items
     if not items:
         return ""
@@ -216,7 +226,7 @@ def awards_strip(items=None, title="Recognition and awards", cls=""):
     reps = max(2, -(-6 // len(items)))  # enough copies to fill wide screens
     half = row * reps
     return f'''<section class="awards {cls}" aria-label="{title}"><div class="wrap aw-head"><h2>{title}</h2></div>
-<div class="aw-strip"><ul class="aw-track">{half}</ul><ul class="aw-track" aria-hidden="true">{half}</ul></div></section>'''
+<div class="aw-strip"><ul class="aw-track">{half}</ul><ul class="aw-track" aria-hidden="true">{half}</ul></div>{cta}</section>'''
 
 
 def testimonials():
@@ -398,6 +408,7 @@ def books():
 </div></section>
 <section class="band band-soft"><div class="wrap split ev-split">
   <div><h2 class="h2">Events</h2><p>Musical storytelling, movement and music workshops, and book fairs, like our Musical Storytelling Time. New events are coming soon.</p>
+  <p class="ev-host"><b>Partner with us.</b> Schools, venues and brands can host a session with Raise at Home.</p><p><a class="btn btn-sun" href="{E(wa(PARTNER_MSG))}" target="_blank" rel="noopener">Create an event with us</a></p>
   </div>
   <figure class="ev-video"><video class="fvid" controls preload="none" playsinline poster="media/coro-storytelling-poster.jpg" width="464" height="832"><source src="media/coro-storytelling.mp4" type="video/mp4">Your browser can't play this video.</video>
   <figcaption>Musical Storytelling at CORO space, Bangalore</figcaption></figure>
