@@ -204,8 +204,9 @@ def awards_strip(items=None, title="Recognition and awards", cls=""):
     def badge(a):
         if a.get("logo") and not a.get("title"):
             st = f' style="height:{a["h"]}px"' if a.get("h") else ""
-            img = f'<img src="img/{a["logo"]}" alt="{E(a["name"])}" height="70" loading="lazy"{st}>'
+            img = f'<img src="img/{a["logo"]}" alt="{E(a["name"])}" height="70"{st}>'
             if a.get("url"): img = f'<a href="{E(a["url"])}" target="_blank" rel="noopener">{img}</a>'
+            img = f'<span class="aw-img">{img}</span>'
             cap = f'<small>{E(a["note"])}</small>' if a.get("note") else ""
             return f'<li class="aw-logo">{img}{cap}</li>'
         ic = f'<img src="img/{a["logo"]}" alt="" width="34" height="34">' if a.get("logo") else AWARD_ICON
