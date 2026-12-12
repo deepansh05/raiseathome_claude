@@ -202,7 +202,7 @@ def testimonials():
         stars = f'<span class="tc-stars" aria-label="{n} out of 5 stars">' + "&#9733;" * n + '<span class="off">' + "&#9733;" * (5 - n) + "</span></span>" if n else ""
         title = f'<h3 class="tc-title">{E(t["title"])}</h3>' if t.get("title") else ""
         when = "Google review" + (f" &middot; {E(t['when'])}" if t.get("when") else "")
-        cards += f'''<figure class="tcard" style="--t:{TINTS[i % len(TINTS)]}"><div class="tc-top">{f'<img class="tc-av" src="img/{t["photo"]}" alt="" width="52" height="52" loading="lazy">' if t.get("photo") else f'<span class="tc-av" aria-hidden="true">{E(t["name"].strip()[:1].upper())}</span>'}{stars}</div>
+        cards += f'''<figure class="tcard" style="--t:{TINTS[i % len(TINTS)]}"><div class="tc-top">{f'<img class="tc-av" src="img/{t["photo"]}" alt="" width="88" height="88" loading="lazy">' if t.get("photo") else f'<span class="tc-av" aria-hidden="true">{E(t["name"].strip()[:1].upper())}</span>'}{stars}</div>
 {title}<blockquote>&ldquo;{E(t['text'])}&rdquo;</blockquote><button type="button" class="tc-more" hidden>Read more</button><figcaption><b>{E(t['name'])}</b><span>{GOOGLE_G} {when}</span></figcaption></figure>'''
     return f'''<section class="band testi" aria-labelledby="testi-h"><div class="wrap">
 <div class="testi-head"><div><p class="pill">&#8599; Testimonials</p><h2 class="h2" id="testi-h">Loved by families</h2></div>
