@@ -297,6 +297,7 @@ AWARDS = [
 # Collaborators and partners strip on the home page (hidden while empty). Logos in photos/partners.
 PARTNERS = [
     {"name": "Coro", "logo": "partners/coro.png", "note": "Musical storytelling events at Coro"},
+    {"name": "The Project Genie", "logo": "partners/project-genie.png", "note": "The Project Genie"},
     {"name": "The ParentInc", "logo": "partners/the-parentinc.png", "h": 40, "url": "https://sg.theasianparent.com/10-simple-ways-to-improve-your-childs-handwriting-at-home", "note": "Parenting article with theAsianparent"},
 ]
 
