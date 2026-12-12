@@ -286,7 +286,7 @@ def about():
 </div></section>
 <section class="band founder"><div class="wrap founder-in">
   <video class="fvid" controls preload="none" playsinline poster="media/founder-intro-poster.jpg?v=2" width="480" height="854"><source src="media/founder-intro.mp4?v=2" type="video/mp4">Your browser can't play this video.</video>
-  <div><p class="kicker kicker-g">From the founder's desk</p><h2 class="h2">Why we started Raise at Home</h2><p>Hear from our founder about why RAH exists, how we teach, and what we want for every child we work with.</p><p class="small">About 2 minutes</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
+  <div><p class="kicker kicker-g">From the founder's desk</p><h2 class="h2">Raise at Home and its products</h2><p>Hear from our founder about why RAH exists, how we teach, and what we want for every child we work with.</p><p class="small">About 2 minutes</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
 </div></section>
 <section class="band band-soft"><div class="wrap trio">
   <div><h3>Our vision</h3><p>Every child learns in a way that suits them, and grows up confident, curious and in love with learning.</p></div>
