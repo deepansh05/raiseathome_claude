@@ -380,7 +380,7 @@ def about():
 <section class="cta"><div class="wrap"><h2>See how we work with your child.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
 
 PROGRAM_LOOK = {  # panel colour, photo in img/ (None = icon panel until a real photo is added)
-    "skills": ("#12707a", "storytelling-session.jpg", "An RAH teacher leading a storytelling session with young children"),
+    "skills": ("#12707a", "programs/skills.jpg", "An RAH teacher telling a story with a colourful monster puppet while a musician plays guitar", "62% 30%"),
     "stem": ("#5b3a9b", None, "STEM"),
     "catchup": ("#24804a", "coro-vocabulary.jpg", "A child smiling while working through an RAH worksheet"),
     "piano": ("#b8326b", None, "Piano"),
@@ -395,14 +395,14 @@ PROGRAM_ICON = {
 
 def programs():
     def row(i, k, n, d, c, alias, skills):
-        bg, photo, alt = PROGRAM_LOOK[k]
+        bg, photo, alt, *pos = PROGRAM_LOOK[k]
         anchors = "".join(f'<span id="{x}" class="anchor"></span>' for x in alias.split() if x not in {s_[0] for s_ in (skills or [])})
         inner = ""
         if skills:
             inner = '<ul class="pt-skills">' + "".join(f'<li id="{sk}" title="{E(sd)}">{E(sn)}</li>' for sk, sn, sd in skills) + '</ul>'
         btn = "Book a demo for skill development" if skills else "Book a demo"
         if photo:
-            pic = f'<figure class="pt-photo"><img src="img/{photo}" alt="{E(alt)}" loading="lazy"></figure>'
+            pic = f'<figure class="pt-photo"><img src="img/{photo}" alt="{E(alt)}" loading="lazy"{f' style="object-position:{pos[0]}"' if pos else ''}></figure>'
         else:
             pic = f'<figure class="pt-photo pt-icon" style="--bg:{bg}"><svg viewBox="0 0 100 100" aria-hidden="true">{PROGRAM_ICON[k]}</svg></figure>'
         return f'''<section class="pt-split{' flip' if i % 2 else ''}" id="{k}" style="--bg:{bg}">{anchors}{pic}
@@ -678,6 +678,7 @@ def main():
         im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
+    shutil.copytree(os.path.join(PHOTOS, "programs"), os.path.join(OUT, "img", "programs"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "awards"), os.path.join(OUT, "img", "awards"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "reviews"), os.path.join(OUT, "img", "reviews"), dirs_exist_ok=True)
