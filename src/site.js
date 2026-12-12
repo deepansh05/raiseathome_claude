@@ -235,3 +235,50 @@ function rahSend(subject, fields) {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
   }
 }
+
+// Careers: teacher application with resume -> Google Sheet web app (saves the resume to Drive, emails help@raiseathome.com)
+{
+  const form = document.getElementById('career-form');
+  if (form) {
+    const MAX = 5 * 1024 * 1024;
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = form.elements, err = form.querySelector('.err');
+      let ok = true;
+      for (const el of form.querySelectorAll('[required]')) {
+        const bad = el.type === 'file' ? !el.files.length : !el.value.trim() || (el.type === 'email' && !/^\S+@\S+\.\S+$/.test(el.value.trim()));
+        el.classList.toggle('bad', bad); if (bad) ok = false;
+      }
+      const file = f.resume.files[0];
+      err.textContent = 'Please fill in the highlighted fields.';
+      if (file && file.size > MAX) { ok = false; f.resume.classList.add('bad'); err.textContent = 'The resume is larger than 5 MB. Please attach a smaller file (a PDF works best).'; }
+      err.hidden = ok; if (!ok) return;
+      if (f.botcheck.checked) return;
+      const v = n => f[n].value.trim();
+      const fields = {
+        'Name': v('name'), 'Email': v('email'), 'Phone': v('phone'), 'Message': v('message'),
+        'Country': v('country'), 'State': v('state'), 'City': v('city'), 'Locality': v('locality'),
+        'Convenient travel distance': v('travel'), 'Mode of teaching': v('mode'),
+        'Device': /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'mobile' : 'desktop',
+        'Language': navigator.language || '', 'Submitted_from': 'Careers page'
+      };
+      const cfg = window.RAH_FORMS || {}, btn = form.querySelector('[type=submit]');
+      if (!cfg.sheet) {
+        // not connected yet: hand over to the applicant's email app
+        const body = 'Raise at Home received a new message.\n\n' + Object.entries(fields).map(([k, x]) => k + '\n' + (x || '')).join('\n\n') + '\n\n(Please attach your resume to this email.)';
+        location.href = 'mailto:help@raiseathome.com?subject=' + encodeURIComponent('Teacher application: ' + fields.Name) + '&body=' + encodeURIComponent(body);
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Sending...';
+      try {
+        const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
+        await fetch(cfg.sheet, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ kind: 'career', subject: 'Teacher application: ' + fields.Name }, fields, { resume: { name: file.name, type: file.type, data } })) });
+        form.hidden = true; document.getElementById('career-done').hidden = false;
+        document.getElementById('career-done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (x) {
+        btn.disabled = false; btn.textContent = 'Submit application';
+        err.textContent = 'Sorry, that did not go through. Please check your connection and try again, or email your resume to help@raiseathome.com.'; err.hidden = false;
+      }
+    });
+  }
+}

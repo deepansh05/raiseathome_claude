@@ -49,6 +49,9 @@ VIDEO = "https://www.instagram.com/p/DdFrky3TSDR/"
 REEL = "https://www.instagram.com/raiseathome/reel/DdLKm9TTQMu/"
 IG_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
 IG_BTN = f'<a class="btn btn-ig" href="{INSTA}" target="_blank" rel="noopener">{IG_ICON}<span>Follow us on Instagram</span></a>'
+FI_WA = '<svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.5 4.9 2 .9 2.8.9 3.8.8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.8-.5z"/></svg>'
+FI_PHONE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>'
+FI_MAIL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>'
 E = html.escape
 import hashlib
 _here = os.path.dirname(os.path.abspath(__file__))
@@ -99,11 +102,11 @@ def page(fname, title, desc, body, extra_js="", robots=""):
 {body}
 </main>
 <footer class="foot"><div class="wrap foot-in">
-  <div><img src="img/logo.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Nurturing young minds for a skilful future.</p>{IG_BTN}</div>
-  <div><h4>Where we teach</h4><p>Live online for families worldwide<br>At-home classes where our teachers are based</p></div>
-  <div><h4>Talk to us</h4><p><a href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">WhatsApp {PHONE}</a><br><a href="tel:+917983755846">Call {PHONE}</a><br><a href="{INSTA}" target="_blank" rel="noopener">Instagram @raiseathome</a></p></div>
-  <div><h4>Policies</h4><p><a href="terms.html">Terms for parents</a><br><a href="teacher-terms.html">Terms for teachers</a><br><a href="privacy.html">Privacy</a><br><a href="refunds.html">Refunds</a></p></div>
-</div><p class="wrap copy">&copy; 2026 Raise at Home. All rights reserved.</p></footer>
+  <div class="foot-brand"><img src="img/logo-white.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Nurturing young minds for a skilful future.</p><p class="foot-blurb">Live online classes for families worldwide, and at-home classes where our teachers are based.</p>{IG_BTN}</div>
+  <nav aria-label="Quick links"><h4>Quick links</h4><ul class="foot-list"><li><a href="programs.html">Our programs</a></li><li><a href="about.html">About us</a></li><li><a href="parent-corner.html">Parent Corner</a></li><li><a href="resources.html">Free resources</a></li><li><a href="careers.html">Careers</a></li></ul></nav>
+  <div><h4>Talk to us</h4><ul class="foot-list foot-contact"><li><a href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">{FI_WA}<span>Chat on WhatsApp</span></a></li><li><a href="tel:+917983755846">{FI_PHONE}<span>{PHONE}</span></a></li><li><a href="mailto:help@raiseathome.com">{FI_MAIL}<span>help@raiseathome.com</span></a></li></ul></div>
+  <nav aria-label="Policies"><h4>Policies</h4><ul class="foot-list"><li><a href="terms.html">Terms for parents</a></li><li><a href="teacher-terms.html">Terms for teachers</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="refunds.html">Refunds</a></li></ul></nav>
+</div><div class="wrap copy"><p>&copy; 2026 Raise at Home. All rights reserved.</p></div></footer>
 <div class="chat" id="chat">
 <button class="chat-btn" id="chat-btn" type="button" aria-expanded="false" aria-controls="chat-panel"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" transform="translate(0 2)"/></svg><span>Chat with us</span></button>
 <section class="chat-panel" id="chat-panel" role="dialog" aria-label="Chat with us" hidden>
@@ -286,7 +289,7 @@ def about():
 </div></section>
 <section class="band founder"><div class="wrap founder-in">
   <video class="fvid" controls preload="none" playsinline poster="media/founder-intro-poster.jpg?v=2" width="480" height="854"><source src="media/founder-intro.mp4?v=2" type="video/mp4">Your browser can't play this video.</video>
-  <div><p class="kicker kicker-g">From the founder's desk</p><h2 class="h2">Why we started Raise at Home</h2><p>Hear from our founder about why RAH exists, how we teach, and what we want for every child we work with.</p><p class="small">About 2 minutes</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
+  <div><p class="kicker kicker-g">From the founder's desk</p><h2 class="h2">Raise at Home and its products</h2><p>Hear from our founder about why RAH exists, how we teach, and what we want for every child we work with.</p><p class="small">About 2 minutes</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
 </div></section>
 <section class="band band-soft"><div class="wrap trio">
   <div><h3>Our vision</h3><p>Every child learns in a way that suits them, and grows up confident, curious and in love with learning.</p></div>
@@ -365,6 +368,31 @@ def demo():
   <button class="linkbtn" type="button" id="demo-back">Edit details</button>
 </div>
 <aside class="contact"><h3>Prefer to talk first?</h3><p><a href="{E(wa('Hi RAH, I have a question about the demo class.'))}" target="_blank" rel="noopener">WhatsApp {PHONE}</a></p><p><a href="tel:+917983755846">Call {PHONE}</a></p><p>Families worldwide, online and at home</p><p class="small">A paid demo means every slot goes to a family that is ready to start. The fee covers a full 1-hour session and assessment.</p></aside>
+</div></section>'''
+
+def careers():
+    return f'''
+<section class="pagehead"><div class="wrap"><h1>We're hiring teachers!</h1><p class="lead">Join our team. If you love teaching children, apply here and attach your resume. We teach live online for families worldwide, and at home where our teachers are based.</p></div></section>
+<section class="band"><div class="wrap demo">
+<form id="career-form" class="form" novalidate>
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <h2 class="h2">Apply now</h2>
+  <label>Name<input name="name" required autocomplete="name"></label>
+  <div class="two"><label>Phone / WhatsApp<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+  <label>Email<input name="email" type="email" required autocomplete="email"></label></div>
+  <div class="two"><label>Country<input name="country" required autocomplete="country-name" value="India"></label>
+  <label>State<input name="state" required autocomplete="address-level1"></label></div>
+  <div class="two"><label>City<input name="city" required autocomplete="address-level2"></label>
+  <label><span>Locality <span class="opt">(optional)</span></span><input name="locality" placeholder="Area or neighbourhood"></label></div>
+  <div class="two"><label>Mode of teaching<select name="mode" required><option value="">Choose</option><option>Online</option><option>At home (in person)</option><option>Both online and at home</option></select></label>
+  <label>Convenient travel distance<select name="travel" required><option value="">Choose</option><option>Online only, no travel</option><option>Up to 3 km</option><option>Up to 5 km</option><option>Up to 10 km</option><option>Up to 15 km</option><option>More than 15 km</option></select></label></div>
+  <label><span>Message <span class="opt">(subjects you teach, experience, the role you are applying for)</span></span><textarea name="message" rows="4"></textarea></label>
+  <label>Resume <span class="opt">(PDF, Word or image, up to 5 MB)</span><input name="resume" type="file" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"></label>
+  <p class="err" role="alert" hidden>Please fill in the highlighted fields.</p>
+  <button class="btn btn-sun" type="submit">Submit application</button>
+</form>
+<div id="career-done" class="form" hidden role="status"><h2 class="h2">Thank you for applying!</h2><p>We have received your application and resume. Our team will contact you on WhatsApp or email if your profile matches an opening.</p></div>
+<aside class="contact"><h3>Teaching with Raise at Home</h3><p>We are looking for teachers for vocabulary, storytelling, creative writing, handwriting, communication, public speaking and homework help, for children aged 3 to 15.</p><p>Read our <a href="teacher-terms.html">terms for teachers</a>.</p><p class="small">Questions? Email <a href="mailto:help@raiseathome.com">help@raiseathome.com</a> or WhatsApp {PHONE}.</p></aside>
 </div></section>'''
 
 def policy(title, paras, draft=True):
@@ -523,6 +551,12 @@ def main():
     for m in ("founder-intro.mp4", "founder-intro-poster.jpg"):
         shutil.copy(os.path.join(ROOT, "media", m), os.path.join(OUT, "media", m))
     Image.open(LOGO_SRC).convert("RGB").resize((192, 192), Image.LANCZOS).save(os.path.join(OUT, "img", "logo.png"), optimize=True)
+    # white-on-transparent logo for the dark footer: the green square drops out, the artwork turns white
+    lg = Image.open(LOGO_SRC).convert("RGB").resize((192, 192), Image.LANCZOS)
+    bg = lg.getpixel((4, 4)); bl = sum(bg) / 3
+    alpha = lg.convert("L").point(lambda v: 0 if v < bl + 28 else max(0, min(255, int((v - bl - 28) * 255 / max(1, 200 - bl) ))))
+    white = Image.new("RGBA", lg.size, (255, 255, 255, 0)); white.putalpha(alpha)
+    white.save(os.path.join(OUT, "img", "logo-white.png"), optimize=True)
     crops = {"storytelling-session": (0, 0, 968, 630), "creative-writing-books": None, "books-stall": None}
     for n, box in crops.items():
         im = Image.open(os.path.join(PHOTOS, n + ".png")).convert("RGB")
@@ -539,6 +573,7 @@ def main():
     write("counselling.html", page("counselling.html", "Counselling | Raise at Home", d, counselling()))
     write("books-events.html", page("books-events.html", "Books and Events | Raise at Home", d, books()))
     write("book-demo.html", page("book-demo.html", "Book a demo class | Raise at Home", d, demo()))
+    write("careers.html", page("careers.html", "Careers: teach with us | Raise at Home", "Teach with Raise at Home. Apply online with your resume.", careers()))
     write("parent-corner.html", page("parent-corner.html", "Parent Corner | Raise at Home", "Practical parenting ideas from Raise at Home: vocabulary, confidence, handwriting and more.", parent_corner()))
     for a in C.ARTICLES:
         write(f"pc-{a['slug']}.html", page("parent-corner.html", f"{a['title']} | Raise at Home", a["summary"], article(a)))
