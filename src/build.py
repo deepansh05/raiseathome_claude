@@ -168,6 +168,7 @@ def home():
   <figure class="hero-pic"><img src="img/storytelling-session.jpg" alt="An RAH teacher leading a storytelling session with young children seated on cushions" width="968" height="630"></figure>
 </div></section>
 {awards_strip()}
+{numbers_strip()}
 
 <section class="band"><div class="wrap">
   <h2 class="h2">Why parents choose RAH</h2>
@@ -219,6 +220,20 @@ def partner_cta():
     return f'''<div class="aw-cta"><p>Want to host a storytelling session, workshop or book fair with us?</p>
 <div class="row"><a class="btn btn-sun" href="{E(wa(PARTNER_MSG))}" target="_blank" rel="noopener">Create an event with us</a><a class="btn btn-line" href="{E(mail)}">Email us</a></div></div>'''
 
+
+# home page "in numbers" strip. Figures from the user (13 Dec 2026); never invent these.
+NUMBERS = [(102, "", "Children taught"), (8, "", "Countries"), (5, "", "Programs"), (16, "3&ndash;", "Ages")]
+FAMILY_PLACES = "India, UAE (Dubai and Abu Dhabi), Qatar, the UK, Hungary, the USA, Canada and Australia"
+
+def numbers_strip():
+    # a number with a prefix (the age range) stays still; the others count up
+    def big(n, pre):
+        return pre + str(n) if pre else f'<span data-count="{n}">{n}</span>'
+    cells = "".join(f'<div class="num"><p class="num-big">{big(n, pre)}</p><span class="num-line"></span><p class="num-lbl">{lbl}</p></div>'
+                    for n, pre, lbl in NUMBERS)
+    return f'''<section class="numbers"><div class="wrap"><p class="num-kick">Families who trust us, around the world</p>
+<h2 class="num-h">Raise at Home in numbers</h2><div class="num-grid">{cells}</div>
+<p class="num-places">Families in {FAMILY_PLACES}.</p></div></section>'''
 
 def awards_strip(items=None, title="Recognition and awards", cls="", cta=""):
     items = getattr(C, "AWARDS", []) if items is None else items

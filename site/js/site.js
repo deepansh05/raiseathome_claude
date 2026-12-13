@@ -345,3 +345,22 @@ function rahSend(subject, fields) {
     drift();
   }
 }
+
+// home: numbers count up from 0 when the strip scrolls into view
+{
+  const strip = document.querySelector('.numbers');
+  if (strip) {
+    const els = [...strip.querySelectorAll('[data-count]')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
+    const run = () => { strip.classList.add('in'); if (still) return;
+      const t0 = performance.now(), dur = 1800;
+      const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        els.forEach(el => { el.textContent = Math.round(+el.dataset.count * e).toLocaleString('en-IN'); });
+        if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step); };
+    if (still) run();
+    else { els.forEach(el => el.textContent = '0');
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); run(); } }, { threshold: .35 });
+      io.observe(strip); }
+  }
+}
