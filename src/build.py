@@ -195,7 +195,7 @@ def home():
 <section class="hero"><div class="wrap hero-in">
   <div class="hero-txt">
     <p class="kicker">Live online and at-home learning for kids</p>
-    <h1>Skilling the next generation</h1>
+    <h1>Skilling the Next Generation of Innovators</h1>
     <p class="lead"><strong>Every Child Is Unique. So Is Their Learning Journey.</strong><br>Personalised Home &amp; Online Classes Tailored to Your Child's Needs.</p>
     <div class="row"><a class="btn btn-sun" href="book-demo.html">Book a demo class</a><a class="btn btn-ghost" href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
   </div>
