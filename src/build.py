@@ -222,7 +222,8 @@ def partner_cta():
 
 
 # home page "in numbers" strip. Figures from the user (13 Dec 2026); never invent these.
-NUMBERS = [(2004, "", "Children taught"), (12010, "", "Classes delivered"), (65, "", "Teachers"), (12, "", "Counsellors"), (8, "", "Countries")]
+NUMBERS = [(2004, "", "Children taught"), (12010, "", "Classes delivered"), (65, "", "Educators"), (12, "", "Counsellors"), (8, "", "Countries")]
+INDIA_CITIES = ["Bengaluru", "Hyderabad", "Goa (Panaji)", "Navi Mumbai", "Ahmedabad", "Kota", "Chandigarh", "Dehradun", "Kolkata"]  # from the user's map, 13 Dec
 FAMILY_PLACES = "India, UAE (Dubai and Abu Dhabi), Qatar, the UK, Hungary, the USA, Canada and Australia"
 
 def numbers_strip():
@@ -232,8 +233,9 @@ def numbers_strip():
     cells = "".join(f'<div class="num"><p class="num-big">{big(n, pre)}</p><span class="num-line"></span><p class="num-lbl">{lbl}</p></div>'
                     for n, pre, lbl in NUMBERS)
     return f'''<section class="numbers"><div class="wrap"><p class="num-kick">Families who trust us, around the world</p>
-<h2 class="num-h">Raise at Home in numbers</h2><div class="num-grid">{cells}</div>
-<p class="num-places">Families in {FAMILY_PLACES}.</p></div></section>'''
+<h2 class="num-h">Impact created</h2><div class="num-grid">{cells}</div>
+<p class="num-places">Families in {FAMILY_PLACES}.</p>
+<div class="num-cities"><p class="num-lbl">Cities we cater to in India</p><ul>{"".join(f'<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>{c}</li>' for c in INDIA_CITIES)}</ul></div></div></section>'''
 
 def awards_strip(items=None, title="Recognition and awards", cls="", cta=""):
     items = getattr(C, "AWARDS", []) if items is None else items
