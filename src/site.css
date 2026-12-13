@@ -455,3 +455,10 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .art-feat{outline:3px solid #ffc83d;outline-offset:-3px}
 @media(prefers-reduced-motion:reduce){.feat-badge{animation:none}}
 @keyframes featshine{to{background-position:-200% 0}}
+
+.book-pick{display:grid;gap:8px;margin:10px 0 16px}
+.book-pick label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:2px solid #e3e3e3;border-radius:14px;cursor:pointer;font-size:15px;transition:border-color .2s,background .2s}
+.book-pick label:has(input:checked){border-color:#0b6b45;background:#eef7f2}
+.book-pick input{width:18px;height:18px;min-height:0;padding:0;margin:2px 0 0;accent-color:#0b6b45;flex:none}
+.book-pick b{color:#0b6b45;margin-right:6px}
+#book-buy:disabled{opacity:.5;cursor:not-allowed}

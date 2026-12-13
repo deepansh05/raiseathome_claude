@@ -434,6 +434,19 @@ function rahSend(subject, fields) {
   const form = document.getElementById('book-form');
   if (!form) return;
   const wrap = document.getElementById('book-order-wrap'), pay = document.getElementById('book-pay');
+  const boxes = [...document.querySelectorAll('#book-pick input')], price = document.getElementById('book-price');
+  let lv = [], amt = 2400;
+  function calc() {
+    lv = boxes.filter(b => b.checked).map(b => +b.value);
+    amt = lv.length === 5 ? 2400 : lv.length * 500;
+    price.querySelector('s').hidden = lv.length !== 5;
+    price.querySelector('.bp-amt').textContent = lv.length ? '\u20B9' + amt.toLocaleString('en-IN') : 'Pick at least one level';
+    price.querySelector('.bp-note').textContent = lv.length === 5 ? 'Full set, free shipping in India' : lv.length ? lv.length + (lv.length > 1 ? ' books' : ' book') + ' at \u20B9500 each, free shipping in India' : '';
+    document.getElementById('book-buy').disabled = !lv.length;
+  }
+  boxes.forEach(b => b.addEventListener('change', () => { calc(); if (!pay.hidden || !form.hidden) { pay.hidden = true; form.hidden = false; } }));
+  calc();
+  const what = () => lv.length === 5 ? 'Full set of 5 levels' : 'Level ' + lv.join(', ');
   document.getElementById('book-buy').addEventListener('click', () => {
     wrap.hidden = false; form.hidden = false; pay.hidden = true;
     form.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -454,16 +467,18 @@ function rahSend(subject, fields) {
     const addr = [v('address'), v('address2'), v('city'), v('state') + ' ' + v('pin'), v('country')].filter(Boolean).join(', ');
     if (!form.elements.botcheck.checked) {
       rahSend('New book order: ' + name, {
-        'Lead type': 'Book order (Creative Writing Books, set of 5, Rs 2,400)',
+        'Lead type': 'Book order', 'Books': 'Creative Writing: ' + what(), 'Amount': 'Rs ' + amt.toLocaleString('en-IN'),
         'Name': name, 'Email': v('email'), 'Phone': v('phone'),
         'Address': v('address'), 'Apartment, suite': v('address2') || '-',
         'City': v('city'), 'State': v('state'), 'PIN code': v('pin'), 'Country': v('country'),
         'Note': v('note') || '-', 'Payment': 'Pending: customer was shown the UPI payment step'
       });
     }
-    const lines = ['Hi RAH, I have paid Rs 2,400 for the Creative Writing Books set of 5.', 'Name: ' + name, 'Phone: ' + v('phone'), 'Email: ' + v('email'), 'Ship to: ' + addr, v('note') ? 'Note: ' + v('note') : '', 'Payment screenshot attached.'].filter(Boolean);
-    const wa = document.getElementById('book-wa');
-    wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n'));
+    const lines = ['Hi RAH, I have paid Rs ' + amt.toLocaleString('en-IN') + ' for Creative Writing books: ' + what() + '.', 'Name: ' + name, 'Phone: ' + v('phone'), 'Email: ' + v('email'), 'Ship to: ' + addr, v('note') ? 'Note: ' + v('note') : '', 'Payment screenshot attached.'].filter(Boolean);
+    document.querySelectorAll('.book-payopt').forEach(o => { o.hidden = +o.dataset.amt !== amt; });
+    document.getElementById('book-amt').textContent = '\u20B9' + amt.toLocaleString('en-IN');
+    document.getElementById('book-what').textContent = lv.length === 5 ? 'the full set' : (lv.length > 1 ? 'Levels ' : 'Level ') + lv.join(', ');
+    document.querySelectorAll('.book-wa').forEach(wa => { wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n')); });
     form.hidden = true; pay.hidden = false;
     pay.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });

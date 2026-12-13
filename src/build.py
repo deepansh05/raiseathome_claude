@@ -489,13 +489,16 @@ def counselling():
 <p>Pay by UPI, then send us the screenshot on WhatsApp. We reply within a day to fix a time.</p>
 <div class="sessions">{ss}</div></div></section>'''
 
+BOOK_LEVELS = [(1, "Creative Writing"), (2, "Creative Writing &amp; Storytelling"), (3, "Creative Writing &amp; Effective Communication"),
+               (4, "Creative Writing &amp; Public Speaking Skills"), (5, "Creative Writing &amp; Vocabulary Skills Development")]
+
 BOOK_PICS = [
     ("All five levels of the RAH Creative Writing books"),
-    ("Level 1 Creative Writing book, ages 5 to 7"),
-    ("Level 2 Creative Writing and Storytelling book, ages 7 to 9"),
-    ("Level 3 Creative Writing and Effective Communication book, ages 9 to 11"),
-    ("Level 4 Creative Writing and Public Speaking Skills book, ages 11 to 13"),
-    ("Level 5 Creative Writing and Vocabulary Skills Development book, ages 13 to 15"),
+    ("Level 1 Creative Writing book"),
+    ("Level 2 Creative Writing and Storytelling book"),
+    ("Level 3 Creative Writing and Effective Communication book"),
+    ("Level 4 Creative Writing and Public Speaking Skills book"),
+    ("Level 5 Creative Writing and Vocabulary Skills Development book"),
     ("Inside page: Poetry reading skills, the poem Try Again"),
     ("Inside page: Summer word mat with a sentence-writing activity"),
     ("Inside pages: picture-based writing activities"),
@@ -521,17 +524,18 @@ def books():
 <section class="pagehead"><div class="wrap"><h1>Books &amp; Events</h1><p class="lead">Activity books that build writing and speaking skills, and events where stories come alive.</p></div></section>
 <section class="band"><div class="wrap split book-split">
   <div class="book-look">{book_viewer()}</div>
-  <div><h2 class="h2">Creative Writing Books, set of 5</h2>
-  <p>Fun, easy activities that spark creativity and build strong writing skills. The set has 5 levels, one book each:</p>
-  <ul class="book-levels"><li><b>Level 1</b> Creative Writing, ages 5 to 7</li><li><b>Level 2</b> Creative Writing &amp; Storytelling, ages 7 to 9</li><li><b>Level 3</b> Creative Writing &amp; Effective Communication, ages 9 to 11</li><li><b>Level 4</b> Creative Writing &amp; Public Speaking Skills, ages 11 to 13</li><li><b>Level 5</b> Creative Writing &amp; Vocabulary Skills Development, ages 13 to 15</li></ul>
-  <p class="price"><s>&#8377;2,500</s> &#8377;2,400 <span class="small">Free shipping in India</span></p>
+  <div><h2 class="h2">Creative Writing Books</h2>
+  <p>Fun, easy activities that spark creativity and build strong writing skills. There are 5 levels, one book each.</p>
+  <p class="small">Pick the full set, or any level or combination of levels at &#8377;500 each.</p>
+  <div class="book-pick" id="book-pick">{"".join(f'<label><input type="checkbox" name="lv" value="{n}" checked><span><b>Level {n}</b> {t}</span></label>' for n, t in BOOK_LEVELS)}</div>
+  <p class="price" id="book-price"><s>&#8377;2,500</s> <span class="bp-amt">&#8377;2,400</span> <span class="small bp-note">Full set, free shipping in India</span></p>
   <p><button type="button" class="btn btn-sun" id="book-buy">Buy now</button> <a class="linkbtn" href="#book-look">Look inside the books</a></p>
   </div>
 </div>
 <div class="wrap" id="book-order-wrap" hidden><div class="demo">
 <form id="book-form" class="form" novalidate>
   <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-  <ol class="formsteps"><li class="on">Shipping details</li><li>Pay &#8377;2,400</li><li>Send screenshot</li></ol>
+  <ol class="formsteps"><li class="on">Shipping details</li><li>Pay</li><li>Send screenshot</li></ol>
   <h2 class="h2">Where should we send the books?</h2>
   <label>Email<input name="email" type="email" required autocomplete="email"></label>
   <div class="two"><label>First name<input name="first" required autocomplete="given-name"></label><label>Last name<input name="last" required autocomplete="family-name"></label></div>
@@ -546,10 +550,10 @@ def books():
   <button class="btn btn-sun" type="submit">Continue to payment</button>
 </form>
 <div id="book-pay" class="form" hidden>
-  <ol class="formsteps"><li class="done">Shipping details</li><li class="on">Pay &#8377;2,400</li><li>Send screenshot</li></ol>
-  <h2 class="h2">Pay &#8377;2,400 for the books</h2>
+  <ol class="formsteps"><li class="done">Shipping details</li><li class="on">Pay</li><li>Send screenshot</li></ol>
+  <h2 class="h2">Pay <span id="book-amt">&#8377;2,400</span> for <span id="book-what">the full set</span></h2>
   <p class="small">We have received your shipping details. Pay by UPI, then send us the payment screenshot on WhatsApp. We ship within 3 to 5 working days.</p>
-  {pay_block("Creative Writing Books set of 5", 2400).replace('class="btn btn-line"', 'class="btn btn-line" id="book-wa"')}
+  {"".join(f'<div class="book-payopt" data-amt="{a}"{"" if a == 2400 else " hidden"}>' + pay_block("Creative Writing Books", a).replace('class="btn btn-line"', 'class="btn btn-line book-wa"') + '</div>' for a in (500, 1000, 1500, 2000, 2400))}
   <button class="linkbtn" type="button" id="book-back">Edit details</button>
 </div>
 </div></div>
