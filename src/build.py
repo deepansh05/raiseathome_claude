@@ -329,7 +329,7 @@ def art_href(a):
 
 def pc_teaser():
     cards = "".join(art_card(a) for a in C.ARTICLES[:3])
-    return f'''<section class="band"><div class="wrap"><div class="head-row"><h2 class="h2">From the Parent Corner</h2><a href="parent-corner.html" class="more">All articles</a></div>
+    return f'''<section class="band pc-teaser"><div class="wrap"><div class="head-row"><h2 class="h2">From the Parent Corner</h2><a href="parent-corner.html" class="more">All articles</a></div>
 <div class="arts">{cards}</div>
 <p class="res-cta">Free printables for home: <a href="resources.html">vocabulary games, a confidence plan and handwriting sheets</a>.</p></div></section>'''
 
