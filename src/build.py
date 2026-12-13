@@ -311,7 +311,7 @@ def feat(a, short=False):
 
 
 def art_card(a):
-    return f'''<a class="art{" art-feat" if a.get("feature") else ""}" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div>{feat(a)}<p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>'''
+    return f'''<a class="art{" art-feat" if a.get("feature") else ""}" {art_href(a)}><img src="img/{a['img']}" alt=""{' class="fit-contain"' if a.get("fit") else ""} loading="lazy"><div>{feat(a)}<p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>'''
 
 def tips_band():
     return f'''<section class="tipsband"><div class="wrap tipsband-in"><div><h2 class="h2">Free weekly parenting tips</h2><p>One practical idea every week, on WhatsApp. Games, reading ideas and confidence boosters. Leave any time.</p></div>
@@ -341,7 +341,7 @@ def parent_corner():
     for a in arts:
         if a["tag"] not in tags: tags.append(a["tag"])
     tabs = '<button type="button" class="ctab on" data-tag="all">All</button>' + "".join(f'<button type="button" class="ctab" data-tag="{E(t)}">{E(t)}</button>' for t in tags)
-    cards = "".join(f'''<a class="art{" art-feat" if a.get("feature") else ""}" data-tag="{E(a['tag'])}" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div>{feat(a)}<p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>''' for a in arts)
+    cards = "".join(f'''<a class="art{" art-feat" if a.get("feature") else ""}" data-tag="{E(a['tag'])}" {art_href(a)}><img src="img/{a['img']}" alt=""{' class="fit-contain"' if a.get("fit") else ""} loading="lazy"><div>{feat(a)}<p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>''' for a in arts)
     latest = "".join(f'''<li><a {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><span><b>{E(a['title'])}</b><small>{E(a['tag'])}{" &middot; Featured" if a.get("feature") else ""}</small></span></a></li>''' for a in arts[:4])
     res = "".join(f'<li><a href="resources.html#{r["slug"]}">{E(r["title"])}</a></li>' for r in C.RESOURCES)
     return f'''<section class="mag-head"><div class="wrap"><p class="tagline">From the Raise at Home team</p><h1>Parent Corner</h1><p class="lead">Simple, practical ideas to help your child learn, speak and grow at home.</p></div></section>

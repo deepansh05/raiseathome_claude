@@ -473,3 +473,4 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .book-pick{margin:0 0 16px 18px}
 .pc-teaser{padding-bottom:12px}.pc-teaser+.band.testi{padding-top:32px}
 .fit-contain{object-fit:contain!important;background:#fdf1e1}
+.post-img.fit-contain{aspect-ratio:auto;background:none}
