@@ -168,9 +168,9 @@ def home():
 <section class="band"><div class="wrap">
   <h2 class="h2">Why parents choose RAH</h2>
   <div class="why">
-    <div>{icon("plan")}<h3>One child, one plan</h3><p>We assess your child first, then build lessons around their pace and goals.</p></div>
-    <div>{icon("home")}<h3>Trained teachers, wherever you are</h3><p>Live online classes for families around the world, or at your home.</p></div>
-    <div>{icon("spark")}<h3>Skills textbooks miss</h3><p>Communication, creativity and confidence, alongside schoolwork.</p></div>
+    <div>{icon("plan")}<h3>Tailored Program for Every Child</h3><p>We assess your child first, then build a program around their pace, needs and goals.</p></div>
+    <div>{icon("home")}<h3>Highly Qualified and Trained Teacher for Every Child</h3><p>Every child learns with a qualified, trained teacher, live online anywhere in the world or at your home.</p></div>
+    <div>{icon("spark")}<h3>After-School Skills Your Child Needs</h3><p>Communication, creativity, STEM, music and confidence: the skills school doesn't always teach.</p></div>
   </div>
 </div></section>
 
