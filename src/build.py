@@ -524,7 +524,7 @@ def books():
 <section class="pagehead"><div class="wrap"><h1>Books &amp; Events</h1><p class="lead">Activity books that build writing and speaking skills, and events where stories come alive.</p></div></section>
 <section class="band"><div class="wrap split book-split">
   <div class="book-look">{book_viewer()}</div>
-  <div><h2 class="h2">Creative Writing Books</h2>
+  <div><h2 class="h2">Skill Development Books</h2>
   <p>Fun, easy activities that spark creativity and build strong writing skills. There are 5 levels, one book each.</p>
   <div class="book-opts">
   <label class="bo bo-set"><input type="radio" name="bmode" value="set" checked><span><b>Full set of 5 books</b><small>One book for each of the 5 levels</small></span><em><s>&#8377;2,500</s> &#8377;2,400</em></label>
