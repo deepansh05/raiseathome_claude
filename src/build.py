@@ -222,13 +222,13 @@ def partner_cta():
 
 
 # home page "in numbers" strip. Figures from the user (13 Dec 2026); never invent these.
-NUMBERS = [(102, "", "Children taught"), (8, "", "Countries"), (5, "", "Programs"), (16, "3&ndash;", "Ages")]
+NUMBERS = [(2004, "", "Children taught"), (12010, "", "Classes delivered"), (65, "", "Teachers"), (12, "", "Counsellors"), (8, "", "Countries")]
 FAMILY_PLACES = "India, UAE (Dubai and Abu Dhabi), Qatar, the UK, Hungary, the USA, Canada and Australia"
 
 def numbers_strip():
     # a number with a prefix (the age range) stays still; the others count up
     def big(n, pre):
-        return pre + str(n) if pre else f'<span data-count="{n}">{n}</span>'
+        return pre + str(n) if pre else f'<span data-count="{n}">{n:,}</span>'
     cells = "".join(f'<div class="num"><p class="num-big">{big(n, pre)}</p><span class="num-line"></span><p class="num-lbl">{lbl}</p></div>'
                     for n, pre, lbl in NUMBERS)
     return f'''<section class="numbers"><div class="wrap"><p class="num-kick">Families who trust us, around the world</p>

@@ -388,11 +388,11 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .numbers{background:#0f2a1f;color:#fff;padding:72px 0 64px}
 .num-kick{margin:0 0 10px;font:600 15px 'Nunito Sans',sans-serif;opacity:.75}
 .num-h{margin:0 0 48px;font:900 clamp(34px,5.4vw,64px)/1.05 Nunito,sans-serif;color:#fff;letter-spacing:-.01em}
-.num-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
-.num-big{margin:0;font:900 clamp(48px,6.4vw,86px)/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.num-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px}
+.num-big{margin:0;font:900 clamp(36px,4.3vw,62px)/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
 .num-line{display:block;height:2px;margin:22px 0 14px;background:rgba(255,255,255,.22);position:relative;overflow:hidden}
 .num-line::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:var(--sun);transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
 .numbers.in .num-line::after{width:28%}
 .num-lbl{margin:0;font:800 16px Nunito,sans-serif;opacity:.85}
 .num-places{margin:36px 0 0;font-size:15px;opacity:.75}
-@media(max-width:820px){.num-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 22px}.numbers{padding:52px 0 46px}.num-h{margin-bottom:34px}}
+@media(max-width:820px){.num-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.num:last-child{grid-column:1/-1}.num-grid{gap:34px 22px}.numbers{padding:52px 0 46px}.num-h{margin-bottom:34px}}
