@@ -428,7 +428,7 @@ def programs():
         inner = ""
         if skills:
             inner = '<p class="best-badge">' + STAR + 'Most loved: Handwriting &amp; Storytelling</p><ul class="pt-skills">' + "".join(
-                f'<li id="{sk}" title="{E(sd)}"{" class=\"best\"" if sk in BESTSELLERS else ""}>{STAR + E(sn) + "<b>Bestseller</b>" if sk in BESTSELLERS else E(sn)}</li>' for sk, sn, sd in skills) + '</ul><p class="pt-note">Emotional health and well-being can be tailored into any of our skill development classes.</p>'
+                f'<li id="{sk}" title="{E(sd)}"{" class=\"best\"" if sk in BESTSELLERS else ""}>{STAR + E(sn) + "<b>Bestseller</b>" if sk in BESTSELLERS else E(sn)}</li>' for sk, sn, sd in skills) + '</ul>'
         btn = "Book a demo for skill development" if skills else "Book a demo"
         if photo:
             pic = f'<figure class="pt-photo{' pt-contain' if pos[1:] == ['contain'] else ''}"><img src="img/{photo}" alt="{E(alt)}" loading="lazy"{f' style="object-position:{pos[0]}"' if pos else ''}></figure>'
