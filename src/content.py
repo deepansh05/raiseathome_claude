@@ -41,7 +41,7 @@ ARTICLES = [
  "slug": "helping-your-child-with-stage-fear",
  "title": "Helping your child with stage fear: a gentle 5-step approach",
  "tag": "Confidence", "ages": "Ages 4 to 15", "mins": 4, "date": "8 December 2026",
- "img": "storytelling-session.jpg",
+ "img": "stagefear-reader.jpg", "fit": "contain",
  "summary": "Freezing up in front of the class is common. Here is how to build courage step by step at home.",
  "program": "public-speaking",
  "body": """
