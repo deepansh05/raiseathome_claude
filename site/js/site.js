@@ -435,16 +435,22 @@ function rahSend(subject, fields) {
   if (!form) return;
   const wrap = document.getElementById('book-order-wrap'), pay = document.getElementById('book-pay');
   const boxes = [...document.querySelectorAll('#book-pick input')], price = document.getElementById('book-price');
-  let lv = [], amt = 2400;
+  const modes = [...document.querySelectorAll('input[name=bmode]')], pick = document.getElementById('book-pick');
+  let lv = [1, 2, 3, 4, 5], amt = 2400;
   function calc() {
-    lv = boxes.filter(b => b.checked).map(b => +b.value);
-    amt = lv.length === 5 ? 2400 : lv.length * 500;
-    price.querySelector('s').hidden = lv.length !== 5;
-    price.querySelector('.bp-amt').textContent = lv.length ? '\u20B9' + amt.toLocaleString('en-IN') : 'Pick at least one level';
-    price.querySelector('.bp-note').textContent = lv.length === 5 ? 'Full set, free shipping in India' : lv.length ? lv.length + (lv.length > 1 ? ' books' : ' book') + ' at \u20B9500 each, free shipping in India' : '';
+    const set = modes[0].checked;
+    pick.hidden = set;
+    lv = set ? [1, 2, 3, 4, 5] : boxes.filter(b => b.checked).map(b => +b.value);
+    if (!set && lv.length === 5) { modes[0].checked = true; boxes.forEach(b => { b.checked = false; }); return calc(); }
+    amt = set ? 2400 : lv.length * 500;
+    price.querySelector('s').hidden = !set;
+    price.querySelector('.bp-amt').textContent = lv.length ? '\u20B9' + amt.toLocaleString('en-IN') : 'Tick the levels you want';
+    price.querySelector('.bp-note').textContent = set ? 'Full set, free shipping in India' : lv.length ? lv.length + (lv.length > 1 ? ' books' : ' book') + ' at \u20B9500 each, free shipping in India' : '';
     document.getElementById('book-buy').disabled = !lv.length;
   }
-  boxes.forEach(b => b.addEventListener('change', () => { calc(); if (!pay.hidden || !form.hidden) { pay.hidden = true; form.hidden = false; } }));
+  const reset = () => { calc(); if (!wrap.hidden) { pay.hidden = true; form.hidden = false; } };
+  boxes.forEach(b => b.addEventListener('change', reset));
+  modes.forEach(m => m.addEventListener('change', reset));
   calc();
   const what = () => lv.length === 5 ? 'Full set of 5 levels' : 'Level ' + lv.join(', ');
   document.getElementById('book-buy').addEventListener('click', () => {

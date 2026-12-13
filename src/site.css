@@ -462,3 +462,12 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .book-pick input{width:18px;height:18px;min-height:0;padding:0;margin:2px 0 0;accent-color:#0b6b45;flex:none}
 .book-pick b{color:#0b6b45;margin-right:6px}
 #book-buy:disabled{opacity:.5;cursor:not-allowed}
+
+.book-opts{display:grid;gap:10px;margin:14px 0 10px}
+.bo{display:flex;align-items:center;gap:12px;padding:14px 16px;border:2px solid #e3e3e3;border-radius:16px;cursor:pointer;transition:border-color .2s,background .2s}
+.bo:has(input:checked){border-color:#0b6b45;background:#eef7f2}
+.bo input{width:20px;height:20px;min-height:0;padding:0;margin:0;accent-color:#0b6b45;flex:none}
+.bo span{flex:1;display:grid;gap:2px}.bo b{font-size:16px}.bo small{color:var(--mut);font-weight:400;font-size:13.5px}
+.bo em{font-style:normal;font-weight:800;color:#0b6b45;white-space:nowrap}.bo em s{color:var(--mut);font-weight:400;margin-right:4px}
+.bo-set{position:relative}.bo-set::after{content:"Best value";position:absolute;top:-10px;right:14px;background:#ffc83d;color:#1a1300;font-size:11px;font-weight:800;padding:2px 9px;border-radius:10px}
+.book-pick{margin:0 0 16px 18px}

@@ -526,8 +526,11 @@ def books():
   <div class="book-look">{book_viewer()}</div>
   <div><h2 class="h2">Creative Writing Books</h2>
   <p>Fun, easy activities that spark creativity and build strong writing skills. There are 5 levels, one book each.</p>
-  <p class="small">Pick the full set, or any level or combination of levels at &#8377;500 each.</p>
-  <div class="book-pick" id="book-pick">{"".join(f'<label><input type="checkbox" name="lv" value="{n}" checked><span><b>Level {n}</b> {t}</span></label>' for n, t in BOOK_LEVELS)}</div>
+  <div class="book-opts">
+  <label class="bo bo-set"><input type="radio" name="bmode" value="set" checked><span><b>Full set of 5 books</b><small>One book for each of the 5 levels</small></span><em><s>&#8377;2,500</s> &#8377;2,400</em></label>
+  <label class="bo"><input type="radio" name="bmode" value="custom"><span><b>Choose your own levels</b><small>Any one level or a combination, &#8377;500 per book</small></span><em>&#8377;500 each</em></label>
+  </div>
+  <div class="book-pick" id="book-pick" hidden>{"".join(f'<label><input type="checkbox" name="lv" value="{n}"><span><b>Level {n}</b> {t}</span></label>' for n, t in BOOK_LEVELS)}</div>
   <p class="price" id="book-price"><s>&#8377;2,500</s> <span class="bp-amt">&#8377;2,400</span> <span class="small bp-note">Full set, free shipping in India</span></p>
   <p><button type="button" class="btn btn-sun" id="book-buy">Buy now</button> <a class="linkbtn" href="#book-look">Look inside the books</a></p>
   </div>
