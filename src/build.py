@@ -188,13 +188,14 @@ def hero_gallery():
 
 
 def home():
-    best = f'<span class="best-badge best-sm">{STAR}Bestsellers: Handwriting &amp; Storytelling</span>'
-    cards = "".join(f'<a class="prog{" has-best" if k == "skills" else ""}" href="programs.html#{k}" style="--c:{c}"><span class="dot"></span><h3>{E(n)}</h3><p>{E(d)}</p>{best if k == "skills" else ""}</a>' for k, n, d, c in PROGRAMS)
+    best = {"skills": "Bestsellers: Handwriting &amp; Storytelling", "stem": "Bestseller: First principles thinking"}
+    badge = lambda k: f'<span class="best-badge best-sm">{STAR}{best[k]}</span>' if k in best else ""
+    cards = "".join(f'<a class="prog{" has-best" if k in best else ""}" href="programs.html#{k}" style="--c:{c}"><span class="dot"></span><h3>{E(n)}</h3><p>{E(d)}</p>{badge(k)}</a>' for k, n, d, c in PROGRAMS)
     return f'''
 <section class="hero"><div class="wrap hero-in">
   <div class="hero-txt">
     <p class="kicker">Live online and at-home learning for kids</p>
-    <h1>Skilling the next generation</h1>
+    <h1>Skilling the Next Generation of Innovators</h1>
     <p class="lead"><strong>Every Child Is Unique. So Is Their Learning Journey.</strong><br>Personalised Home &amp; Online Classes Tailored to Your Child's Needs.</p>
     <div class="row"><a class="btn btn-sun" href="book-demo.html">Book a demo class</a><a class="btn btn-ghost" href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
   </div>
