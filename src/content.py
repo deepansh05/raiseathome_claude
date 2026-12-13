@@ -309,7 +309,7 @@ ARTICLES.insert(0, {
     "slug": "theasianparent-handwriting", "url": "https://sg.theasianparent.com/10-simple-ways-to-improve-your-childs-handwriting-at-home",
     "title": "10 simple ways to improve your child's handwriting at home",
     "tag": "Handwriting", "ages": "Partner article", "mins": 0, "date": "",
-    "img": "creative-writing-books.jpg",
+    "img": "asianparent-handwriting.jpg",
     "summary": "Our collaboration with The ParentInc: practical, playful ways to build neater handwriting at home. Opens on theAsianparent.",
     "program": "handwriting", "body": "",
 })
