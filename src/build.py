@@ -128,10 +128,14 @@ SKILLS = [
     ("communication", "Effective communication and public speaking", "Speak clearly, listen well and speak up in class or on stage."),
     ("social", "Social and behavioural skills", "Make friends, work in groups, manage feelings and build good habits."),
     ("creative-writing", "Creative writing", "Turn ideas into stories, poems and letters, step by step across 5 levels."),
+    ("emotional", "Emotional health and well-being", "Understand and manage feelings, build resilience and self-confidence. Can be tailored into any of our skill development classes."),
 ]
+BESTSELLERS = ("handwriting", "storytelling")  # starred as most loved on home + programs pages
+STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>'
+
 PROGRAM_TYPES = [
-    ("skills", "Skill development", "Six core skills that help children write, speak and connect with confidence. One demo class covers them all: we assess your child and suggest the right mix.", "#ffd43b",
-     "vocabulary storytelling creative-writing handwriting communication public-speaking social", SKILLS),
+    ("skills", "Skill development", "Seven core skills that help children write, speak and connect with confidence, and feel good about themselves. One demo class covers them all: we assess your child and suggest the right mix.", "#ffd43b",
+     "vocabulary storytelling creative-writing handwriting communication public-speaking social emotional wellbeing", SKILLS),
     ("stem", "STEM and first principles thinking", "Hands-on science, technology, engineering and maths, and learning to break a problem down to basics and reason it through.", "#7ccfb4", "", None),
     ("catchup", "All subjects catch-up classes", "Support with homework and catching up in every school subject, at your child's pace.", "#a5e36b", "homework", None),
     ("piano", "Piano classes", "Learn to play the piano step by step, from first notes to favourite songs.", "#c5a3ff", "", None),
@@ -152,7 +156,8 @@ def icon(kind):
     return f'<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{paths[kind]}</svg>'
 
 def home():
-    cards = "".join(f'<a class="prog" href="programs.html#{k}" style="--c:{c}"><span class="dot"></span><h3>{E(n)}</h3><p>{E(d)}</p></a>' for k, n, d, c in PROGRAMS)
+    best = f'<span class="best-badge best-sm">{STAR}Bestsellers: Handwriting &amp; Storytelling</span>'
+    cards = "".join(f'<a class="prog{" has-best" if k == "skills" else ""}" href="programs.html#{k}" style="--c:{c}"><span class="dot"></span><h3>{E(n)}</h3><p>{E(d)}</p>{best if k == "skills" else ""}</a>' for k, n, d, c in PROGRAMS)
     return f'''
 <section class="hero"><div class="wrap hero-in">
   <div class="hero-txt">
@@ -164,13 +169,14 @@ def home():
   <figure class="hero-pic"><img src="img/storytelling-session.jpg" alt="An RAH teacher leading a storytelling session with young children seated on cushions" width="968" height="630"></figure>
 </div></section>
 {awards_strip()}
+{numbers_strip()}
 
 <section class="band"><div class="wrap">
   <h2 class="h2">Why parents choose RAH</h2>
   <div class="why">
-    <div>{icon("plan")}<h3>One child, one plan</h3><p>We assess your child first, then build lessons around their pace and goals.</p></div>
-    <div>{icon("home")}<h3>Trained teachers, wherever you are</h3><p>Live online classes for families around the world, or at your home.</p></div>
-    <div>{icon("spark")}<h3>Skills textbooks miss</h3><p>Communication, creativity and confidence, alongside schoolwork.</p></div>
+    <div>{icon("plan")}<h3>Tailored Program for Every Child</h3><p>We assess your child first, then build a program around their pace, needs and goals.</p></div>
+    <div>{icon("home")}<h3>Highly Qualified and Trained Teacher for Every Child</h3><p>Every child learns with a qualified, trained teacher, live online anywhere in the world or at your home.</p></div>
+    <div>{icon("spark")}<h3>After-School Skills Your Child Needs</h3><p>Communication, creativity, STEM, music and confidence: the skills school doesn't always teach.</p></div>
   </div>
 </div></section>
 
@@ -180,9 +186,10 @@ def home():
 </div></section>
 
 <section class="band"><div class="wrap split">
-  <div><h2 class="h2">Is your child anxious, shy on stage, or finding it hard to sit still?</h2>
-  <p>Some children need more than lessons. Our online counselling sessions help with the worries and habits that hold them back.</p>
-  <a class="btn btn-main" href="counselling.html">Explore counselling</a></div>
+  <div><h2 class="h2">A Little Support Today. A More Confident Tomorrow!</h2>
+  <p>Is your child shy, anxious, restless, struggling with screen dependence, or exceptionally gifted? Our team of experienced counsellors and child psychologists is just one click away.</p>
+  <p>Let&rsquo;s understand your child&rsquo;s needs and help them flourish.</p>
+  <a class="btn btn-main" href="counselling.html">Book Your Child&rsquo;s Consultation Today!</a></div>
   <ol class="steps"><li><b>Book a demo class</b><span>&#8377;1,000, paid by UPI.</span></li><li><b>We assess your child</b><span>and suggest a plan.</span></li><li><b>Choose your classes</b><span>hourly or monthly, at home or online.</span></li></ol>
 </div></section>
 
@@ -214,6 +221,22 @@ def partner_cta():
     return f'''<div class="aw-cta"><p>Want to host a storytelling session, workshop or book fair with us?</p>
 <div class="row"><a class="btn btn-sun" href="{E(wa(PARTNER_MSG))}" target="_blank" rel="noopener">Create an event with us</a><a class="btn btn-line" href="{E(mail)}">Email us</a></div></div>'''
 
+
+# home page "in numbers" strip. Figures from the user (13 Dec 2026); never invent these.
+NUMBERS = [(2004, "", "Children taught"), (12010, "", "Classes delivered"), (65, "", "Educators"), (12, "", "Counsellors"), (8, "", "Countries")]
+INDIA_CITIES = ["Bengaluru", "Hyderabad", "Goa (Panaji)", "Navi Mumbai", "Ahmedabad", "Kota", "Chandigarh", "Dehradun", "Kolkata", "Delhi", "Indore", "Bhopal"]  # from the user's map, 13 Dec
+COUNTRIES = ["India", "UAE (Dubai, Abu Dhabi)", "Qatar", "United Kingdom", "Hungary (Budapest)", "USA (California)", "Canada", "Australia"]  # from the user, 13 Dec
+WHERE_MAP = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "where-map.html"), encoding="utf-8").read()
+
+def numbers_strip():
+    # a number with a prefix (the age range) stays still; the others count up
+    def big(n, pre):
+        return pre + str(n) if pre else f'<span data-count="{n}">{n:,}</span>'
+    cells = "".join(f'<div class="num"><p class="num-big">{big(n, pre)}</p><span class="num-line"></span><p class="num-lbl">{lbl}</p></div>'
+                    for n, pre, lbl in NUMBERS)
+    return f'''<section class="numbers"><div class="wrap"><p class="num-kick">Families who trust us, around the world</p>
+<h2 class="num-h">Impact created</h2><div class="num-grid">{cells}</div>
+</div></section>'''
 
 def awards_strip(items=None, title="Recognition and awards", cls="", cta=""):
     items = getattr(C, "AWARDS", []) if items is None else items
@@ -367,6 +390,12 @@ def about():
   </div>
   <figure class="pic"><img src="img/coro-child.jpg" alt="A young child holding a ribbon wand during an RAH session" width="1400" height="933" loading="lazy"></figure>
 </div></section>
+<section class="band band-soft where"><div class="wrap"><h2 class="h2">Where we are</h2>
+<p class="lead-p">Families in 8 countries learn with us live online, and our educators teach at home in cities across India.</p>
+<div class="wm">{WHERE_MAP}</div>
+<div class="wm-lists"><div><h3 class="h3">Countries</h3><ul class="wm-tags">{"".join(f"<li>{c}</li>" for c in COUNTRIES)}</ul></div>
+<div><h3 class="h3">Cities in India</h3><ul class="wm-tags">{"".join(f"<li>{c}</li>" for c in INDIA_CITIES)}</ul></div></div>
+</div></section>
 <section class="band founder"><div class="wrap founder-in">
   <video class="fvid" controls preload="none" playsinline poster="media/founder-intro-poster.jpg?v=2" width="480" height="854"><source src="media/founder-intro.mp4?v=2" type="video/mp4">Your browser can't play this video.</video>
   <div><p class="kicker kicker-g">From the founder's desk</p><h2 class="h2">Raise at Home and its products</h2><p>Hear from our founder about why RAH exists, how we teach, and what we want for every child we work with.</p><p class="small">About 2 minutes</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
@@ -380,7 +409,7 @@ def about():
 
 PROGRAM_LOOK = {  # panel colour, photo in img/ (None = icon panel until a real photo is added)
     "skills": ("#12707a", "programs/skills.jpg", "An RAH teacher telling a story with a colourful monster puppet while a musician plays guitar", "62% 30%"),
-    "stem": ("#5b3a9b", "programs/stem.jpg", "STEM: science, technology, engineering and mathematics", "center", "contain"),
+    "stem": ("#5b3a9b", "programs/stem.svg", "STEM: science, technology, engineering and mathematics", "center", "contain"),
     "catchup": ("#24804a", "programs/catchup.jpg", "A teacher helping a young child read through his schoolbook", "12% 50%"),
     "piano": ("#b8326b", "programs/piano.jpg", "A child's hand playing the keys of a white piano", "55% 50%"),
     "yoga": ("#c9582e", "programs/yoga.jpg", "Young children moving and stretching with coloured ribbons in an RAH movement class", "50% 45%"),
@@ -398,7 +427,8 @@ def programs():
         anchors = "".join(f'<span id="{x}" class="anchor"></span>' for x in alias.split() if x not in {s_[0] for s_ in (skills or [])})
         inner = ""
         if skills:
-            inner = '<ul class="pt-skills">' + "".join(f'<li id="{sk}" title="{E(sd)}">{E(sn)}</li>' for sk, sn, sd in skills) + '</ul>'
+            inner = '<p class="best-badge">' + STAR + 'Most loved: Handwriting &amp; Storytelling</p><ul class="pt-skills">' + "".join(
+                f'<li id="{sk}" title="{E(sd)}"{" class=\"best\"" if sk in BESTSELLERS else ""}>{STAR + E(sn) + "<b>Bestseller</b>" if sk in BESTSELLERS else E(sn)}</li>' for sk, sn, sd in skills) + '</ul>'
         btn = "Book a demo for skill development" if skills else "Book a demo"
         if photo:
             pic = f'<figure class="pt-photo{' pt-contain' if pos[1:] == ['contain'] else ''}"><img src="img/{photo}" alt="{E(alt)}" loading="lazy"{f' style="object-position:{pos[0]}"' if pos else ''}></figure>'
@@ -422,7 +452,7 @@ def counselling():
 <details><summary class="btn btn-main">Book and pay</summary>{pay_block(n, a)}</details></article>''' for n, t, a, d in SESSIONS)
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Counselling</h1><p class="lead">Some children need more than lessons. Our online counselling sessions help with the worries and habits that hold them back.</p></div></section>
-<section class="band band-soft"><div class="wrap"><h2 class="h2">Online counselling sessions</h2>
+<section class="band band-soft" id="sessions"><div class="wrap"><h2 class="h2">Online counselling sessions</h2>
 <p>Pay by UPI, then send us the screenshot on WhatsApp. We reply within a day to fix a time.</p>
 <div class="sessions">{ss}</div></div></section>'''
 
