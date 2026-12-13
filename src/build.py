@@ -528,10 +528,11 @@ def books():
   <p>Fun, easy activities that spark creativity and build strong writing skills. There are 5 levels, one book each.</p>
   <div class="book-opts">
   <label class="bo bo-set"><input type="radio" name="bmode" value="set" checked><span><b>Full set of 5 books</b><small>One book for each of the 5 levels</small></span><em><s>&#8377;2,500</s> &#8377;2,400</em></label>
-  <label class="bo"><input type="radio" name="bmode" value="custom"><span><b>Choose your own levels</b><small>Any one level or a combination, &#8377;500 per book</small></span><em>&#8377;500 each</em></label>
+  <label class="bo"><input type="radio" name="bmode" value="custom"><span><b>Choose your own levels</b><small>Any 2 or more levels, &#8377;500 per book</small></span><em>&#8377;500 each</em></label>
   </div>
   <div class="book-pick" id="book-pick" hidden>{"".join(f'<label><input type="checkbox" name="lv" value="{n}"><span><b>Level {n}</b> {t}</span></label>' for n, t in BOOK_LEVELS)}</div>
   <p class="price" id="book-price"><s>&#8377;2,500</s> <span class="bp-amt">&#8377;2,400</span> <span class="small bp-note">Full set, free shipping in India</span></p>
+  <p class="small">Free shipping in India. Shipping abroad is available at an extra charge.</p>
   <p><button type="button" class="btn btn-sun" id="book-buy">Buy now</button> <a class="linkbtn" href="#book-look">Look inside the books</a></p>
   </div>
 </div>
@@ -548,15 +549,16 @@ def books():
   <label><span>Apartment, suite, etc. <span class="opt">(optional)</span></span><input name="address2" autocomplete="address-line2"></label>
   <div class="three"><label>City<input name="city" required autocomplete="address-level2"></label><label>State<input name="state" required autocomplete="address-level1"></label><label>PIN code<input name="pin" required autocomplete="postal-code" inputmode="numeric"></label></div>
   <label><span>Note for us <span class="opt">(optional, for example if you need more than one set)</span></span><textarea name="note" rows="2"></textarea></label>
-  <p class="small">Outside India? Fill in your address and we will WhatsApp you the shipping cost before you pay.</p>
+  <p class="small">Shipping outside India is available at an extra charge. Fill in your address and we will WhatsApp you the total with shipping before you pay.</p>
   <p class="err" role="alert" hidden>Please fill in the highlighted fields.</p>
   <button class="btn btn-sun" type="submit">Continue to payment</button>
 </form>
 <div id="book-pay" class="form" hidden>
   <ol class="formsteps"><li class="done">Shipping details</li><li class="on">Pay</li><li>Send screenshot</li></ol>
-  <h2 class="h2">Pay <span id="book-amt">&#8377;2,400</span> for <span id="book-what">the full set</span></h2>
-  <p class="small">We have received your shipping details. Pay by UPI, then send us the payment screenshot on WhatsApp. We ship within 3 to 5 working days.</p>
-  {"".join(f'<div class="book-payopt" data-amt="{a}"{"" if a == 2400 else " hidden"}>' + pay_block("Creative Writing Books", a).replace('class="btn btn-line"', 'class="btn btn-line book-wa"') + '</div>' for a in (500, 1000, 1500, 2000, 2400))}
+  <h2 class="h2 book-in">Pay <span id="book-amt">&#8377;2,400</span> for <span id="book-what">the full set</span></h2>
+  <p class="small book-in">We have received your shipping details. Pay by UPI, then send us the payment screenshot on WhatsApp. We ship within 3 to 5 working days.</p>
+  <div class="book-abroad" hidden><h2 class="h2">Order received</h2><p>Thank you! We have received your order and address. Shipping outside India costs extra, so we will WhatsApp you the total with shipping and how to pay. You can also message us now.</p><a class="btn btn-main" id="book-wa-abroad" href="{E(wa('Hi RAH'))}" target="_blank" rel="noopener">Send order on WhatsApp</a></div>
+  {"".join(f'<div class="book-payopt" data-amt="{a}"{"" if a == 2400 else " hidden"}>' + pay_block("Creative Writing Books", a).replace('class="btn btn-line"', 'class="btn btn-line book-wa"') + '</div>' for a in (1000, 1500, 2000, 2400))}
   <button class="linkbtn" type="button" id="book-back">Edit details</button>
 </div>
 </div></div>

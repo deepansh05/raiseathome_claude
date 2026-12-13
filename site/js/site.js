@@ -444,9 +444,9 @@ function rahSend(subject, fields) {
     if (!set && lv.length === 5) { modes[0].checked = true; boxes.forEach(b => { b.checked = false; }); return calc(); }
     amt = set ? 2400 : lv.length * 500;
     price.querySelector('s').hidden = !set;
-    price.querySelector('.bp-amt').textContent = lv.length ? '\u20B9' + amt.toLocaleString('en-IN') : 'Tick the levels you want';
-    price.querySelector('.bp-note').textContent = set ? 'Full set, free shipping in India' : lv.length ? lv.length + (lv.length > 1 ? ' books' : ' book') + ' at \u20B9500 each, free shipping in India' : '';
-    document.getElementById('book-buy').disabled = !lv.length;
+    price.querySelector('.bp-amt').textContent = lv.length >= 2 ? '\u20B9' + amt.toLocaleString('en-IN') : 'Tick at least 2 levels';
+    price.querySelector('.bp-note').textContent = set ? 'Full set, free shipping in India' : lv.length >= 2 ? lv.length + ' books at \u20B9500 each' : 'Custom orders need a minimum of 2 books';
+    document.getElementById('book-buy').disabled = lv.length < 2;
   }
   const reset = () => { calc(); if (!wrap.hidden) { pay.hidden = true; form.hidden = false; } };
   boxes.forEach(b => b.addEventListener('change', reset));
@@ -477,11 +477,17 @@ function rahSend(subject, fields) {
         'Name': name, 'Email': v('email'), 'Phone': v('phone'),
         'Address': v('address'), 'Apartment, suite': v('address2') || '-',
         'City': v('city'), 'State': v('state'), 'PIN code': v('pin'), 'Country': v('country'),
-        'Note': v('note') || '-', 'Payment': 'Pending: customer was shown the UPI payment step'
+        'Note': v('note') || '-', 'Payment': /^\s*(india|bharat|in)\s*$/i.test(v('country')) ? 'Pending: customer was shown the UPI payment step' : 'Abroad: send the customer the total with shipping'
       });
     }
     const lines = ['Hi RAH, I have paid Rs ' + amt.toLocaleString('en-IN') + ' for Creative Writing books: ' + what() + '.', 'Name: ' + name, 'Phone: ' + v('phone'), 'Email: ' + v('email'), 'Ship to: ' + addr, v('note') ? 'Note: ' + v('note') : '', 'Payment screenshot attached.'].filter(Boolean);
-    document.querySelectorAll('.book-payopt').forEach(o => { o.hidden = +o.dataset.amt !== amt; });
+    const abroad = !/^\s*(india|bharat|in)\s*$/i.test(v('country'));
+    pay.querySelectorAll('.book-in').forEach(x => { x.hidden = abroad; });
+    pay.querySelector('.book-abroad').hidden = !abroad;
+    document.querySelectorAll('.book-payopt').forEach(o => { o.hidden = abroad || +o.dataset.amt !== amt; });
+    if (abroad) lines[0] = 'Hi RAH, I would like to order Creative Writing books: ' + what() + ' (Rs ' + amt.toLocaleString('en-IN') + ' plus shipping to ' + v('country') + ').';
+    if (abroad) lines[lines.length - 1] = 'Please share the total with shipping.';
+    document.getElementById('book-wa-abroad').href = 'https://wa.me/' + document.querySelector('.book-wa').href.split('wa.me/')[1].split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n'));
     document.getElementById('book-amt').textContent = '\u20B9' + amt.toLocaleString('en-IN');
     document.getElementById('book-what').textContent = lv.length === 5 ? 'the full set' : (lv.length > 1 ? 'Levels ' : 'Level ') + lv.join(', ');
     document.querySelectorAll('.book-wa').forEach(wa => { wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n')); });
