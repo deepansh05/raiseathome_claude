@@ -379,7 +379,7 @@ function rahSend(subject, fields) {
     imgs[i].classList.add('on'); dots[i].classList.add('on');
     imgs[(i + 1) % imgs.length].loading = 'eager';
   }
-  function play() { if (!still) { clearInterval(t); t = setInterval(() => show(i + 1), 4500); } }
+  function play() { if (!still) { clearInterval(t); t = setInterval(() => show(i + 1), 500); } }
   function stop() { clearInterval(t); }
   dots.forEach((d, n) => d.addEventListener('click', () => { show(n); play(); }));
   g.querySelector('.hg-prev').addEventListener('click', () => { show(i - 1); play(); });
