@@ -224,7 +224,8 @@ def partner_cta():
 # home page "in numbers" strip. Figures from the user (13 Dec 2026); never invent these.
 NUMBERS = [(2004, "", "Children taught"), (12010, "", "Classes delivered"), (65, "", "Educators"), (12, "", "Counsellors"), (8, "", "Countries")]
 INDIA_CITIES = ["Bengaluru", "Hyderabad", "Goa (Panaji)", "Navi Mumbai", "Ahmedabad", "Kota", "Chandigarh", "Dehradun", "Kolkata"]  # from the user's map, 13 Dec
-FAMILY_PLACES = "India, UAE (Dubai and Abu Dhabi), Qatar, the UK, Hungary, the USA, Canada and Australia"
+COUNTRIES = ["India", "UAE (Dubai, Abu Dhabi)", "Qatar", "United Kingdom", "Hungary (Budapest)", "USA (California)", "Canada", "Australia"]  # from the user, 13 Dec
+WHERE_MAP = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "where-map.html"), encoding="utf-8").read()
 
 def numbers_strip():
     # a number with a prefix (the age range) stays still; the others count up
@@ -234,8 +235,7 @@ def numbers_strip():
                     for n, pre, lbl in NUMBERS)
     return f'''<section class="numbers"><div class="wrap"><p class="num-kick">Families who trust us, around the world</p>
 <h2 class="num-h">Impact created</h2><div class="num-grid">{cells}</div>
-<p class="num-places">Families in {FAMILY_PLACES}.</p>
-<div class="num-cities"><p class="num-lbl">Cities we cater to in India</p><ul>{"".join(f'<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>{c}</li>' for c in INDIA_CITIES)}</ul></div></div></section>'''
+</div></section>'''
 
 def awards_strip(items=None, title="Recognition and awards", cls="", cta=""):
     items = getattr(C, "AWARDS", []) if items is None else items
@@ -388,6 +388,12 @@ def about():
   <p>Alongside our skill development classes, we also run <a href="programs.html#stem">STEM and first principles thinking</a> classes, where children explore science, technology, engineering and maths through hands-on activities and learn to break a problem down to basics; <a href="programs.html#piano">piano classes</a> that take children from their first notes to playing songs they love; and playful <a href="programs.html#yoga">yoga for kids</a> that builds focus, flexibility and calm.</p>
   </div>
   <figure class="pic"><img src="img/coro-child.jpg" alt="A young child holding a ribbon wand during an RAH session" width="1400" height="933" loading="lazy"></figure>
+</div></section>
+<section class="band band-soft where"><div class="wrap"><h2 class="h2">Where we are</h2>
+<p class="lead-p">Families in 8 countries learn with us live online, and our educators teach at home in cities across India.</p>
+<div class="wm">{WHERE_MAP}</div>
+<div class="wm-lists"><div><h3 class="h3">Countries</h3><ul class="wm-tags">{"".join(f"<li>{c}</li>" for c in COUNTRIES)}</ul></div>
+<div><h3 class="h3">Cities in India</h3><ul class="wm-tags">{"".join(f"<li>{c}</li>" for c in INDIA_CITIES)}</ul></div></div>
 </div></section>
 <section class="band founder"><div class="wrap founder-in">
   <video class="fvid" controls preload="none" playsinline poster="media/founder-intro-poster.jpg?v=2" width="480" height="854"><source src="media/founder-intro.mp4?v=2" type="video/mp4">Your browser can't play this video.</video>
