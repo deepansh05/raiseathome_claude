@@ -9,7 +9,7 @@ ARTICLES = [
  "slug": "vocabulary-games-at-home",
  "title": "10 everyday games that grow your child's vocabulary",
  "tag": "Vocabulary", "ages": "Ages 3 to 10", "mins": 5, "date": "8 December 2026",
- "img": "vocab-reader.jpg", "fit": "contain",
+ "img": "coro-vocabulary.jpg",
  "summary": "No flashcards needed. Ten quick games you can play in the car, at dinner or before bed.",
  "program": "vocabulary",
  "body": """
@@ -41,7 +41,7 @@ ARTICLES = [
  "slug": "helping-your-child-with-stage-fear",
  "title": "Helping your child with stage fear: a gentle 5-step approach",
  "tag": "Confidence", "ages": "Ages 4 to 15", "mins": 4, "date": "8 December 2026",
- "img": "stagefear-reader.jpg", "fit": "contain",
+ "img": "storytelling-session.jpg",
  "summary": "Freezing up in front of the class is common. Here is how to build courage step by step at home.",
  "program": "public-speaking",
  "body": """
@@ -63,7 +63,7 @@ ARTICLES = [
  "slug": "better-handwriting-10-minutes",
  "title": "Better handwriting in 10 minutes a day",
  "tag": "Handwriting", "ages": "Ages 4 to 12", "mins": 4, "date": "8 December 2026",
- "img": "handwriting-reader.jpg", "fit": "contain",
+ "img": "creative-writing-books.jpg",
  "summary": "Grip, posture and a short daily routine make a bigger difference than pages of copying.",
  "program": "handwriting",
  "body": """
