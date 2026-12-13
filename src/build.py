@@ -128,13 +128,14 @@ SKILLS = [
     ("communication", "Effective communication and public speaking", "Speak clearly, listen well and speak up in class or on stage."),
     ("social", "Social and behavioural skills", "Make friends, work in groups, manage feelings and build good habits."),
     ("creative-writing", "Creative writing", "Turn ideas into stories, poems and letters, step by step across 5 levels."),
+    ("emotional", "Emotional health and well-being", "Understand and manage feelings, build resilience and self-confidence. Can be tailored into any of our skill development classes."),
 ]
 BESTSELLERS = ("handwriting", "storytelling")  # starred as most loved on home + programs pages
 STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>'
 
 PROGRAM_TYPES = [
-    ("skills", "Skill development", "Six core skills that help children write, speak and connect with confidence. One demo class covers them all: we assess your child and suggest the right mix.", "#ffd43b",
-     "vocabulary storytelling creative-writing handwriting communication public-speaking social", SKILLS),
+    ("skills", "Skill development", "Seven core skills that help children write, speak and connect with confidence, and feel good about themselves. One demo class covers them all: we assess your child and suggest the right mix.", "#ffd43b",
+     "vocabulary storytelling creative-writing handwriting communication public-speaking social emotional wellbeing", SKILLS),
     ("stem", "STEM and first principles thinking", "Hands-on science, technology, engineering and maths, and learning to break a problem down to basics and reason it through.", "#7ccfb4", "", None),
     ("catchup", "All subjects catch-up classes", "Support with homework and catching up in every school subject, at your child's pace.", "#a5e36b", "homework", None),
     ("piano", "Piano classes", "Learn to play the piano step by step, from first notes to favourite songs.", "#c5a3ff", "", None),
@@ -427,7 +428,7 @@ def programs():
         inner = ""
         if skills:
             inner = '<p class="best-badge">' + STAR + 'Most loved: Handwriting &amp; Storytelling</p><ul class="pt-skills">' + "".join(
-                f'<li id="{sk}" title="{E(sd)}"{" class=\"best\"" if sk in BESTSELLERS else ""}>{STAR + E(sn) + "<b>Bestseller</b>" if sk in BESTSELLERS else E(sn)}</li>' for sk, sn, sd in skills) + '</ul>'
+                f'<li id="{sk}" title="{E(sd)}"{" class=\"best\"" if sk in BESTSELLERS else ""}>{STAR + E(sn) + "<b>Bestseller</b>" if sk in BESTSELLERS else E(sn)}</li>' for sk, sn, sd in skills) + '</ul><p class="pt-note">Emotional health and well-being can be tailored into any of our skill development classes.</p>'
         btn = "Book a demo for skill development" if skills else "Book a demo"
         if photo:
             pic = f'<figure class="pt-photo{' pt-contain' if pos[1:] == ['contain'] else ''}"><img src="img/{photo}" alt="{E(alt)}" loading="lazy"{f' style="object-position:{pos[0]}"' if pos else ''}></figure>'
@@ -450,14 +451,7 @@ def counselling():
     ss = "".join(f'''<article class="sess"><div class="sess-top"><h3>{E(n)}</h3><p class="meta"><span>{t}</span><b>&#8377;{a:,}</b></p><p>{E(d).replace(chr(10), '<br>')}</p></div>
 <details><summary class="btn btn-main">Book and pay</summary>{pay_block(n, a)}</details></article>''' for n, t, a, d in SESSIONS)
     return f'''
-<section class="cs-hero"><div class="wrap">
-<h1>We are here to help every child feel heard, confident and well</h1>
-<div class="cs-hero-in"><div class="cs-hero-txt">
-<p>Raise at Home counselling is all about helping children, and the families around them, through better emotional health.</p>
-<p>Is your child shy, anxious, restless, struggling with screen dependence, or exceptionally gifted? Our team of experienced counsellors and child psychologists is just one click away.</p>
-<p>We also guide parents to understand their child&rsquo;s needs and nurture a positive, encouraging home environment.</p>
-<a class="btn btn-sun" href="#sessions">Book a session</a></div>
-<div class="cs-collage" aria-hidden="true"><img src="img/storytelling-session.jpg" alt="" loading="eager" style="--r:-8deg;--x:0%;--y:4%;--i:0"><img src="img/programs/catchup.jpg" alt="" loading="eager" style="--r:6deg;--x:26%;--y:0%;--i:1"><img src="img/coro-child.jpg" alt="" loading="eager" style="--r:-4deg;--x:52%;--y:8%;--i:2"><img src="img/coro-vocabulary.jpg" alt="" loading="eager" style="--r:9deg;--x:10%;--y:46%;--i:3"><img src="img/programs/skills.jpg" alt="" loading="eager" style="--r:-10deg;--x:40%;--y:44%;--i:4"><img src="img/coro-ribbon-dance.jpg" alt="" loading="eager" style="--r:4deg;--x:66%;--y:40%;--i:5"></div></div></div></section>
+<section class="pagehead"><div class="wrap"><h1>Counselling</h1><p class="lead">Some children need more than lessons. Our online counselling sessions help with the worries and habits that hold them back.</p></div></section>
 <section class="band band-soft" id="sessions"><div class="wrap"><h2 class="h2">Online counselling sessions</h2>
 <p>Pay by UPI, then send us the screenshot on WhatsApp. We reply within a day to fix a time.</p>
 <div class="sessions">{ss}</div></div></section>'''
