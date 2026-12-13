@@ -304,10 +304,11 @@ PARTNERS = [
 ]
 
 # Articles published with partners (open on the partner's site; no page of our own).
-ARTICLES.append({
+ARTICLES.insert(0, {
+    "feature": "Featured on theAsianparent, Asia's biggest parenting website",
     "slug": "theasianparent-handwriting", "url": "https://sg.theasianparent.com/10-simple-ways-to-improve-your-childs-handwriting-at-home",
     "title": "10 simple ways to improve your child's handwriting at home",
-    "tag": "Handwriting", "ages": "Featured on theAsianparent", "mins": 0, "date": "",
+    "tag": "Handwriting", "ages": "Partner article", "mins": 0, "date": "",
     "img": "creative-writing-books.jpg",
     "summary": "Our collaboration with The ParentInc: practical, playful ways to build neater handwriting at home. Opens on theAsianparent.",
     "program": "handwriting", "body": "",

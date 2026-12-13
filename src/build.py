@@ -304,8 +304,14 @@ def testimonials():
 <div class="testi-side"><p>What parents say about Raise at Home, in their own words on Google.</p><div class="testi-ctl"><a class="btn btn-line btn-s" href="{E(C.GOOGLE_REVIEWS_URL)}" target="_blank" rel="noopener">Read all reviews &#8594;</a><button type="button" class="tarr" data-dir="-1" aria-label="Previous reviews">&#8249;</button><button type="button" class="tarr" data-dir="1" aria-label="Next reviews">&#8250;</button></div></div></div>
 <div class="ttrack" id="ttrack" tabindex="0" aria-label="Reviews">{cards}</div></div></section>'''
 
+def feat(a, short=False):
+    if not a.get("feature"): return ""
+    t = "Featured on theAsianparent" if short else a["feature"]
+    return f'<span class="feat-badge">{STAR}{E(t)}</span>'
+
+
 def art_card(a):
-    return f'''<a class="art" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div><p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>'''
+    return f'''<a class="art{" art-feat" if a.get("feature") else ""}" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div>{feat(a)}<p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>'''
 
 def tips_band():
     return f'''<section class="tipsband"><div class="wrap tipsband-in"><div><h2 class="h2">Free weekly parenting tips</h2><p>One practical idea every week, on WhatsApp. Games, reading ideas and confidence boosters. Leave any time.</p></div>
@@ -329,14 +335,14 @@ def pc_teaser():
 
 def parent_corner():
     arts = C.ARTICLES
-    slides = "".join(f'''<a class="slide" {art_href(a)}><img src="img/{a['img']}" alt=""><div class="slide-txt"><p class="tagline">{E(a['tag'])}</p><h2>{E(a['title'])}</h2><p>{E(a['summary'])}</p><p class="small">{E(a['ages'])}{mins_txt(a)}</p><span class="more">Read article</span></div></a>''' for a in arts[:4])
+    slides = "".join(f'''<a class="slide" {art_href(a)}><img src="img/{a['img']}" alt=""><div class="slide-txt">{feat(a)}<p class="tagline">{E(a['tag'])}</p><h2>{E(a['title'])}</h2><p>{E(a['summary'])}</p><p class="small">{E(a['ages'])}{mins_txt(a)}</p><span class="more">Read article</span></div></a>''' for a in arts[:4])
     dots = "".join(f'<button type="button" class="sdot" aria-label="Show article {i+1}"></button>' for i in range(min(4, len(arts))))
     tags = []
     for a in arts:
         if a["tag"] not in tags: tags.append(a["tag"])
     tabs = '<button type="button" class="ctab on" data-tag="all">All</button>' + "".join(f'<button type="button" class="ctab" data-tag="{E(t)}">{E(t)}</button>' for t in tags)
-    cards = "".join(f'''<a class="art" data-tag="{E(a['tag'])}" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div><p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>''' for a in arts)
-    latest = "".join(f'''<li><a {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><span><b>{E(a['title'])}</b><small>{E(a['tag'])}</small></span></a></li>''' for a in arts[:4])
+    cards = "".join(f'''<a class="art{" art-feat" if a.get("feature") else ""}" data-tag="{E(a['tag'])}" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div>{feat(a)}<p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>''' for a in arts)
+    latest = "".join(f'''<li><a {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><span><b>{E(a['title'])}</b><small>{E(a['tag'])}{" &middot; Featured" if a.get("feature") else ""}</small></span></a></li>''' for a in arts[:4])
     res = "".join(f'<li><a href="resources.html#{r["slug"]}">{E(r["title"])}</a></li>' for r in C.RESOURCES)
     return f'''<section class="mag-head"><div class="wrap"><p class="tagline">From the Raise at Home team</p><h1>Parent Corner</h1><p class="lead">Simple, practical ideas to help your child learn, speak and grow at home.</p></div></section>
 <section class="mag"><div class="wrap mag-in">
@@ -483,17 +489,72 @@ def counselling():
 <p>Pay by UPI, then send us the screenshot on WhatsApp. We reply within a day to fix a time.</p>
 <div class="sessions">{ss}</div></div></section>'''
 
+BOOK_PICS = [
+    ("All five levels of the RAH Creative Writing books"),
+    ("Level 1 Creative Writing book, ages 5 to 7"),
+    ("Level 2 Creative Writing and Storytelling book, ages 7 to 9"),
+    ("Level 3 Creative Writing and Effective Communication book, ages 9 to 11"),
+    ("Level 4 Creative Writing and Public Speaking Skills book, ages 11 to 13"),
+    ("Level 5 Creative Writing and Vocabulary Skills Development book, ages 13 to 15"),
+    ("Inside page: Poetry reading skills, the poem Try Again"),
+    ("Inside page: Summer word mat with a sentence-writing activity"),
+    ("Inside pages: picture-based writing activities"),
+    ("Inside page: Vocabulary skills, a literacy word search"),
+    ("Inside page: Test your AI skills activity"),
+    ("Inside page: All-season word mat"),
+]
+
+
+def book_viewer():
+    thumbs = "".join(
+        f'<button type="button" data-i="{i}"{" class=\"on\"" if i == 0 else ""} aria-label="{E(a)}"><img src="img/books/thumb-{i + 1:02d}.jpg" alt="" loading="lazy"></button>'
+        for i, a in enumerate(BOOK_PICS))
+    return (f'<div class="bv" id="book-look"><div class="bv-main"><img src="img/books/book-01.jpg" alt="{E(BOOK_PICS[0])}" width="1400" height="933">'
+            f'<button type="button" class="hg-nav hg-prev" aria-label="Previous picture">&#8249;</button>'
+            f'<button type="button" class="hg-nav hg-next" aria-label="Next picture">&#8250;</button>'
+            f'<span class="bv-count">1 / {len(BOOK_PICS)}</span></div>'
+            f'<p class="bv-cap">{E(BOOK_PICS[0])}</p><div class="bv-thumbs">{thumbs}</div></div>')
+
+
 def books():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Books &amp; Events</h1><p class="lead">Activity books that build writing and speaking skills, and events where stories come alive.</p></div></section>
-<section class="band"><div class="wrap split">
-  <figure class="pic"><img src="img/creative-writing-books.jpg" alt="RAH Creative Writing activity books" width="948" height="609" loading="lazy"></figure>
+<section class="band"><div class="wrap split book-split">
+  <div class="book-look">{book_viewer()}</div>
   <div><h2 class="h2">Creative Writing Books, set of 5</h2>
-  <p>Fun, easy activities that spark creativity and build strong writing skills. Available in 5 levels, starting at Level 1 for ages 5 to 7.</p>
-  <p class="price"><s>&#8377;2,500</s> &#8377;2,400 <span class="small">Free shipping</span></p>
-  <details><summary class="btn btn-sun">Buy now</summary>{pay_block("Creative Writing Books set of 5", 2400)}<p class="small">Share your delivery address and preferred level on WhatsApp after paying.</p></details>
-  <figure class="pic ev-photo"><img src="img/coro-book-table.jpg" alt="Parents browsing RAH activity books at our book stall" width="1400" height="933" loading="lazy"></figure><p class="small ev-cap">Parents browsing the books at our stall at CORO space</p></div>
-</div></section>
+  <p>Fun, easy activities that spark creativity and build strong writing skills. The set has 5 levels, one book each:</p>
+  <ul class="book-levels"><li><b>Level 1</b> Creative Writing, ages 5 to 7</li><li><b>Level 2</b> Creative Writing &amp; Storytelling, ages 7 to 9</li><li><b>Level 3</b> Creative Writing &amp; Effective Communication, ages 9 to 11</li><li><b>Level 4</b> Creative Writing &amp; Public Speaking Skills, ages 11 to 13</li><li><b>Level 5</b> Creative Writing &amp; Vocabulary Skills Development, ages 13 to 15</li></ul>
+  <p class="price"><s>&#8377;2,500</s> &#8377;2,400 <span class="small">Free shipping in India</span></p>
+  <p><button type="button" class="btn btn-sun" id="book-buy">Buy now</button> <a class="linkbtn" href="#book-look">Look inside the books</a></p>
+  </div>
+</div>
+<div class="wrap" id="book-order-wrap" hidden><div class="demo">
+<form id="book-form" class="form" novalidate>
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <ol class="formsteps"><li class="on">Shipping details</li><li>Pay &#8377;2,400</li><li>Send screenshot</li></ol>
+  <h2 class="h2">Where should we send the books?</h2>
+  <label>Email<input name="email" type="email" required autocomplete="email"></label>
+  <div class="two"><label>First name<input name="first" required autocomplete="given-name"></label><label>Last name<input name="last" required autocomplete="family-name"></label></div>
+  <label>Phone / WhatsApp<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+  <label>Country<input name="country" required autocomplete="country-name" value="India"></label>
+  <label>Address<input name="address" required autocomplete="address-line1" placeholder="House number and street"></label>
+  <label><span>Apartment, suite, etc. <span class="opt">(optional)</span></span><input name="address2" autocomplete="address-line2"></label>
+  <div class="three"><label>City<input name="city" required autocomplete="address-level2"></label><label>State<input name="state" required autocomplete="address-level1"></label><label>PIN code<input name="pin" required autocomplete="postal-code" inputmode="numeric"></label></div>
+  <label><span>Note for us <span class="opt">(optional, for example if you need more than one set)</span></span><textarea name="note" rows="2"></textarea></label>
+  <p class="small">Outside India? Fill in your address and we will WhatsApp you the shipping cost before you pay.</p>
+  <p class="err" role="alert" hidden>Please fill in the highlighted fields.</p>
+  <button class="btn btn-sun" type="submit">Continue to payment</button>
+</form>
+<div id="book-pay" class="form" hidden>
+  <ol class="formsteps"><li class="done">Shipping details</li><li class="on">Pay &#8377;2,400</li><li>Send screenshot</li></ol>
+  <h2 class="h2">Pay &#8377;2,400 for the books</h2>
+  <p class="small">We have received your shipping details. Pay by UPI, then send us the payment screenshot on WhatsApp. We ship within 3 to 5 working days.</p>
+  {pay_block("Creative Writing Books set of 5", 2400).replace('class="btn btn-line"', 'class="btn btn-line" id="book-wa"')}
+  <button class="linkbtn" type="button" id="book-back">Edit details</button>
+</div>
+</div></div>
+<div class="wrap"><figure class="pic ev-photo book-stall"><img src="img/coro-book-table.jpg" alt="Parents browsing RAH activity books at our book stall" width="1400" height="933" loading="lazy"></figure><p class="small ev-cap">Parents browsing the books at our stall at CORO space</p></div>
+</section>
 <section class="band band-soft"><div class="wrap split ev-split">
   <div><h2 class="h2">Events</h2><p>Musical storytelling, movement and music workshops, and book fairs, like our Musical Storytelling Time. New events are coming soon.</p>
   <p class="ev-host"><b>Partner with us.</b> Schools, venues and brands can host a session with Raise at Home.</p><p><a class="btn btn-sun" href="{E(wa(PARTNER_MSG))}" target="_blank" rel="noopener">Create an event with us</a></p>
@@ -730,6 +791,7 @@ def main():
         im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
+    shutil.copytree(os.path.join(PHOTOS, "books"), os.path.join(OUT, "img", "books"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "gallery"), os.path.join(OUT, "img", "gallery"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "programs"), os.path.join(OUT, "img", "programs"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
