@@ -304,8 +304,14 @@ def testimonials():
 <div class="testi-side"><p>What parents say about Raise at Home, in their own words on Google.</p><div class="testi-ctl"><a class="btn btn-line btn-s" href="{E(C.GOOGLE_REVIEWS_URL)}" target="_blank" rel="noopener">Read all reviews &#8594;</a><button type="button" class="tarr" data-dir="-1" aria-label="Previous reviews">&#8249;</button><button type="button" class="tarr" data-dir="1" aria-label="Next reviews">&#8250;</button></div></div></div>
 <div class="ttrack" id="ttrack" tabindex="0" aria-label="Reviews">{cards}</div></div></section>'''
 
+def feat(a, short=False):
+    if not a.get("feature"): return ""
+    t = "Featured on theAsianparent" if short else a["feature"]
+    return f'<span class="feat-badge">{STAR}{E(t)}</span>'
+
+
 def art_card(a):
-    return f'''<a class="art" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div><p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>'''
+    return f'''<a class="art{" art-feat" if a.get("feature") else ""}" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div>{feat(a)}<p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>'''
 
 def tips_band():
     return f'''<section class="tipsband"><div class="wrap tipsband-in"><div><h2 class="h2">Free weekly parenting tips</h2><p>One practical idea every week, on WhatsApp. Games, reading ideas and confidence boosters. Leave any time.</p></div>
@@ -329,14 +335,14 @@ def pc_teaser():
 
 def parent_corner():
     arts = C.ARTICLES
-    slides = "".join(f'''<a class="slide" {art_href(a)}><img src="img/{a['img']}" alt=""><div class="slide-txt"><p class="tagline">{E(a['tag'])}</p><h2>{E(a['title'])}</h2><p>{E(a['summary'])}</p><p class="small">{E(a['ages'])}{mins_txt(a)}</p><span class="more">Read article</span></div></a>''' for a in arts[:4])
+    slides = "".join(f'''<a class="slide" {art_href(a)}><img src="img/{a['img']}" alt=""><div class="slide-txt">{feat(a)}<p class="tagline">{E(a['tag'])}</p><h2>{E(a['title'])}</h2><p>{E(a['summary'])}</p><p class="small">{E(a['ages'])}{mins_txt(a)}</p><span class="more">Read article</span></div></a>''' for a in arts[:4])
     dots = "".join(f'<button type="button" class="sdot" aria-label="Show article {i+1}"></button>' for i in range(min(4, len(arts))))
     tags = []
     for a in arts:
         if a["tag"] not in tags: tags.append(a["tag"])
     tabs = '<button type="button" class="ctab on" data-tag="all">All</button>' + "".join(f'<button type="button" class="ctab" data-tag="{E(t)}">{E(t)}</button>' for t in tags)
-    cards = "".join(f'''<a class="art" data-tag="{E(a['tag'])}" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div><p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>''' for a in arts)
-    latest = "".join(f'''<li><a {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><span><b>{E(a['title'])}</b><small>{E(a['tag'])}</small></span></a></li>''' for a in arts[:4])
+    cards = "".join(f'''<a class="art{" art-feat" if a.get("feature") else ""}" data-tag="{E(a['tag'])}" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div>{feat(a)}<p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>''' for a in arts)
+    latest = "".join(f'''<li><a {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><span><b>{E(a['title'])}</b><small>{E(a['tag'])}{" &middot; Featured" if a.get("feature") else ""}</small></span></a></li>''' for a in arts[:4])
     res = "".join(f'<li><a href="resources.html#{r["slug"]}">{E(r["title"])}</a></li>' for r in C.RESOURCES)
     return f'''<section class="mag-head"><div class="wrap"><p class="tagline">From the Raise at Home team</p><h1>Parent Corner</h1><p class="lead">Simple, practical ideas to help your child learn, speak and grow at home.</p></div></section>
 <section class="mag"><div class="wrap mag-in">
@@ -483,17 +489,81 @@ def counselling():
 <p>Pay by UPI, then send us the screenshot on WhatsApp. We reply within a day to fix a time.</p>
 <div class="sessions">{ss}</div></div></section>'''
 
+BOOK_LEVELS = [(1, "Creative Writing"), (2, "Creative Writing &amp; Storytelling"), (3, "Creative Writing &amp; Effective Communication"),
+               (4, "Creative Writing &amp; Public Speaking Skills"), (5, "Creative Writing &amp; Vocabulary Skills Development")]
+
+BOOK_PICS = [
+    ("All five levels of the RAH Creative Writing books"),
+    ("Level 1 Creative Writing book"),
+    ("Level 2 Creative Writing and Storytelling book"),
+    ("Level 3 Creative Writing and Effective Communication book"),
+    ("Level 4 Creative Writing and Public Speaking Skills book"),
+    ("Level 5 Creative Writing and Vocabulary Skills Development book"),
+    ("Inside page: Poetry reading skills, the poem Try Again"),
+    ("Inside page: Summer word mat with a sentence-writing activity"),
+    ("Inside pages: picture-based writing activities"),
+    ("Inside page: Vocabulary skills, a literacy word search"),
+    ("Inside page: Test your AI skills activity"),
+    ("Inside page: All-season word mat"),
+]
+
+
+def book_viewer():
+    thumbs = "".join(
+        f'<button type="button" data-i="{i}"{" class=\"on\"" if i == 0 else ""} aria-label="{E(a)}"><img src="img/books/thumb-{i + 1:02d}.jpg" alt="" loading="lazy"></button>'
+        for i, a in enumerate(BOOK_PICS))
+    return (f'<div class="bv" id="book-look"><div class="bv-main"><img src="img/books/book-01.jpg" alt="{E(BOOK_PICS[0])}" width="1400" height="933">'
+            f'<button type="button" class="hg-nav hg-prev" aria-label="Previous picture">&#8249;</button>'
+            f'<button type="button" class="hg-nav hg-next" aria-label="Next picture">&#8250;</button>'
+            f'<span class="bv-count">1 / {len(BOOK_PICS)}</span></div>'
+            f'<p class="bv-cap">{E(BOOK_PICS[0])}</p><div class="bv-thumbs">{thumbs}</div></div>')
+
+
 def books():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Books &amp; Events</h1><p class="lead">Activity books that build writing and speaking skills, and events where stories come alive.</p></div></section>
-<section class="band"><div class="wrap split">
-  <figure class="pic"><img src="img/creative-writing-books.jpg" alt="RAH Creative Writing activity books" width="948" height="609" loading="lazy"></figure>
-  <div><h2 class="h2">Creative Writing Books, set of 5</h2>
-  <p>Fun, easy activities that spark creativity and build strong writing skills. Available in 5 levels, starting at Level 1 for ages 5 to 7.</p>
-  <p class="price"><s>&#8377;2,500</s> &#8377;2,400 <span class="small">Free shipping</span></p>
-  <details><summary class="btn btn-sun">Buy now</summary>{pay_block("Creative Writing Books set of 5", 2400)}<p class="small">Share your delivery address and preferred level on WhatsApp after paying.</p></details>
-  <figure class="pic ev-photo"><img src="img/coro-book-table.jpg" alt="Parents browsing RAH activity books at our book stall" width="1400" height="933" loading="lazy"></figure><p class="small ev-cap">Parents browsing the books at our stall at CORO space</p></div>
-</div></section>
+<section class="band"><div class="wrap split book-split">
+  <div class="book-look">{book_viewer()}</div>
+  <div><h2 class="h2">Skill Development Books</h2>
+  <p>Fun, easy activities that spark creativity and build strong writing skills. There are 5 levels, one book each.</p>
+  <div class="book-opts">
+  <label class="bo bo-set"><input type="radio" name="bmode" value="set" checked><span><b>Full set of 5 books</b><small>One book for each of the 5 levels</small></span><em><s>&#8377;2,500</s> &#8377;2,400</em></label>
+  <label class="bo"><input type="radio" name="bmode" value="custom"><span><b>Choose your own levels</b><small>Any two levels or more, &#8377;500 per book</small></span><em>&#8377;500 each</em></label>
+  </div>
+  <div class="book-pick" id="book-pick" hidden>{"".join(f'<label><input type="checkbox" name="lv" value="{n}"><span><b>Level {n}</b> {t}</span></label>' for n, t in BOOK_LEVELS)}</div>
+  <p class="price" id="book-price"><s>&#8377;2,500</s> <span class="bp-amt">&#8377;2,400</span> <span class="small bp-note">Full set, free shipping in India</span></p>
+  <p class="small">Free shipping in India. Shipping abroad is available at an extra charge.</p>
+  <p><button type="button" class="btn btn-sun" id="book-buy">Buy now</button> <a class="linkbtn" href="#book-look">Look inside the books</a></p>
+  </div>
+</div>
+<div class="wrap" id="book-order-wrap" hidden><div class="demo">
+<form id="book-form" class="form" novalidate>
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <ol class="formsteps"><li class="on">Shipping details</li><li>Pay</li><li>Send screenshot</li></ol>
+  <h2 class="h2">Where should we send the books?</h2>
+  <label>Email<input name="email" type="email" required autocomplete="email"></label>
+  <div class="two"><label>First name<input name="first" required autocomplete="given-name"></label><label>Last name<input name="last" required autocomplete="family-name"></label></div>
+  <label>Phone / WhatsApp<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+  <label>Country<input name="country" required autocomplete="country-name" value="India"></label>
+  <label>Address<input name="address" required autocomplete="address-line1" placeholder="House number and street"></label>
+  <label><span>Apartment, suite, etc. <span class="opt">(optional)</span></span><input name="address2" autocomplete="address-line2"></label>
+  <div class="three"><label>City<input name="city" required autocomplete="address-level2"></label><label>State<input name="state" required autocomplete="address-level1"></label><label>PIN code<input name="pin" required autocomplete="postal-code" inputmode="numeric"></label></div>
+  <label><span>Note for us <span class="opt">(optional, for example if you need more than one set)</span></span><textarea name="note" rows="2"></textarea></label>
+  <p class="small">Shipping outside India is available at an extra charge. Fill in your address and we will WhatsApp you the total with shipping before you pay.</p>
+  <p class="err" role="alert" hidden>Please fill in the highlighted fields.</p>
+  <button class="btn btn-sun" type="submit">Continue to payment</button>
+</form>
+<div id="book-pay" class="form" hidden>
+  <ol class="formsteps"><li class="done">Shipping details</li><li class="on">Pay</li><li>Send screenshot</li></ol>
+  <h2 class="h2 book-in">Pay <span id="book-amt">&#8377;2,400</span> for <span id="book-what">the full set</span></h2>
+  <p class="small book-in">We have received your shipping details. Pay by UPI, then send us the payment screenshot on WhatsApp. We ship within 3 to 5 working days.</p>
+  <div class="book-abroad" hidden><h2 class="h2">Order received</h2><p>Thank you! We have received your order and address. Shipping outside India costs extra, so we will WhatsApp you the total with shipping and how to pay. You can also message us now.</p><a class="btn btn-main" id="book-wa-abroad" href="{E(wa('Hi RAH'))}" target="_blank" rel="noopener">Send order on WhatsApp</a></div>
+  {"".join(f'<div class="book-payopt" data-amt="{a}"{"" if a == 2400 else " hidden"}>' + pay_block("Creative Writing Books", a).replace('class="btn btn-line"', 'class="btn btn-line book-wa"') + '</div>' for a in (1000, 1500, 2000, 2400))}
+  <button class="linkbtn" type="button" id="book-back">Edit details</button>
+</div>
+</div></div>
+<div class="wrap"><figure class="pic ev-photo book-stall"><img src="img/coro-book-table.jpg" alt="Parents browsing RAH activity books at our book stall" width="1400" height="933" loading="lazy"></figure><p class="small ev-cap">Parents browsing the books at our stall at CORO space</p></div>
+</section>
 <section class="band band-soft"><div class="wrap split ev-split">
   <div><h2 class="h2">Events</h2><p>Musical storytelling, movement and music workshops, and book fairs, like our Musical Storytelling Time. New events are coming soon.</p>
   <p class="ev-host"><b>Partner with us.</b> Schools, venues and brands can host a session with Raise at Home.</p><p><a class="btn btn-sun" href="{E(wa(PARTNER_MSG))}" target="_blank" rel="noopener">Create an event with us</a></p>
@@ -730,6 +800,7 @@ def main():
         im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
+    shutil.copytree(os.path.join(PHOTOS, "books"), os.path.join(OUT, "img", "books"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "gallery"), os.path.join(OUT, "img", "gallery"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "programs"), os.path.join(OUT, "img", "programs"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)

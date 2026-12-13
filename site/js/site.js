@@ -4,6 +4,12 @@ function rahSend(subject, fields) {
   const data = Object.assign({ subject, from_name: 'Raise at Home website' }, fields, { 'Page': location.href });
   if (fields['Email'] && fields['Email'].includes('@')) data.replyto = fields['Email'];
   if (cfg.sheet) fetch(cfg.sheet, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(data) }).catch(() => {});
+  // no keys yet: email help@ through FormSubmit (help@ must click its one-time activation email)
+  if (!cfg.key && !cfg.sheet) {
+    const fs = Object.assign({ _subject: subject, _template: 'table', _captcha: 'false' }, fields, { 'Page': location.href });
+    if (data.replyto) fs._replyto = data.replyto;
+    fetch('https://formsubmit.co/ajax/help@raiseathome.com', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(fs) }).catch(() => {});
+  }
   if (cfg.key) fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({ access_key: cfg.key }, data)) }).catch(() => {});
 }
 {
@@ -390,4 +396,103 @@ function rahSend(subject, fields) {
   g.addEventListener('touchend', e => { if (x === null) return; const d = e.changedTouches[0].clientX - x; if (Math.abs(d) > 40) { show(i + (d < 0 ? 1 : -1)); play(); } x = null; });
   document.addEventListener('visibilitychange', () => document.hidden ? stop() : play());
   play();
+})();
+
+/* Books: look inside viewer */
+(function () {
+  const v = document.getElementById('book-look');
+  if (!v) return;
+  const main = v.querySelector('.bv-main img'), cap = v.querySelector('.bv-cap'), cnt = v.querySelector('.bv-count');
+  const th = [...v.querySelectorAll('.bv-thumbs button')];
+  let i = 0;
+  function show(n) {
+    th[i].classList.remove('on');
+    i = (n + th.length) % th.length;
+    th[i].classList.add('on');
+    main.src = 'img/books/book-' + String(i + 1).padStart(2, '0') + '.jpg';
+    main.alt = cap.textContent = th[i].getAttribute('aria-label');
+    cnt.textContent = (i + 1) + ' / ' + th.length;
+    th[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  th.forEach((b, n) => b.addEventListener('click', () => show(n)));
+  v.querySelector('.hg-prev').addEventListener('click', () => show(i - 1));
+  v.querySelector('.hg-next').addEventListener('click', () => show(i + 1));
+  let x = null;
+  main.addEventListener('touchstart', e => { x = e.touches[0].clientX; }, { passive: true });
+  main.addEventListener('touchend', e => { if (x === null) return; const d = e.changedTouches[0].clientX - x; if (Math.abs(d) > 40) show(i + (d < 0 ? 1 : -1)); x = null; });
+  main.addEventListener('click', () => {
+    const z = document.createElement('div'); z.className = 'bv-zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-label', main.alt);
+    const im = document.createElement('img'); im.src = main.src; im.alt = main.alt; z.appendChild(im);
+    const close = () => { z.remove(); removeEventListener('keydown', key); };
+    const key = e => { if (e.key === 'Escape') close(); };
+    z.addEventListener('click', close); addEventListener('keydown', key); document.body.appendChild(z);
+  });
+})();
+
+/* Books: shipping details form, emailed to help@ before payment */
+(function () {
+  const form = document.getElementById('book-form');
+  if (!form) return;
+  const wrap = document.getElementById('book-order-wrap'), pay = document.getElementById('book-pay');
+  const boxes = [...document.querySelectorAll('#book-pick input')], price = document.getElementById('book-price');
+  const modes = [...document.querySelectorAll('input[name=bmode]')], pick = document.getElementById('book-pick');
+  let lv = [1, 2, 3, 4, 5], amt = 2400;
+  function calc() {
+    const set = modes[0].checked;
+    pick.hidden = set;
+    lv = set ? [1, 2, 3, 4, 5] : boxes.filter(b => b.checked).map(b => +b.value);
+    if (!set && lv.length === 5) { modes[0].checked = true; boxes.forEach(b => { b.checked = false; }); return calc(); }
+    amt = set ? 2400 : lv.length * 500;
+    price.querySelector('s').hidden = !set;
+    price.querySelector('.bp-amt').textContent = lv.length >= 2 ? '\u20B9' + amt.toLocaleString('en-IN') : 'Tick at least 2 levels';
+    price.querySelector('.bp-note').textContent = set ? 'Full set, free shipping in India' : lv.length >= 2 ? lv.length + ' books at \u20B9500 each' : 'Custom orders need a minimum of 2 books';
+    document.getElementById('book-buy').disabled = lv.length < 2;
+  }
+  const reset = () => { calc(); if (!wrap.hidden) { pay.hidden = true; form.hidden = false; } };
+  boxes.forEach(b => b.addEventListener('change', reset));
+  modes.forEach(m => m.addEventListener('change', reset));
+  calc();
+  const what = () => lv.length === 5 ? 'Full set of 5 levels' : 'Level ' + lv.join(', ');
+  document.getElementById('book-buy').addEventListener('click', () => {
+    wrap.hidden = false; form.hidden = false; pay.hidden = true;
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  form.addEventListener('input', e => { if (e.target.value.trim()) e.target.classList.remove('bad'); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let ok = true;
+    for (const el of form.querySelectorAll('[required]')) {
+      const bad = !el.value.trim() || (el.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim()));
+      el.classList.toggle('bad', bad);
+      if (bad) ok = false;
+    }
+    form.querySelector('.err').hidden = ok;
+    if (!ok) return;
+    const v = n => form.elements[n].value.trim();
+    const name = v('first') + ' ' + v('last');
+    const addr = [v('address'), v('address2'), v('city'), v('state') + ' ' + v('pin'), v('country')].filter(Boolean).join(', ');
+    if (!form.elements.botcheck.checked) {
+      rahSend('New book order: ' + name, {
+        'Lead type': 'Book order', 'Books': 'Creative Writing: ' + what(), 'Amount': 'Rs ' + amt.toLocaleString('en-IN'),
+        'Name': name, 'Email': v('email'), 'Phone': v('phone'),
+        'Address': v('address'), 'Apartment, suite': v('address2') || '-',
+        'City': v('city'), 'State': v('state'), 'PIN code': v('pin'), 'Country': v('country'),
+        'Note': v('note') || '-', 'Payment': /^\s*(india|bharat|in)\s*$/i.test(v('country')) ? 'Pending: customer was shown the UPI payment step' : 'Abroad: send the customer the total with shipping'
+      });
+    }
+    const lines = ['Hi RAH, I have paid Rs ' + amt.toLocaleString('en-IN') + ' for Creative Writing books: ' + what() + '.', 'Name: ' + name, 'Phone: ' + v('phone'), 'Email: ' + v('email'), 'Ship to: ' + addr, v('note') ? 'Note: ' + v('note') : '', 'Payment screenshot attached.'].filter(Boolean);
+    const abroad = !/^\s*(india|bharat|in)\s*$/i.test(v('country'));
+    pay.querySelectorAll('.book-in').forEach(x => { x.hidden = abroad; });
+    pay.querySelector('.book-abroad').hidden = !abroad;
+    document.querySelectorAll('.book-payopt').forEach(o => { o.hidden = abroad || +o.dataset.amt !== amt; });
+    if (abroad) lines[0] = 'Hi RAH, I would like to order Creative Writing books: ' + what() + ' (Rs ' + amt.toLocaleString('en-IN') + ' plus shipping to ' + v('country') + ').';
+    if (abroad) lines[lines.length - 1] = 'Please share the total with shipping.';
+    document.getElementById('book-wa-abroad').href = 'https://wa.me/' + document.querySelector('.book-wa').href.split('wa.me/')[1].split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n'));
+    document.getElementById('book-amt').textContent = '\u20B9' + amt.toLocaleString('en-IN');
+    document.getElementById('book-what').textContent = lv.length === 5 ? 'the full set' : (lv.length > 1 ? 'Levels ' : 'Level ') + lv.join(', ');
+    document.querySelectorAll('.book-wa').forEach(wa => { wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n')); });
+    form.hidden = true; pay.hidden = false;
+    pay.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.getElementById('book-back').addEventListener('click', () => { pay.hidden = true; form.hidden = false; });
 })();
