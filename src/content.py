@@ -301,6 +301,8 @@ PARTNERS = [
     {"name": "Amazon.in", "logo": "partners/amazon-in.png", "h": 48, "note": "Amazon.in"},
     {"name": "The ParentInc", "logo": "partners/the-parentinc.png", "h": 40, "note": "The ParentInc"},
     {"name": "theAsianparent Group", "logo": "partners/theasianparent.png", "url": "https://sg.theasianparent.com/10-simple-ways-to-improve-your-childs-handwriting-at-home", "note": "Our handwriting article on theAsianparent"},
+    {"name": "Mussoorie Heritage Centre", "logo": "partners/mussoorie-heritage-centre.png", "note": "Mussoorie Heritage Centre"},
+    {"name": "Landour Literature & Arts Festival", "logo": "partners/llaf.png", "h": 84, "note": "Landour Literature & Arts Festival"},
 ]
 
 # Articles published with partners (open on the partner's site; no page of our own).
