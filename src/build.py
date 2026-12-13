@@ -450,8 +450,15 @@ def counselling():
     ss = "".join(f'''<article class="sess"><div class="sess-top"><h3>{E(n)}</h3><p class="meta"><span>{t}</span><b>&#8377;{a:,}</b></p><p>{E(d).replace(chr(10), '<br>')}</p></div>
 <details><summary class="btn btn-main">Book and pay</summary>{pay_block(n, a)}</details></article>''' for n, t, a, d in SESSIONS)
     return f'''
-<section class="pagehead"><div class="wrap"><h1>Counselling</h1><p class="lead">Some children need more than lessons. Our online counselling sessions help with the worries and habits that hold them back.</p></div></section>
-<section class="band band-soft"><div class="wrap"><h2 class="h2">Online counselling sessions</h2>
+<section class="cs-hero"><div class="wrap">
+<h1>We are here to help every child feel heard, confident and well</h1>
+<div class="cs-hero-in"><div class="cs-hero-txt">
+<p>Raise at Home counselling is all about helping children, and the families around them, through better emotional health.</p>
+<p>Is your child shy, anxious, restless, struggling with screen dependence, or exceptionally gifted? Our team of experienced counsellors and child psychologists is just one click away.</p>
+<p>We also guide parents to understand their child&rsquo;s needs and nurture a positive, encouraging home environment.</p>
+<a class="btn btn-sun" href="#sessions">Book a session</a></div>
+<div class="cs-collage" aria-hidden="true"><img src="img/storytelling-session.jpg" alt="" loading="eager" style="--r:-8deg;--x:0%;--y:4%;--i:0"><img src="img/programs/catchup.jpg" alt="" loading="eager" style="--r:6deg;--x:26%;--y:0%;--i:1"><img src="img/coro-child.jpg" alt="" loading="eager" style="--r:-4deg;--x:52%;--y:8%;--i:2"><img src="img/coro-vocabulary.jpg" alt="" loading="eager" style="--r:9deg;--x:10%;--y:46%;--i:3"><img src="img/programs/skills.jpg" alt="" loading="eager" style="--r:-10deg;--x:40%;--y:44%;--i:4"><img src="img/coro-ribbon-dance.jpg" alt="" loading="eager" style="--r:4deg;--x:66%;--y:40%;--i:5"></div></div></div></section>
+<section class="band band-soft" id="sessions"><div class="wrap"><h2 class="h2">Online counselling sessions</h2>
 <p>Pay by UPI, then send us the screenshot on WhatsApp. We reply within a day to fix a time.</p>
 <div class="sessions">{ss}</div></div></section>'''
 
