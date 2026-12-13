@@ -80,21 +80,21 @@ def pay_block(label, amt):
 </div>'''
 
 # Public address of the site, used for link previews (WhatsApp, Facebook, LinkedIn, X).
-# Change to "https://www.raiseathome.com/" when the site moves to the main domain.
-SITE_URL = "https://preview.raiseathome.com/site/"
+SITE_URL = "https://www.raiseathome.com/"
 OG_TITLE = "Raise at Home (RAH): Shaping the Next Generation of Innovators"
 OG_DESC = "Discover our Skill development programs, Creative writing Books and Musical Storytelling Events."
-OG_IMG = "img/og-preview.jpg"  # built by src/make_og.py, 1200x630
+OG_IMG = SITE_URL + "og-preview.jpg"  # built by src/make_og.py, 1200x630, at the top of the repo and site/
 
 def og_tags(fname):
-    url = SITE_URL + ("" if fname == "index.html" else fname)
-    img = SITE_URL + OG_IMG
+    img = OG_IMG
+    # og:url only on the home page; other pages default to the address that was shared.
+    url_tag = f'<meta property="og:url" content="{E(SITE_URL)}">' if fname == "index.html" else ""
     return (f'\n<meta property="og:type" content="website"><meta property="og:site_name" content="Raise at Home">'
             f'<meta property="og:title" content="{E(OG_TITLE)}"><meta property="og:description" content="{E(OG_DESC)}">'
-            f'<meta property="og:url" content="{E(url)}"><meta property="og:image" content="{E(img)}">'
+            f'{url_tag}<meta property="og:image" content="{E(img)}">'
             f'<meta property="og:image:secure_url" content="{E(img)}"><meta property="og:image:type" content="image/jpeg">'
             f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-            f'<meta property="og:image:alt" content="Children in a Raise at Home skills class, a Creative Writing book, and a musical storytelling event">'
+            f'<meta property="og:image:alt" content="A Raise at Home storytelling session, Creative Writing books, and a child working on a worksheet">'
             f'\n<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(OG_TITLE)}">'
             f'<meta name="twitter:description" content="{E(OG_DESC)}"><meta name="twitter:image" content="{E(img)}">')
 
