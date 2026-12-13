@@ -796,7 +796,7 @@ def main():
         im = Image.open(os.path.join(PHOTOS, n + ".png")).convert("RGB")
         if box: im = im.crop(box)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=84, optimize=True, progressive=True)
-    for n in ("coro-ribbon-dance", "coro-child", "coro-book-table", "coro-vocabulary", "asianparent-handwriting", "handwriting-tips", "vocabulary-games"):
+    for n in ("coro-ribbon-dance", "coro-child", "coro-book-table", "coro-vocabulary", "asianparent-handwriting", "vocab-reader"):
         im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)

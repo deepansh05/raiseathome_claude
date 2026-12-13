@@ -9,7 +9,7 @@ ARTICLES = [
  "slug": "vocabulary-games-at-home",
  "title": "10 everyday games that grow your child's vocabulary",
  "tag": "Vocabulary", "ages": "Ages 3 to 10", "mins": 5, "date": "8 December 2026",
- "img": "vocabulary-games.jpg", "fit": "contain",
+ "img": "vocab-reader.jpg", "fit": "contain",
  "summary": "No flashcards needed. Ten quick games you can play in the car, at dinner or before bed.",
  "program": "vocabulary",
  "body": """
@@ -63,7 +63,7 @@ ARTICLES = [
  "slug": "better-handwriting-10-minutes",
  "title": "Better handwriting in 10 minutes a day",
  "tag": "Handwriting", "ages": "Ages 4 to 12", "mins": 4, "date": "8 December 2026",
- "img": "handwriting-tips.jpg", "fit": "contain",
+ "img": "creative-writing-books.jpg",
  "summary": "Grip, posture and a short daily routine make a bigger difference than pages of copying.",
  "program": "handwriting",
  "body": """
