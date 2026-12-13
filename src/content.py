@@ -9,7 +9,7 @@ ARTICLES = [
  "slug": "vocabulary-games-at-home",
  "title": "10 everyday games that grow your child's vocabulary",
  "tag": "Vocabulary", "ages": "Ages 3 to 10", "mins": 5, "date": "8 December 2026",
- "img": "vocabulary-games.jpg", "fit": "contain",
+ "img": "vocabulary-games.jpg",
  "summary": "No flashcards needed. Ten quick games you can play in the car, at dinner or before bed.",
  "program": "vocabulary",
  "body": """
