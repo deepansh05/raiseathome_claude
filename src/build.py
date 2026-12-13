@@ -157,6 +157,31 @@ def icon(kind):
     }
     return f'<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{paths[kind]}</svg>'
 
+GALLERY = [
+    ("coro-1.jpg", "An RAH teacher reading a picture book to children seated on cushions, with a guitarist playing"),
+    ("coro-2.jpg", "A father and son dancing with colourful ribbons at an RAH storytelling event"),
+    ("coro-3.jpg", "Children waving ribbons while the RAH teacher and parents cheer"),
+    ("coro-4.jpg", "The RAH teacher holding up a puppet and a picture book for the children"),
+    ("coro-5.jpg", "Parents and children in a circle during an RAH musical storytelling session"),
+    ("coro-6.jpg", "The RAH teacher laughing with the children while telling a story"),
+    ("coro-7.jpg", "A smiling boy dancing with a blue ribbon"),
+    ("coro-8.jpg", "A lion puppet used to tell a story to the children"),
+]
+
+
+def hero_gallery():
+    slides = "".join(
+        f'<img src="img/gallery/{f}" alt="{a}" width="1400" height="933"{"" if i == 0 else " loading=\"lazy\""}'
+        f'{" class=\"on\"" if i == 0 else ""}>' for i, (f, a) in enumerate(GALLERY))
+    dots = "".join(f'<button type="button" aria-label="Photo {i + 1}"{" class=\"on\"" if i == 0 else ""}></button>'
+                   for i in range(len(GALLERY)))
+    return (f'<figure class="hero-pic hero-gal" aria-roledescription="carousel" aria-label="Photos from RAH sessions">'
+            f'<div class="hg-track">{slides}</div>'
+            f'<button type="button" class="hg-nav hg-prev" aria-label="Previous photo">&#8249;</button>'
+            f'<button type="button" class="hg-nav hg-next" aria-label="Next photo">&#8250;</button>'
+            f'<div class="hg-dots">{dots}</div></figure>')
+
+
 def home():
     best = f'<span class="best-badge best-sm">{STAR}Bestsellers: Handwriting &amp; Storytelling</span>'
     cards = "".join(f'<a class="prog{" has-best" if k == "skills" else ""}" href="programs.html#{k}" style="--c:{c}"><span class="dot"></span><h3>{E(n)}</h3><p>{E(d)}</p>{best if k == "skills" else ""}</a>' for k, n, d, c in PROGRAMS)
@@ -168,7 +193,7 @@ def home():
     <p class="lead"><strong>Every Child Is Unique. So Is Their Learning Journey.</strong><br>Personalised Home &amp; Online Classes Tailored to Your Child's Needs.</p>
     <div class="row"><a class="btn btn-sun" href="book-demo.html">Book a demo class</a><a class="btn btn-ghost" href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
   </div>
-  <figure class="hero-pic"><img src="img/storytelling-session.jpg" alt="An RAH teacher leading a storytelling session with young children seated on cushions" width="968" height="630"></figure>
+  {hero_gallery()}
 </div></section>
 {awards_strip()}
 {numbers_strip()}
@@ -705,6 +730,7 @@ def main():
         im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
+    shutil.copytree(os.path.join(PHOTOS, "gallery"), os.path.join(OUT, "img", "gallery"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "programs"), os.path.join(OUT, "img", "programs"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "awards"), os.path.join(OUT, "img", "awards"), dirs_exist_ok=True)

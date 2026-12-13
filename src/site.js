@@ -364,3 +364,30 @@ function rahSend(subject, fields) {
       io.observe(strip); }
   }
 }
+
+/* Home hero photo gallery */
+(function () {
+  const g = document.querySelector('.hero-gal');
+  if (!g) return;
+  const imgs = g.querySelectorAll('.hg-track img'), dots = g.querySelectorAll('.hg-dots button');
+  let i = 0, t = null;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(n) {
+    imgs[i].classList.remove('on'); dots[i].classList.remove('on');
+    i = (n + imgs.length) % imgs.length;
+    imgs[i].loading = 'eager';
+    imgs[i].classList.add('on'); dots[i].classList.add('on');
+    imgs[(i + 1) % imgs.length].loading = 'eager';
+  }
+  function play() { if (!still) { clearInterval(t); t = setInterval(() => show(i + 1), 4500); } }
+  function stop() { clearInterval(t); }
+  dots.forEach((d, n) => d.addEventListener('click', () => { show(n); play(); }));
+  g.querySelector('.hg-prev').addEventListener('click', () => { show(i - 1); play(); });
+  g.querySelector('.hg-next').addEventListener('click', () => { show(i + 1); play(); });
+  g.addEventListener('mouseenter', stop); g.addEventListener('mouseleave', play);
+  let x = null;
+  g.addEventListener('touchstart', e => { x = e.touches[0].clientX; }, { passive: true });
+  g.addEventListener('touchend', e => { if (x === null) return; const d = e.changedTouches[0].clientX - x; if (Math.abs(d) > 40) { show(i + (d < 0 ? 1 : -1)); play(); } x = null; });
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : play());
+  play();
+})();
