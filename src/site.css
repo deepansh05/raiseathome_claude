@@ -472,3 +472,4 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .bo-set{position:relative}.bo-set::after{content:"Best value";position:absolute;top:-10px;right:14px;background:#ffc83d;color:#1a1300;font-size:11px;font-weight:800;padding:2px 9px;border-radius:10px}
 .book-pick{margin:0 0 16px 18px}
 .pc-teaser{padding-bottom:12px}.pc-teaser+.band.testi{padding-top:32px}
+.fit-contain{object-fit:contain!important;background:#fdf1e1}
