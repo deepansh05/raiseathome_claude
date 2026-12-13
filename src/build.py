@@ -133,6 +133,8 @@ SKILLS = [
 BESTSELLERS = ("handwriting", "storytelling")  # starred as most loved on home + programs pages
 STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>'
 
+PROGRAM_LABEL = {"skills": "Life skills", "stem": "Future skills", "catchup": "School support", "piano": "Music", "yoga": "Health &amp; Wellness"}
+
 PROGRAM_TYPES = [
     ("skills", "Skill development", "Seven core skills that help children write, speak and connect with confidence, and feel good about themselves. One demo class covers them all: we assess your child and suggest the right mix.", "#ffd43b",
      "vocabulary storytelling creative-writing handwriting communication public-speaking social emotional wellbeing", SKILLS),
@@ -155,6 +157,31 @@ def icon(kind):
     }
     return f'<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{paths[kind]}</svg>'
 
+GALLERY = [
+    ("coro-1.jpg", "An RAH teacher reading a picture book to children seated on cushions, with a guitarist playing"),
+    ("coro-2.jpg", "A father and son dancing with colourful ribbons at an RAH storytelling event"),
+    ("coro-3.jpg", "Children waving ribbons while the RAH teacher and parents cheer"),
+    ("coro-4.jpg", "The RAH teacher holding up a puppet and a picture book for the children"),
+    ("coro-5.jpg", "Parents and children in a circle during an RAH musical storytelling session"),
+    ("coro-6.jpg", "The RAH teacher laughing with the children while telling a story"),
+    ("coro-7.jpg", "A smiling boy dancing with a blue ribbon"),
+    ("coro-8.jpg", "A lion puppet used to tell a story to the children"),
+]
+
+
+def hero_gallery():
+    slides = "".join(
+        f'<img src="img/gallery/{f}" alt="{a}" width="1400" height="933"{"" if i == 0 else " loading=\"lazy\""}'
+        f'{" class=\"on\"" if i == 0 else ""}>' for i, (f, a) in enumerate(GALLERY))
+    dots = "".join(f'<button type="button" aria-label="Photo {i + 1}"{" class=\"on\"" if i == 0 else ""}></button>'
+                   for i in range(len(GALLERY)))
+    return (f'<figure class="hero-pic hero-gal" aria-roledescription="carousel" aria-label="Photos from RAH sessions">'
+            f'<div class="hg-track">{slides}</div>'
+            f'<button type="button" class="hg-nav hg-prev" aria-label="Previous photo">&#8249;</button>'
+            f'<button type="button" class="hg-nav hg-next" aria-label="Next photo">&#8250;</button>'
+            f'<div class="hg-dots">{dots}</div></figure>')
+
+
 def home():
     best = f'<span class="best-badge best-sm">{STAR}Bestsellers: Handwriting &amp; Storytelling</span>'
     cards = "".join(f'<a class="prog{" has-best" if k == "skills" else ""}" href="programs.html#{k}" style="--c:{c}"><span class="dot"></span><h3>{E(n)}</h3><p>{E(d)}</p>{best if k == "skills" else ""}</a>' for k, n, d, c in PROGRAMS)
@@ -166,7 +193,7 @@ def home():
     <p class="lead"><strong>Every Child Is Unique. So Is Their Learning Journey.</strong><br>Personalised Home &amp; Online Classes Tailored to Your Child's Needs.</p>
     <div class="row"><a class="btn btn-sun" href="book-demo.html">Book a demo class</a><a class="btn btn-ghost" href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
   </div>
-  <figure class="hero-pic"><img src="img/storytelling-session.jpg" alt="An RAH teacher leading a storytelling session with young children seated on cushions" width="968" height="630"></figure>
+  {hero_gallery()}
 </div></section>
 {awards_strip()}
 {numbers_strip()}
@@ -408,7 +435,7 @@ def about():
 <section class="cta"><div class="wrap"><h2>See how we work with your child.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
 
 PROGRAM_LOOK = {  # panel colour, photo in img/ (None = icon panel until a real photo is added)
-    "skills": ("#12707a", "programs/skills.jpg", "An RAH teacher telling a story with a colourful monster puppet while a musician plays guitar", "62% 30%"),
+    "skills": ("#12707a", "programs/skills.jpg", "An RAH teacher reading a picture book to children with a colourful monster puppet while a musician plays guitar", "90% 45%"),
     "stem": ("#5b3a9b", "programs/stem.svg", "STEM: science, technology, engineering and mathematics", "center", "contain"),
     "catchup": ("#24804a", "programs/catchup.jpg", "A teacher helping a young child read through his schoolbook", "12% 50%"),
     "piano": ("#b8326b", "programs/piano.jpg", "A child's hand playing the keys of a white piano", "55% 50%"),
@@ -427,7 +454,7 @@ def programs():
         anchors = "".join(f'<span id="{x}" class="anchor"></span>' for x in alias.split() if x not in {s_[0] for s_ in (skills or [])})
         inner = ""
         if skills:
-            inner = '<p class="best-badge">' + STAR + 'Most loved: Handwriting &amp; Storytelling</p><ul class="pt-skills">' + "".join(
+            inner = '<ul class="pt-skills">' + "".join(
                 f'<li id="{sk}" title="{E(sd)}"{" class=\"best\"" if sk in BESTSELLERS else ""}>{STAR + E(sn) + "<b>Bestseller</b>" if sk in BESTSELLERS else E(sn)}</li>' for sk, sn, sd in skills) + '</ul>'
         btn = "Book a demo for skill development" if skills else "Book a demo"
         if photo:
@@ -435,7 +462,7 @@ def programs():
         else:
             pic = f'<figure class="pt-photo pt-icon" style="--bg:{bg}"><svg viewBox="0 0 100 100" aria-hidden="true">{PROGRAM_ICON[k]}</svg></figure>'
         return f'''<section class="pt-split{' flip' if i % 2 else ''}" id="{k}" style="--bg:{bg}">{anchors}{pic}
-<div class="pt-text"><div class="pt-in"><p class="pt-num">Program {i + 1}</p><h2>{E(n)}</h2><p>{E(d)}</p>{inner}
+<div class="pt-text"><div class="pt-in"><p class="pt-num">{PROGRAM_LABEL[k]}</p><h2>{E(n)}</h2><p>{E(d)}</p>{inner}
 <p class="pt-meta">Live online or at home &middot; Hourly or monthly</p><a class="btn btn-sun" href="book-demo.html#{k}">{btn}</a></div></div></section>'''
     rows = "".join(row(i, *t) for i, t in enumerate(PROGRAM_TYPES))
     return f'''
@@ -703,6 +730,7 @@ def main():
         im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
+    shutil.copytree(os.path.join(PHOTOS, "gallery"), os.path.join(OUT, "img", "gallery"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "programs"), os.path.join(OUT, "img", "programs"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "awards"), os.path.join(OUT, "img", "awards"), dirs_exist_ok=True)
