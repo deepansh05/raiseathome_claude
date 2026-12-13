@@ -188,8 +188,9 @@ def hero_gallery():
 
 
 def home():
-    best = f'<span class="best-badge best-sm">{STAR}Bestsellers: Handwriting &amp; Storytelling</span>'
-    cards = "".join(f'<a class="prog{" has-best" if k == "skills" else ""}" href="programs.html#{k}" style="--c:{c}"><span class="dot"></span><h3>{E(n)}</h3><p>{E(d)}</p>{best if k == "skills" else ""}</a>' for k, n, d, c in PROGRAMS)
+    best = {"skills": "Bestsellers: Handwriting &amp; Storytelling", "stem": "Bestseller: First principles thinking"}
+    badge = lambda k: f'<span class="best-badge best-sm">{STAR}{best[k]}</span>' if k in best else ""
+    cards = "".join(f'<a class="prog{" has-best" if k in best else ""}" href="programs.html#{k}" style="--c:{c}"><span class="dot"></span><h3>{E(n)}</h3><p>{E(d)}</p>{badge(k)}</a>' for k, n, d, c in PROGRAMS)
     return f'''
 <section class="hero"><div class="wrap hero-in">
   <div class="hero-txt">
