@@ -162,10 +162,12 @@ GALLERY = [
     ("coro-2.jpg", "A father and son dancing with colourful ribbons at an RAH storytelling event"),
     ("reader-1.jpg", "Our fun readers: a girl smiling with her RAH Level 3 Creative Writing book"),
     ("coro-3.jpg", "Children waving ribbons while the RAH teacher and parents cheer"),
+    ("ceo-1.jpg", "The RAH team with fellow founders and panellists at CEO Conclave 2.0, Manipal University Jaipur"),
     ("coro-4.jpg", "The RAH teacher holding up a puppet and a picture book for the children"),
     ("coro-5.jpg", "Parents and children in a circle during an RAH musical storytelling session"),
     ("reader-2.jpg", "Our fun readers: a boy holding his RAH Level 4 Creative Writing book"),
     ("coro-6.jpg", "The RAH teacher laughing with the children while telling a story"),
+    ("ceo-2.jpg", "RAH on stage with the panellists of CEO Conclave 2.0 at Manipal University Jaipur"),
     ("coro-7.jpg", "A smiling boy dancing with a blue ribbon"),
     ("coro-8.jpg", "A lion puppet used to tell a story to the children"),
     ("reader-3.jpg", "Our fun readers: a young girl holding two RAH Creative Writing books"),
@@ -175,7 +177,7 @@ GALLERY = [
 def hero_gallery():
     slides = "".join(
         f'<img src="img/gallery/{f}" alt="{a}" width="1400" height="933"{"" if i == 0 else " loading=\"lazy\""}'
-        f'{" class=\"" + ("on " if i == 0 else "") + ("tall" if f.startswith("reader") else "") + "\""}>' for i, (f, a) in enumerate(GALLERY))
+        f'{" class=\"" + ("on " if i == 0 else "") + ("tall" if f.startswith("reader") or f == "ceo-2.jpg" else "") + "\""}>' for i, (f, a) in enumerate(GALLERY))
     dots = "".join(f'<button type="button" aria-label="Photo {i + 1}"{" class=\"on\"" if i == 0 else ""}></button>'
                    for i in range(len(GALLERY)))
     return (f'<figure class="hero-pic hero-gal" aria-roledescription="carousel" aria-label="Photos from RAH sessions">'
