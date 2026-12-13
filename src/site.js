@@ -496,3 +496,41 @@ function rahSend(subject, fields) {
   });
   document.getElementById('book-back').addEventListener('click', () => { pay.hidden = true; form.hidden = false; });
 })();
+// counselling session booking: details -> email help@ -> UPI pay -> WhatsApp
+{
+  const form = document.getElementById('couns-form');
+  if (form) {
+    const pay = document.getElementById('couns-pay');
+    const f = form.elements;
+    document.querySelectorAll('a[data-sess]').forEach(a => a.addEventListener('click', () => { f.session.value = a.dataset.sess; pay.hidden = true; form.hidden = false; }));
+    form.addEventListener('input', e => { if (e.target.classList) e.target.classList.remove('bad'); });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      let ok = true;
+      for (const el of form.querySelectorAll('[required]')) { const bad = !el.value.trim(); el.classList.toggle('bad', bad); if (bad) ok = false; }
+      form.querySelector('.err').hidden = ok;
+      if (!ok) return;
+      const v = n => f[n].value.trim();
+      const sessName = f.session.options[f.session.selectedIndex].text;
+      if (!f.botcheck.checked) rahSend('New counselling booking: ' + v('name'), {
+        'Lead type': 'Counselling session',
+        'Session': sessName,
+        'Name': v('name'),
+        'Phone': v('phone'),
+        'Email': v('email') || 'not given',
+        'Country and city': v('place'),
+        "Child's age": v('age'),
+        'Preferred times': v('when') || '-',
+        'Support needed': v('concern')
+      });
+      const lines = ['Hi RAH, I would like to book: ' + sessName, 'Parent: ' + v('name'), 'Phone: ' + v('phone'), v('email') ? 'Email: ' + v('email') : '',
+        'Location: ' + v('place'), "Child's age: " + v('age'), v('when') ? 'Preferred times: ' + v('when') : '', 'Payment screenshot attached.'].filter(Boolean);
+      pay.querySelectorAll('.c-pay').forEach(d => { d.hidden = d.dataset.sess !== f.session.value; });
+      const wa = pay.querySelector(`.c-pay[data-sess="${f.session.value}"] .c-wa`);
+      if (wa) wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n'));
+      form.hidden = true; pay.hidden = false;
+      pay.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('couns-back').addEventListener('click', () => { pay.hidden = true; form.hidden = false; });
+  }
+}

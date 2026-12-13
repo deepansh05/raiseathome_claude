@@ -221,7 +221,7 @@ def home():
 
 <section class="band"><div class="wrap split">
   <div><h2 class="h2">A Little Support Today. A More Confident Tomorrow!</h2>
-  <p>Is your child shy, anxious, restless, struggling with screen dependence, or exceptionally gifted? Our team of experienced counsellors and child psychologists is just one click away.</p>
+  <p>Is your child shy, anxious, restless, struggling with screen dependence, or exceptionally gifted? Our team of experienced counsellors and child psychologists is just one click away, online from anywhere.</p>
   <p>Let&rsquo;s understand your child&rsquo;s needs and help them flourish.</p>
   <a class="btn btn-main" href="counselling.html">Book Your Child&rsquo;s Consultation Today!</a></div>
   <ol class="steps"><li><b>Book a demo class</b><span>&#8377;1,000, paid by UPI.</span></li><li><b>We assess your child</b><span>and suggest a plan.</span></li><li><b>Choose your classes</b><span>hourly or monthly, at home or online.</span></li></ol>
@@ -489,12 +489,41 @@ def programs():
 
 def counselling():
     ss = "".join(f'''<article class="sess"><div class="sess-top"><h3>{E(n)}</h3><p class="meta"><span>{t}</span><b>&#8377;{a:,}</b></p><p>{E(d).replace(chr(10), '<br>')}</p></div>
-<details><summary class="btn btn-main">Book and pay</summary>{pay_block(n, a)}</details></article>''' for n, t, a, d in SESSIONS)
+<a class="btn btn-main" href="#book-session" data-sess="{k}">Book this session</a></article>''' for k, (n, t, a, d) in enumerate(SESSIONS))
+    sopts = "".join(f'<option value="{k}">{E(n)} ({t}, &#8377;{a:,})</option>' for k, (n, t, a, d) in enumerate(SESSIONS))
+    ages = "".join(f"<option>{a}</option>" for a in range(3, 17))
+    pays = "".join(f'<div class="c-pay" data-sess="{k}" hidden><h2 class="h2">Pay &#8377;{a:,} for {E(n)}</h2>'
+                   + pay_block(n, a).replace("Paid? Send screenshot on WhatsApp", "Paid? Send details and screenshot").replace('class="btn btn-line"', 'class="btn btn-line c-wa"')
+                   + '</div>' for k, (n, t, a, d) in enumerate(SESSIONS))
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Counselling</h1><p class="lead">Some children need more than lessons. Our online counselling sessions help with the worries and habits that hold them back.</p></div></section>
 <section class="band band-soft" id="sessions"><div class="wrap"><h2 class="h2">Online counselling sessions</h2>
-<p>Pay by UPI, then send us the screenshot on WhatsApp. We reply within a day to fix a time.</p>
-<div class="sessions">{ss}</div></div></section>'''
+<p>All counselling sessions are online, by video call, wherever you are. Choose a session, tell us about your child, then pay by UPI. We reply within a day to fix a time.</p>
+<div class="sessions">{ss}</div></div></section>
+<section class="band" id="book-session"><div class="wrap demo">
+<form id="couns-form" class="form" novalidate>
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <h2 class="h2">Book a counselling session</h2>
+  <ol class="formsteps"><li class="on">Your details</li><li>Pay</li><li>Send on WhatsApp</li></ol>
+  <label>Session<select name="session" required><option value="">Choose</option>{sopts}</select></label>
+  <label>Parent's name<input name="name" required autocomplete="name"></label>
+  <label>Phone / WhatsApp<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+  <label><span>Email <span class="opt">(optional)</span></span><input name="email" type="email" autocomplete="email"></label>
+  <label>Country and city<input name="place" required autocomplete="address-level2" placeholder="For example, Dubai, UAE"></label>
+  <div class="two"><label>Child's age<select name="age" required><option value="">Choose</option>{ages}</select></label>
+  <label><span>Preferred days and times <span class="opt">(optional)</span></span><input name="when" placeholder="For example, weekday evenings"></label></div>
+  <label>What would you like support with?<textarea name="concern" rows="4" required placeholder="A few lines about your child and what you have noticed"></textarea></label>
+  <p class="small">What you share stays private and is read only by our counselling team.</p>
+  <p class="err" role="alert" hidden>Please fill in the highlighted fields.</p>
+  <button class="btn btn-sun" type="submit">Continue to payment</button>
+</form>
+<div id="couns-pay" class="form" hidden>
+  <ol class="formsteps"><li class="done">Your details</li><li class="on">Pay</li><li>Send on WhatsApp</li></ol>
+  {pays}
+  <button class="linkbtn" type="button" id="couns-back">Edit details</button>
+</div>
+<aside class="contact"><h3>Prefer to talk first?</h3><p><a href="{E(wa('Hi RAH, I have a question about counselling sessions.'))}" target="_blank" rel="noopener">WhatsApp {PHONE}</a></p><p><a href="tel:+917983755846">Call {PHONE}</a></p><p>Sessions are online, for families worldwide.</p></aside>
+</div></section>'''
 
 BOOK_LEVELS = [(1, "Creative Writing"), (2, "Creative Writing &amp; Storytelling"), (3, "Creative Writing &amp; Effective Communication"),
                (4, "Creative Writing &amp; Public Speaking Skills"), (5, "Creative Writing &amp; Vocabulary Skills Development")]
@@ -594,7 +623,8 @@ def demo():
   <label>Country and city<input name="place" required autocomplete="address-level2" placeholder="For example, Dubai, UAE"></label>
   <div class="two"><label>Child's age<select name="age" required><option value="">Choose</option>{ages}</select></label>
   <label>Class mode<select name="mode" required><option value="">Choose</option><option>Online</option><option>At home</option></select></label></div>
-  <label>Interested in<select name="program" required><option value="">Choose</option>{opts}<option>Counselling</option><option>Not sure yet</option></select></label>
+  <label>Interested in<select name="program" required><option value="">Choose</option>{opts}<option>Not sure yet</option></select></label>
+  <p class="small">Looking for counselling? <a href="counselling.html#book-session">Book an online counselling session</a> instead.</p>
   <label class="area" hidden>Your city and area<input name="area" placeholder="City and area"></label>
   <label><span>Anything we should know? <span class="opt">(optional)</span></span><textarea name="note" rows="3"></textarea></label>
   <p class="err" role="alert" hidden>Please fill in the highlighted fields.</p>
