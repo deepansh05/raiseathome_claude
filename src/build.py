@@ -133,7 +133,7 @@ SKILLS = [
 BESTSELLERS = ("handwriting", "storytelling")  # starred as most loved on home + programs pages
 STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>'
 
-PROGRAM_LABEL = {"skills": "Life skills", "stem": "Future skills", "catchup": "School support", "piano": "Music", "yoga": "Wellness"}
+PROGRAM_LABEL = {"skills": "Life skills", "stem": "Future skills", "catchup": "School support", "piano": "Music", "yoga": "Health &amp; Wellness"}
 
 PROGRAM_TYPES = [
     ("skills", "Skill development", "Seven core skills that help children write, speak and connect with confidence, and feel good about themselves. One demo class covers them all: we assess your child and suggest the right mix.", "#ffd43b",
