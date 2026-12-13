@@ -335,7 +335,7 @@ def pc_teaser():
 
 def parent_corner():
     arts = C.ARTICLES
-    slides = "".join(f'''<a class="slide" {art_href(a)}><img src="img/{a['img']}" alt=""><div class="slide-txt">{feat(a)}<p class="tagline">{E(a['tag'])}</p><h2>{E(a['title'])}</h2><p>{E(a['summary'])}</p><p class="small">{E(a['ages'])}{mins_txt(a)}</p><span class="more">Read article</span></div></a>''' for a in arts[:4])
+    slides = "".join(f'''<a class="slide" {art_href(a)}><img src="img/{a['img']}" alt=""{' class="fit-contain"' if a.get("fit") else ""}><div class="slide-txt">{feat(a)}<p class="tagline">{E(a['tag'])}</p><h2>{E(a['title'])}</h2><p>{E(a['summary'])}</p><p class="small">{E(a['ages'])}{mins_txt(a)}</p><span class="more">Read article</span></div></a>''' for a in arts[:4])
     dots = "".join(f'<button type="button" class="sdot" aria-label="Show article {i+1}"></button>' for i in range(min(4, len(arts))))
     tags = []
     for a in arts:
@@ -364,7 +364,7 @@ def parent_corner():
 def article(a):
     more = "".join(art_card(b) for b in C.ARTICLES if b is not a)[:]
     return f'''<article class="post"><header class="post-head"><div class="wrap narrow"><p class="tagline"><a href="parent-corner.html">Parent Corner</a> &middot; {E(a['tag'])} &middot; {E(a['ages'])}</p><h1>{E(a['title'])}</h1><p class="small">By the Raise at Home team &middot; {E(a['date'])}{mins_txt(a)}</p></div></header>
-<div class="wrap narrow post-body"><img class="post-img" src="img/{a['img']}" alt="" >{a['body']}
+<div class="wrap narrow post-body"><img class="post-img{' fit-contain' if a.get('fit') else ''}" src="img/{a['img']}" alt="" >{a['body']}
 <aside class="post-cta"><h3>Want an expert to work with your child?</h3><p>Our teachers build these skills through play, at your home or live online, wherever you are.</p><a class="btn btn-main" href="book-demo.html#{a['program']}">Book a demo class</a></aside></div></article>
 {tips_band()}<section class="band band-soft"><div class="wrap"><h2 class="h2">More from the Parent Corner</h2><div class="arts">{more}</div></div></section>'''
 
@@ -796,7 +796,7 @@ def main():
         im = Image.open(os.path.join(PHOTOS, n + ".png")).convert("RGB")
         if box: im = im.crop(box)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=84, optimize=True, progressive=True)
-    for n in ("coro-ribbon-dance", "coro-child", "coro-book-table", "coro-vocabulary", "asianparent-handwriting"):
+    for n in ("coro-ribbon-dance", "coro-child", "coro-book-table", "coro-vocabulary", "asianparent-handwriting", "handwriting-tips"):
         im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
