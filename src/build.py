@@ -410,7 +410,7 @@ def about():
 <section class="cta"><div class="wrap"><h2>See how we work with your child.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
 
 PROGRAM_LOOK = {  # panel colour, photo in img/ (None = icon panel until a real photo is added)
-    "skills": ("#12707a", "programs/skills.jpg", "An RAH teacher telling a story with a colourful monster puppet while a musician plays guitar", "62% 30%"),
+    "skills": ("#12707a", "programs/skills.jpg", "An RAH teacher reading a picture book to children with a colourful monster puppet while a musician plays guitar", "90% 45%"),
     "stem": ("#5b3a9b", "programs/stem.svg", "STEM: science, technology, engineering and mathematics", "center", "contain"),
     "catchup": ("#24804a", "programs/catchup.jpg", "A teacher helping a young child read through his schoolbook", "12% 50%"),
     "piano": ("#b8326b", "programs/piano.jpg", "A child's hand playing the keys of a white piano", "55% 50%"),
