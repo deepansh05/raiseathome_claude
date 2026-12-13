@@ -63,7 +63,7 @@ ARTICLES = [
  "slug": "better-handwriting-10-minutes",
  "title": "Better handwriting in 10 minutes a day",
  "tag": "Handwriting", "ages": "Ages 4 to 12", "mins": 4, "date": "8 December 2026",
- "img": "creative-writing-books.jpg",
+ "img": "handwriting-reader.jpg", "fit": True,
  "summary": "Grip, posture and a short daily routine make a bigger difference than pages of copying.",
  "program": "handwriting",
  "body": """
