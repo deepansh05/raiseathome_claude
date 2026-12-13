@@ -250,7 +250,7 @@ def partner_cta():
 
 
 # home page "in numbers" strip. Figures from the user (13 Dec 2026); never invent these.
-NUMBERS = [(2004, "", "Children taught"), (12010, "", "Classes delivered"), (65, "", "Educators"), (12, "", "Counsellors"), (8, "", "Countries")]
+NUMBERS = [(2004, "", "Children taught"), (49150, "", "Classes delivered"), (65, "", "Educators"), (12, "", "Counsellors"), (8, "", "Countries")]
 INDIA_CITIES = ["Bengaluru", "Hyderabad", "Goa (Panaji)", "Navi Mumbai", "Ahmedabad", "Kota", "Chandigarh", "Dehradun", "Kolkata", "Delhi", "Indore", "Bhopal"]  # from the user's map, 13 Dec
 COUNTRIES = ["India", "UAE (Dubai, Abu Dhabi)", "Qatar", "United Kingdom", "Hungary (Budapest)", "USA (California)", "Canada", "Australia"]  # from the user, 13 Dec
 WHERE_MAP = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "where-map.html"), encoding="utf-8").read()
