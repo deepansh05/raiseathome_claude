@@ -380,7 +380,7 @@ def about():
 
 PROGRAM_LOOK = {  # panel colour, photo in img/ (None = icon panel until a real photo is added)
     "skills": ("#12707a", "programs/skills.jpg", "An RAH teacher telling a story with a colourful monster puppet while a musician plays guitar", "62% 30%"),
-    "stem": ("#5b3a9b", "programs/stem.jpg", "STEM: science, technology, engineering and mathematics", "center", "contain"),
+    "stem": ("#5b3a9b", "programs/stem.svg", "STEM: science, technology, engineering and mathematics", "center", "contain"),
     "catchup": ("#24804a", "programs/catchup.jpg", "A teacher helping a young child read through his schoolbook", "12% 50%"),
     "piano": ("#b8326b", "programs/piano.jpg", "A child's hand playing the keys of a white piano", "55% 50%"),
     "yoga": ("#c9582e", "programs/yoga.jpg", "Young children moving and stretching with coloured ribbons in an RAH movement class", "50% 45%"),

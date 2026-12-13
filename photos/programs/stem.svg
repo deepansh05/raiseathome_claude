@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="1600" height="1600">
+<rect width="800" height="800" fill="#fff"/>
+<path d="M400,330 L138.0,330.0 A262,262 0 0 1 400.0,68.0 Z" fill="#e8384f"/><path d="M400,330 L400.0,68.0 A262,262 0 0 1 662.0,330.0 Z" fill="#0f4c6e"/><path d="M400,330 L662.0,330.0 A262,262 0 0 1 400.0,592.0 Z" fill="#f5b301"/><path d="M400,330 L400.0,592.0 A262,262 0 0 1 138.0,330.0 Z" fill="#1b8a4f"/>
+<g stroke="#fff" stroke-width="10"><line x1="400" y1="63" x2="400" y2="597"/><line x1="133" y1="330" x2="667" y2="330"/></g>
+<g stroke="#fff" stroke-width="8">
+<circle cx="420" cy="205" r="30" fill="#e8384f"/>
+<circle cx="585" cy="350" r="30" fill="#0f4c6e"/>
+<circle cx="382" cy="548" r="30" fill="#f5b301"/>
+<circle cx="212" cy="312" r="30" fill="#1b8a4f"/>
+</g>
+<g fill="none" stroke="#fff" stroke-width="6" transform="translate(292,200)">
+<ellipse rx="52" ry="20"/><ellipse rx="52" ry="20" transform="rotate(60)"/><ellipse rx="52" ry="20" transform="rotate(-60)"/>
+<circle r="9" fill="#fff" stroke="none"/></g>
+<g transform="translate(508,200)" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round">
+<rect x="-28" y="-28" width="56" height="56" rx="6"/><rect x="-12" y="-12" width="24" height="24" rx="3" fill="#fff"/>
+<path d="M-16,-28v-14M0,-28v-14M16,-28v-14M-16,28v14M0,28v14M16,28v14M-28,-16h-14M-28,0h-14M-28,16h-14M28,-16h14M28,0h14M28,16h14" stroke-linecap="round"/></g>
+<g transform="translate(292,415)" fill="#fff"><rect x="-9" y="-50" width="18" height="18" rx="3" transform="rotate(0)"/><rect x="-9" y="-50" width="18" height="18" rx="3" transform="rotate(45)"/><rect x="-9" y="-50" width="18" height="18" rx="3" transform="rotate(90)"/><rect x="-9" y="-50" width="18" height="18" rx="3" transform="rotate(135)"/><rect x="-9" y="-50" width="18" height="18" rx="3" transform="rotate(180)"/><rect x="-9" y="-50" width="18" height="18" rx="3" transform="rotate(225)"/><rect x="-9" y="-50" width="18" height="18" rx="3" transform="rotate(270)"/><rect x="-9" y="-50" width="18" height="18" rx="3" transform="rotate(315)"/><circle r="38"/><circle r="15" fill="#1b8a4f"/></g>
+<g transform="translate(508,415)"><circle r="46" fill="none" stroke="#fff" stroke-width="6"/>
+<g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M-30,-14h20M-20,-24v20M10,-14h20M-28,12l16,16M-12,12l-16,16M10,20h20"/></g>
+<circle cx="20" cy="12" r="3.5" fill="#fff"/><circle cx="20" cy="28" r="3.5" fill="#fff"/></g>
+<g font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" fill="#fff" text-anchor="middle" font-size="25" letter-spacing="1">
+<text x="292" y="282">SCIENCE</text><text x="508" y="282">TECHNOLOGY</text>
+<text x="292" y="498">ENGINEERING</text><text x="508" y="498">MATHEMATICS</text></g>
+<g font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="150" text-anchor="middle">
+<text x="220" y="745" fill="#e8384f">S</text><text x="340" y="745" fill="#0f4c6e">T</text><text x="460" y="745" fill="#1b8a4f">E</text><text x="585" y="745" fill="#f5b301">M</text></g>
+</svg>
