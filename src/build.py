@@ -129,6 +129,9 @@ SKILLS = [
     ("social", "Social and behavioural skills", "Make friends, work in groups, manage feelings and build good habits."),
     ("creative-writing", "Creative writing", "Turn ideas into stories, poems and letters, step by step across 5 levels."),
 ]
+BESTSELLERS = ("handwriting", "storytelling")  # starred as most loved on home + programs pages
+STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>'
+
 PROGRAM_TYPES = [
     ("skills", "Skill development", "Six core skills that help children write, speak and connect with confidence. One demo class covers them all: we assess your child and suggest the right mix.", "#ffd43b",
      "vocabulary storytelling creative-writing handwriting communication public-speaking social", SKILLS),
@@ -152,7 +155,8 @@ def icon(kind):
     return f'<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{paths[kind]}</svg>'
 
 def home():
-    cards = "".join(f'<a class="prog" href="programs.html#{k}" style="--c:{c}"><span class="dot"></span><h3>{E(n)}</h3><p>{E(d)}</p></a>' for k, n, d, c in PROGRAMS)
+    best = f'<span class="best-badge best-sm">{STAR}Bestsellers: Handwriting &amp; Storytelling</span>'
+    cards = "".join(f'<a class="prog{" has-best" if k == "skills" else ""}" href="programs.html#{k}" style="--c:{c}"><span class="dot"></span><h3>{E(n)}</h3><p>{E(d)}</p>{best if k == "skills" else ""}</a>' for k, n, d, c in PROGRAMS)
     return f'''
 <section class="hero"><div class="wrap hero-in">
   <div class="hero-txt">
@@ -180,9 +184,10 @@ def home():
 </div></section>
 
 <section class="band"><div class="wrap split">
-  <div><h2 class="h2">Is your child anxious, shy on stage, or finding it hard to sit still?</h2>
-  <p>Some children need more than lessons. Our online counselling sessions help with the worries and habits that hold them back.</p>
-  <a class="btn btn-main" href="counselling.html">Explore counselling</a></div>
+  <div><h2 class="h2">A Little Support Today. A More Confident Tomorrow!</h2>
+  <p>Is your child shy, anxious, restless, struggling with screen dependence, or exceptionally gifted? Our team of experienced counsellors and child psychologists is just one click away.</p>
+  <p>Let&rsquo;s understand your child&rsquo;s needs and help them flourish.</p>
+  <a class="btn btn-main" href="counselling.html">Book Your Child&rsquo;s Consultation Today!</a></div>
   <ol class="steps"><li><b>Book a demo class</b><span>&#8377;1,000, paid by UPI.</span></li><li><b>We assess your child</b><span>and suggest a plan.</span></li><li><b>Choose your classes</b><span>hourly or monthly, at home or online.</span></li></ol>
 </div></section>
 
@@ -398,7 +403,8 @@ def programs():
         anchors = "".join(f'<span id="{x}" class="anchor"></span>' for x in alias.split() if x not in {s_[0] for s_ in (skills or [])})
         inner = ""
         if skills:
-            inner = '<ul class="pt-skills">' + "".join(f'<li id="{sk}" title="{E(sd)}">{E(sn)}</li>' for sk, sn, sd in skills) + '</ul>'
+            inner = '<p class="best-badge">' + STAR + 'Most loved: Handwriting &amp; Storytelling</p><ul class="pt-skills">' + "".join(
+                f'<li id="{sk}" title="{E(sd)}"{" class=\"best\"" if sk in BESTSELLERS else ""}>{STAR + E(sn) + "<b>Bestseller</b>" if sk in BESTSELLERS else E(sn)}</li>' for sk, sn, sd in skills) + '</ul>'
         btn = "Book a demo for skill development" if skills else "Book a demo"
         if photo:
             pic = f'<figure class="pt-photo{' pt-contain' if pos[1:] == ['contain'] else ''}"><img src="img/{photo}" alt="{E(alt)}" loading="lazy"{f' style="object-position:{pos[0]}"' if pos else ''}></figure>'
