@@ -79,6 +79,25 @@ def pay_block(label, amt):
   <a class="btn btn-line" href="{E(wa(f'Hi RAH, I have paid Rs {amt:,} for {label}. Sharing the screenshot.'))}" target="_blank" rel="noopener">Paid? Send screenshot on WhatsApp</a>
 </div>'''
 
+# Public address of the site, used for link previews (WhatsApp, Facebook, LinkedIn, X).
+SITE_URL = "https://www.raiseathome.com/"
+OG_TITLE = "Raise at Home (RAH): Shaping the Next Generation of Innovators"
+OG_DESC = "Discover our Skill development programs, Creative writing Books and Musical Storytelling Events."
+OG_IMG = SITE_URL + "og-preview.jpg"  # built by src/make_og.py, 1200x630, at the top of the repo and site/
+
+def og_tags(fname):
+    img = OG_IMG
+    # og:url only on the home page; other pages default to the address that was shared.
+    url_tag = f'<meta property="og:url" content="{E(SITE_URL)}">' if fname == "index.html" else ""
+    return (f'\n<meta property="og:type" content="website"><meta property="og:site_name" content="Raise at Home">'
+            f'<meta property="og:title" content="{E(OG_TITLE)}"><meta property="og:description" content="{E(OG_DESC)}">'
+            f'{url_tag}<meta property="og:image" content="{E(img)}">'
+            f'<meta property="og:image:secure_url" content="{E(img)}"><meta property="og:image:type" content="image/jpeg">'
+            f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta property="og:image:alt" content="A Raise at Home storytelling session, Creative Writing books, and a child working on a worksheet">'
+            f'\n<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(OG_TITLE)}">'
+            f'<meta name="twitter:description" content="{E(OG_DESC)}"><meta name="twitter:image" content="{E(img)}">')
+
 NAV = [("index.html", "Home"), ("about.html", "About"), ("programs.html", "Programs"),
        ("counselling.html", "Counselling"), ("books-events.html", "Books & Events"),
        ("parent-corner.html", "Parent Corner"), ("resources.html", "Free Resources"), ("careers.html", "Careers")]
@@ -87,7 +106,7 @@ def page(fname, title, desc, body, extra_js="", robots=""):
     links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == fname else ""}>{t}</a>' for h, t in NAV)
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{E(title)}</title><meta name="description" content="{E(desc)}">{robots}
+<title>{E(title)}</title><meta name="description" content="{E(desc)}">{robots}{og_tags(fname)}
 <link rel="icon" href="img/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v={VER}"></head>
@@ -813,6 +832,10 @@ def main():
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "awards"), os.path.join(OUT, "img", "awards"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "reviews"), os.path.join(OUT, "img", "reviews"), dirs_exist_ok=True)
+    # link-preview picture (og:image) from the photos above
+    import importlib.util as ilu
+    spec = ilu.spec_from_file_location("make_og", os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_og.py"))
+    mo = ilu.module_from_spec(spec); spec.loader.exec_module(mo); mo.main()
     d = "Personalised live online and at-home learning for children aged 3 to 16, for families worldwide."
     write("index.html", page("index.html", "Raise at Home: personalised learning for kids, online and at home", d, home()))
     write("about.html", page("about.html", "About | Raise at Home", d, about()))
