@@ -9,7 +9,7 @@ ARTICLES = [
  "slug": "vocabulary-games-at-home",
  "title": "10 everyday games that grow your child's vocabulary",
  "tag": "Vocabulary", "ages": "Ages 3 to 10", "mins": 5, "date": "8 December 2026",
- "img": "vocab-reader.jpg", "fit": "contain",
+ "img": "coro-vocabulary.jpg",
  "summary": "No flashcards needed. Ten quick games you can play in the car, at dinner or before bed.",
  "program": "vocabulary",
  "body": """
@@ -63,7 +63,7 @@ ARTICLES = [
  "slug": "better-handwriting-10-minutes",
  "title": "Better handwriting in 10 minutes a day",
  "tag": "Handwriting", "ages": "Ages 4 to 12", "mins": 4, "date": "8 December 2026",
- "img": "creative-writing-books.jpg",
+ "img": "handwriting-reader.jpg", "fit": True,
  "summary": "Grip, posture and a short daily routine make a bigger difference than pages of copying.",
  "program": "handwriting",
  "body": """
@@ -301,6 +301,8 @@ PARTNERS = [
     {"name": "Amazon.in", "logo": "partners/amazon-in.png", "h": 48, "note": "Amazon.in"},
     {"name": "The ParentInc", "logo": "partners/the-parentinc.png", "h": 40, "note": "The ParentInc"},
     {"name": "theAsianparent Group", "logo": "partners/theasianparent.png", "url": "https://sg.theasianparent.com/10-simple-ways-to-improve-your-childs-handwriting-at-home", "note": "Our handwriting article on theAsianparent"},
+    {"name": "Mussoorie Heritage Centre", "logo": "partners/mussoorie-heritage-centre.png", "note": "Mussoorie Heritage Centre"},
+    {"name": "Landour Literature & Arts Festival", "logo": "partners/llaf.png", "h": 84, "note": "Landour Literature & Arts Festival"},
 ]
 
 # Articles published with partners (open on the partner's site; no page of our own).

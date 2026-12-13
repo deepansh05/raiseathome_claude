@@ -160,19 +160,24 @@ def icon(kind):
 GALLERY = [
     ("coro-1.jpg", "An RAH teacher reading a picture book to children seated on cushions, with a guitarist playing"),
     ("coro-2.jpg", "A father and son dancing with colourful ribbons at an RAH storytelling event"),
+    ("reader-1.jpg", "Our fun readers: a girl smiling with her RAH Level 3 Creative Writing book"),
     ("coro-3.jpg", "Children waving ribbons while the RAH teacher and parents cheer"),
+    ("ceo-1.jpg", "The RAH team with fellow founders and panellists at CEO Conclave 2.0, Manipal University Jaipur"),
     ("coro-4.jpg", "The RAH teacher holding up a puppet and a picture book for the children"),
     ("coro-5.jpg", "Parents and children in a circle during an RAH musical storytelling session"),
+    ("reader-2.jpg", "Our fun readers: a boy holding his RAH Level 4 Creative Writing book"),
     ("coro-6.jpg", "The RAH teacher laughing with the children while telling a story"),
+    ("ceo-2.jpg", "RAH on stage with the panellists of CEO Conclave 2.0 at Manipal University Jaipur"),
     ("coro-7.jpg", "A smiling boy dancing with a blue ribbon"),
     ("coro-8.jpg", "A lion puppet used to tell a story to the children"),
+    ("reader-3.jpg", "Our fun readers: a young girl holding two RAH Creative Writing books"),
 ]
 
 
 def hero_gallery():
     slides = "".join(
         f'<img src="img/gallery/{f}" alt="{a}" width="1400" height="933"{"" if i == 0 else " loading=\"lazy\""}'
-        f'{" class=\"on\"" if i == 0 else ""}>' for i, (f, a) in enumerate(GALLERY))
+        f'{" class=\"" + ("on " if i == 0 else "") + ("tall" if f.startswith("reader") or f == "ceo-2.jpg" else "") + "\""}>' for i, (f, a) in enumerate(GALLERY))
     dots = "".join(f'<button type="button" aria-label="Photo {i + 1}"{" class=\"on\"" if i == 0 else ""}></button>'
                    for i in range(len(GALLERY)))
     return (f'<figure class="hero-pic hero-gal" aria-roledescription="carousel" aria-label="Photos from RAH sessions">'
@@ -231,7 +236,7 @@ def home():
 {awards_strip(getattr(C, "PARTNERS", []), "Our collaborators and partners", "aw-rev", partner_cta())}
 <section class="cta"><div class="wrap"><h2>Give your child a head start.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
 
-TIPS_WA = wa("Hi RAH, please add me to your weekly parenting tips on WhatsApp.")
+TIPS_WA = "https://whatsapp.com/channel/0029VaQVMGqGJP8LyXU6nY47"  # RAH Community WhatsApp channel
 
 GOOGLE_G = '<svg viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>'
 TINTS = ["#ffe8a3", "#ffd1c2", "#c8f0e1", "#d6e0ff", "#ffd6e3", "#e5d8ff", "#dcf5c2"]
@@ -311,7 +316,7 @@ def feat(a, short=False):
 
 
 def art_card(a):
-    return f'''<a class="art{" art-feat" if a.get("feature") else ""}" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div>{feat(a)}<p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>'''
+    return f'''<a class="art{" art-feat" if a.get("feature") else ""}" {art_href(a)}><img src="img/{a['img']}" alt=""{' class="fit-top"' if a.get("fit") else ""} loading="lazy"><div>{feat(a)}<p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>'''
 
 def tips_band():
     return f'''<section class="tipsband"><div class="wrap tipsband-in"><div><h2 class="h2">Free weekly parenting tips</h2><p>One practical idea every week, on WhatsApp. Games, reading ideas and confidence boosters. Leave any time.</p></div>
@@ -341,8 +346,8 @@ def parent_corner():
     for a in arts:
         if a["tag"] not in tags: tags.append(a["tag"])
     tabs = '<button type="button" class="ctab on" data-tag="all">All</button>' + "".join(f'<button type="button" class="ctab" data-tag="{E(t)}">{E(t)}</button>' for t in tags)
-    cards = "".join(f'''<a class="art{" art-feat" if a.get("feature") else ""}" data-tag="{E(a['tag'])}" {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><div>{feat(a)}<p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>''' for a in arts)
-    latest = "".join(f'''<li><a {art_href(a)}><img src="img/{a['img']}" alt="" loading="lazy"><span><b>{E(a['title'])}</b><small>{E(a['tag'])}{" &middot; Featured" if a.get("feature") else ""}</small></span></a></li>''' for a in arts[:4])
+    cards = "".join(f'''<a class="art{" art-feat" if a.get("feature") else ""}" data-tag="{E(a['tag'])}" {art_href(a)}><img src="img/{a['img']}" alt=""{' class="fit-top"' if a.get("fit") else ""} loading="lazy"><div>{feat(a)}<p class="tagline">{E(a['tag'])} &middot; {E(a['ages'])}{mins_txt(a)}</p><h3>{E(a['title'])}</h3><p>{E(a['summary'])}</p></div></a>''' for a in arts)
+    latest = "".join(f'''<li><a {art_href(a)}><img src="img/{a['img']}" alt=""{' class="fit-top"' if a.get("fit") else ""} loading="lazy"><span><b>{E(a['title'])}</b><small>{E(a['tag'])}{" &middot; Featured" if a.get("feature") else ""}</small></span></a></li>''' for a in arts[:4])
     res = "".join(f'<li><a href="resources.html#{r["slug"]}">{E(r["title"])}</a></li>' for r in C.RESOURCES)
     return f'''<section class="mag-head"><div class="wrap"><p class="tagline">From the Raise at Home team</p><h1>Parent Corner</h1><p class="lead">Simple, practical ideas to help your child learn, speak and grow at home.</p></div></section>
 <section class="mag"><div class="wrap mag-in">
@@ -355,7 +360,7 @@ def parent_corner():
 </div>
 <aside class="mag-side">
   <div class="side-box"><h3>Latest</h3><ul class="latest">{latest}</ul></div>
-  <div class="side-box side-g"><h3>Free weekly tips</h3><p>One practical idea every week, on WhatsApp.</p><a class="btn btn-sun" href="{E(TIPS_WA)}" target="_blank" rel="noopener">Join on WhatsApp</a></div>
+  <div class="side-box side-g"><h3>Join our community</h3><p>Parenting tips and RAH news on our WhatsApp channel, RAH Community.</p><div class="comm-qr">{qr_svg(TIPS_WA)}</div><p class="small">Scan with your phone camera, or tap below.</p><a class="btn btn-sun" href="{E(TIPS_WA)}" target="_blank" rel="noopener">Join on WhatsApp</a></div>
   <div class="side-box"><h3>Free printables</h3><ul class="reslist">{res}</ul></div>
   <div class="side-box side-sun"><h3>Want expert help?</h3><p>Live online or at-home classes for ages 3 to 16.</p><a class="btn btn-main" href="book-demo.html">Book a demo class</a></div>
 </aside>
@@ -796,7 +801,7 @@ def main():
         im = Image.open(os.path.join(PHOTOS, n + ".png")).convert("RGB")
         if box: im = im.crop(box)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=84, optimize=True, progressive=True)
-    for n in ("coro-ribbon-dance", "coro-child", "coro-book-table", "coro-vocabulary", "asianparent-handwriting", "vocab-reader"):
+    for n in ("coro-ribbon-dance", "coro-child", "coro-book-table", "coro-vocabulary", "asianparent-handwriting", "handwriting-reader"):
         im = Image.open(os.path.join(PHOTOS, n + ".jpg")).convert("RGB")
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)

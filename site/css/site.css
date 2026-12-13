@@ -474,3 +474,6 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .pc-teaser{padding-bottom:12px}.pc-teaser+.band.testi{padding-top:32px}
 .fit-contain{object-fit:contain!important;background:#fdf1e1}
 .post-img.fit-contain{max-height:560px;background:#fdf1e1}
+.comm-qr{background:#fff;border-radius:14px;padding:10px;width:150px;margin:6px 0 6px}.comm-qr svg{width:100%;height:auto;display:block}
+.art img.fit-top,.latest img.fit-top{object-position:50% 28%}
+.hg-track img.tall{object-fit:contain;background:#f8f2e8}
