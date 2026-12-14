@@ -107,7 +107,7 @@ def page(fname, title, desc, body, extra_js="", robots=""):
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">{robots}{og_tags(fname)}
-<link rel="icon" href="img/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="img/logo.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#005f3f"><link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v={VER}"></head>
 <body>
@@ -854,6 +854,38 @@ service cloud.firestore {
 }
 """
 
+# --- Installable app (PWA) + Android app link -------------------------------------
+APP_ID = "com.raiseathome.app"
+# SHA-256 of the key that signs the Android app (rah-release.keystore, kept in project files, NOT in this repo).
+# If the app is later published with Google Play App Signing, add Play's app-signing SHA-256 here too.
+APP_CERTS = ["C8:00:EB:82:44:C4:24:C2:59:7B:0F:6E:D5:15:7C:FA:20:B1:98:93:6B:B1:97:C5:4A:D0:47:38:29:22:CF:A5"]
+BRAND = "#005f3f"
+
+def app_files():
+    d = os.path.join(OUT, "img", "icons"); os.makedirs(d, exist_ok=True)
+    lg = Image.open(LOGO_SRC).convert("RGB")
+    for n in (192, 512):
+        lg.resize((n, n), Image.LANCZOS).save(os.path.join(d, f"icon-{n}.png"), optimize=True)
+    lg.resize((180, 180), Image.LANCZOS).save(os.path.join(d, "apple-touch-icon.png"), optimize=True)
+    # maskable: artwork shrunk into the safe zone on the brand green
+    m = Image.new("RGB", (512, 512), lg.getpixel((4, 4))); k = int(512 * .8)
+    m.paste(lg.resize((k, k), Image.LANCZOS), ((512 - k) // 2, (512 - k) // 2))
+    m.save(os.path.join(d, "maskable-512.png"), optimize=True)
+    man = {"name": "Raise at Home", "short_name": "Raise at Home", "id": "/", "start_url": "/?source=app", "scope": "/",
+           "display": "standalone", "background_color": "#ffffff", "theme_color": BRAND,
+           "description": "Personalised live online and at-home learning for children aged 3 to 16.",
+           "icons": [{"src": "img/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                     {"src": "img/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                     {"src": "img/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+           "related_applications": [{"platform": "play", "id": APP_ID}]}
+    with open(os.path.join(OUT, "manifest.webmanifest"), "w") as fh: json.dump(man, fh, indent=1)
+    with open(os.path.join(HERE, "sw.js")) as fh: sw = fh.read().replace("__VER__", VER)
+    with open(os.path.join(OUT, "sw.js"), "w") as fh: fh.write(sw)
+    os.makedirs(os.path.join(OUT, ".well-known"), exist_ok=True)
+    al = [{"relation": ["delegate_permission/common.handle_all_urls"],
+           "target": {"namespace": "android_app", "package_name": APP_ID, "sha256_cert_fingerprints": APP_CERTS}}]
+    with open(os.path.join(OUT, ".well-known", "assetlinks.json"), "w") as fh: json.dump(al, fh, indent=1)
+
 def write(name, s):
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
         f.write(s)
@@ -902,6 +934,7 @@ def main():
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "awards"), os.path.join(OUT, "img", "awards"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "reviews"), os.path.join(OUT, "img", "reviews"), dirs_exist_ok=True)
+    app_files()
     # link-preview picture (og:image) from the photos above
     import importlib.util as ilu
     spec = ilu.spec_from_file_location("make_og", os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_og.py"))
@@ -927,6 +960,7 @@ def main():
     pj = f'<script type="module" src="js/parent.js?v={VER}"></script>'
     write("my-classes.html", page("my-classes.html", "My classes: parent login | Raise at Home", "Log in to plan, cancel and reschedule your child's Raise at Home classes.", my_classes(), pj))
     write("admin.html", page("admin.html", "Class requests (team) | Raise at Home", "Raise at Home team page.", admin_page(), pj, '<meta name="robots" content="noindex">'))
+    write("offline.html", page("offline.html", "You are offline | Raise at Home", d, '<section class="pagehead"><div class="wrap"><h1>You are offline</h1><p>This page needs an internet connection. Please check your connection and try again.</p><p><a class="btn" href="index.html">Try again</a></p></div></section>', "", '<meta name="robots" content="noindex">'))
     print("built", sorted(os.listdir(OUT)))
 
 if __name__ == "__main__":

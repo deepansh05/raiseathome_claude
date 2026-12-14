@@ -1,0 +1,14 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.raiseathome.app",
+   "sha256_cert_fingerprints": [
+    "C8:00:EB:82:44:C4:24:C2:59:7B:0F:6E:D5:15:7C:FA:20:B1:98:93:6B:B1:97:C5:4A:D0:47:38:29:22:CF:A5"
+   ]
+  }
+ }
+]

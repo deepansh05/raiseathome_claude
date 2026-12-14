@@ -577,3 +577,8 @@ function rahSend(subject, fields) {
     document.getElementById('event-back').addEventListener('click', () => { form.reset(); otherBox.hidden = true; f.other.required = false; done.hidden = true; form.hidden = false; });
   }
 }
+
+// Installable app: register the service worker (offline page + Android app)
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
