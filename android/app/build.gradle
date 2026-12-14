@@ -1,0 +1,26 @@
+plugins { id "com.android.application" }
+
+// The app is a Trusted Web Activity: it opens https://www.raiseathome.com full screen
+// in Chrome (no address bar), so every website change shows up in the app at once.
+android {
+    namespace "com.raiseathome.app"
+    compileSdk 36
+    defaultConfig {
+        applicationId "com.raiseathome.app"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+}
