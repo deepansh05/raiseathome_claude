@@ -125,7 +125,7 @@ function home() {
     ['#support', I.chat, 'Support', 'Contact our team']
   ];
   return `<section class="hero">
-    <div class="hero-top"><div><h1>Raise at Home</h1><p>Parent Learning Portal</p></div><a class="bell" href="#updates" aria-label="Updates${n ? `, ${n} new` : ''}">${I.bell}${n ? '<i></i>' : ''}</a></div>
+    <div class="hero-top"><div class="brand"><img src="../img/logo.png" alt="" width="44" height="44"><div><h1>Raise at Home</h1><p>Parent Learning Portal</p></div></div><a class="bell" href="#updates" aria-label="Updates${n ? `, ${n} new` : ''}">${I.bell}${n ? '<i></i>' : ''}</a></div>
     <div class="welcome"><h2>Welcome back${first ? ', ' + esc(first) : ''}!</h2>
       <p class="sub">${S.user && S.profile?.child ? `${esc(S.profile.child)}'s learning journey, all in one place.` : "Your child's learning journey starts here."}</p>
       <div class="stats">
@@ -183,7 +183,7 @@ function payments() {
   const card = p => {
     const v = p.invoice, st = v.paid ? '<span class="st st-ok">Paid</span>' : p.payClaim ? '<span class="st st-wait">Being checked</span>' : '<span class="st st-wait">Due</span>';
     return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><p class="muted small" style="margin:0">${esc(monthName(p.month))} &middot; ${esc(v.no)}</p><p class="amt">${inr(total(v))}</p><p class="small muted" style="margin:0">${esc(p.program)}${v.classes ? ` &middot; ${v.classes} classes` : ''}</p></div>${st}</div>
-      <div class="row">${!v.paid && PAY.vpa ? `<a class="btn btn-main" href="${esc(upiLink(v))}">Pay with UPI app</a>` : ''}<a class="btn btn-line" href="${SITE}my-classes.html#p-${esc(p.id)}">${v.paid ? 'Download invoice' : 'Invoice, QR and "I have paid"'}</a></div>
+      <div class="row">${!v.paid && PAY.vpa ? `<a class="btn btn-sun" href="${esc(upiLink(v))}">Pay with UPI app</a>` : ''}<a class="btn btn-line" href="${SITE}my-classes.html#p-${esc(p.id)}">${v.paid ? 'Download invoice' : 'Invoice, QR and "I have paid"'}</a></div>
       ${!v.paid ? `<p class="small muted">After paying, please <a href="${wa(`Hi RAH, I have paid invoice ${v.no}. Sharing the screenshot.`)}" target="_blank" rel="noopener">send the screenshot on WhatsApp</a>.</p>` : ''}</section>`;
   };
   return bar('Payments') + (inv.length ? inv.map(card).join('') : '<section class="card"><h3>No invoices yet</h3><p class="small muted">Your monthly invoice appears here once RAH confirms your classes.</p></section>')
