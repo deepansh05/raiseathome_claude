@@ -270,9 +270,9 @@ PARTNER_MSG = ("Hi RAH, we would like to create an event with Raise at Home.\n"
 
 
 def partner_cta():
-    mail = "mailto:help@raiseathome.com?" + urllib.parse.urlencode({"subject": "Event collaboration with Raise at Home", "body": PARTNER_MSG.replace("Hi RAH, w", "Hi RAH,\n\nW")}, quote_via=urllib.parse.quote)
+    mail = "mailto:help@raiseathome.com?" + urllib.parse.urlencode({"subject": "Event requests", "body": PARTNER_MSG.replace("Hi RAH, w", "Hi RAH,\n\nW")}, quote_via=urllib.parse.quote)
     return f'''<div class="aw-cta"><p>Want to host a storytelling session, workshop or book fair with us?</p>
-<div class="row"><a class="btn btn-sun" href="{E(wa(PARTNER_MSG))}" target="_blank" rel="noopener">Create an event with us</a><a class="btn btn-line" href="{E(mail)}">Email us</a></div></div>'''
+<div class="row"><a class="btn btn-sun" href="books-events.html#book-event">Create an event with us</a><a class="btn btn-line" href="{E(mail)}">Email us</a></div></div>'''
 
 
 # home page "in numbers" strip. Figures from the user (13 Dec 2026); never invent these.
@@ -621,10 +621,49 @@ def books():
 </section>
 <section class="band band-soft"><div class="wrap split ev-split">
   <div><h2 class="h2">Events</h2><p>Musical storytelling, movement and music workshops, and book fairs, like our Musical Storytelling Time. New events are coming soon.</p>
-  <p class="ev-host"><b>Partner with us.</b> Schools, venues and brands can host a session with Raise at Home.</p><p><a class="btn btn-sun" href="{E(wa(PARTNER_MSG))}" target="_blank" rel="noopener">Create an event with us</a></p>
+  <p class="ev-host"><b>Partner with us.</b> Schools, venues and brands can host a session with Raise at Home.</p><p><a class="btn btn-sun" href="#book-event">Book an event with us</a></p>
   </div>
   <figure class="ev-video"><video class="fvid" controls preload="none" playsinline poster="media/coro-storytelling-poster.jpg" width="464" height="832"><source src="media/coro-storytelling.mp4" type="video/mp4">Your browser can't play this video.</video>
   <figcaption>Musical Storytelling at CORO space, Bangalore</figcaption></figure>
+</div></section>
+{event_form()}'''
+
+
+# event booking form (user's fields, 14 Dec 2026). Emailed to help@ with subject "Event requests".
+EVENT_TYPES = ["Birthday party", "Storytelling event for schools", "Storytelling event for libraries",
+               "Creative writing skills event for schools / institutes / communities", "Collaboration event", "Other (please specify)"]
+EVENT_SIZES = ["Less than 20", "20-50", "50-100", "100+"]
+
+
+def event_form():
+    types = "".join(f"<option>{E(t)}</option>" for t in EVENT_TYPES)
+    sizes = "".join(f"<option>{E(t)}</option>" for t in EVENT_SIZES)
+    return f'''
+<section class="band" id="book-event"><div class="wrap demo">
+<form id="event-form" class="form" novalidate>
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <h2 class="h2">Book an event with us</h2>
+  <p>Birthday parties, storytelling and creative writing events for schools, libraries and communities. Tell us about your event and we will get back to you within a day.</p>
+  <label>Name<input name="name" required autocomplete="name"></label>
+  <div class="two"><label>Phone number<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+  <label>Email ID<input name="email" type="email" required autocomplete="email"></label></div>
+  <label>Type of event<select name="etype" required><option value="">Choose</option>{types}</select></label>
+  <label class="ev-other" hidden>Please specify<input name="other" placeholder="Tell us what kind of event"></label>
+  <label><span>Name of institute <span class="opt">(optional)</span></span><input name="institute" autocomplete="organization"></label>
+  <div class="two"><label>Country<input name="country" required autocomplete="country-name"></label>
+  <label>City<input name="city" required autocomplete="address-level2"></label></div>
+  <label>Address<input name="address" required autocomplete="street-address"></label>
+  <label>Event size<select name="size" required><option value="">Choose</option>{sizes}</select></label>
+  <p class="err" role="alert" hidden>Please fill in the highlighted fields.</p>
+  <button class="btn btn-sun" type="submit">Send event request</button>
+</form>
+<div id="event-done" class="form" hidden>
+  <h2 class="h2">Thank you!</h2>
+  <p>We have received your event request. Our team will contact you within a day. You can also message us now on WhatsApp.</p>
+  <p><a class="btn btn-main" id="event-wa" href="{E(wa('Hi RAH'))}" target="_blank" rel="noopener">Message us on WhatsApp</a></p>
+  <button class="linkbtn" type="button" id="event-back">Send another request</button>
+</div>
+<aside class="contact"><h3>Prefer to talk first?</h3><p><a href="{E(wa('Hi RAH, I would like to book an event with Raise at Home.'))}" target="_blank" rel="noopener">WhatsApp {PHONE}</a></p><p><a href="tel:+917983755846">Call {PHONE}</a></p><p><a href="mailto:help@raiseathome.com?subject=Event%20requests">help@raiseathome.com</a></p></aside>
 </div></section>'''
 
 def demo():

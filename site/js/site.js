@@ -534,3 +534,46 @@ function rahSend(subject, fields) {
     document.getElementById('couns-back').addEventListener('click', () => { pay.hidden = true; form.hidden = false; });
   }
 }
+// event booking: details -> email help@ (subject "Event requests") -> thank you + WhatsApp
+{
+  const form = document.getElementById('event-form');
+  if (form) {
+    const done = document.getElementById('event-done');
+    const f = form.elements;
+    const otherBox = form.querySelector('.ev-other');
+    const isOther = () => f.etype.value.startsWith('Other');
+    f.etype.addEventListener('change', () => { otherBox.hidden = !isOther(); f.other.required = isOther(); if (isOther()) f.other.focus(); });
+    form.addEventListener('input', e => { if (e.target.classList) e.target.classList.remove('bad'); });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      let ok = true;
+      for (const el of form.querySelectorAll('[required]')) {
+        const bad = !el.value.trim() || (el.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim()));
+        el.classList.toggle('bad', bad); if (bad) ok = false;
+      }
+      form.querySelector('.err').hidden = ok;
+      if (!ok) return;
+      const v = n => f[n].value.trim();
+      const type = isOther() ? 'Other: ' + v('other') : v('etype');
+      const details = {
+        'Lead type': 'Event booking',
+        'Name': v('name'),
+        'Phone': v('phone'),
+        'Email': v('email'),
+        'Type of event': type,
+        'Name of institute': v('institute') || 'not given',
+        'Country': v('country'),
+        'City': v('city'),
+        'Address': v('address'),
+        'Event size': v('size')
+      };
+      if (!f.botcheck.checked) rahSend('Event requests', details);
+      const lines = ['Hi RAH, I would like to book an event.'].concat(Object.keys(details).slice(1).map(k => k + ': ' + details[k]));
+      const wa = document.getElementById('event-wa');
+      wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n'));
+      form.hidden = true; done.hidden = false;
+      done.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('event-back').addEventListener('click', () => { form.reset(); otherBox.hidden = true; f.other.required = false; done.hidden = true; form.hidden = false; });
+  }
+}
