@@ -830,6 +830,7 @@ def main():
     shutil.copy(os.path.join(HERE, "vendor", "qrcode.mjs"), os.path.join(OUT, "js", "qrcode.mjs"))
     shutil.copy(os.path.join(HERE, "importer.js"), os.path.join(OUT, "js", "importer.js"))
     shutil.copy(os.path.join(HERE, "invoice-template.html"), os.path.join(OUT, "invoice-template.html"))
+    shutil.copy(os.path.join(HERE, "404.html"), os.path.join(OUT, "404.html"))
     os.makedirs(os.path.join(ROOT, "firebase"), exist_ok=True)
     with open(os.path.join(ROOT, "firebase", "firestore.rules"), "w") as fh:
         fh.write(RULES_TPL.replace("CANCELS", str(CANCELS_PER_MONTH)))

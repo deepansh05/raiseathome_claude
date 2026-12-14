@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Raise at Home</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* Pages used to live under /site/ (preview link), and the old GoDaddy site had
+   its own page names. Send both, and any mistyped link, to the right page. */
+(function () {
+  var p = location.pathname, l = p.toLowerCase(), to = "/";
+  if (/^\/site(\/|$)/i.test(p)) to = p.replace(/^\/site/i, "") || "/";
+  else if (/shop|store|product|book|cart|event|ticket/.test(l)) to = "/books-events.html";
+  else if (/counsel|appointment|booking|consult/.test(l)) to = "/counselling.html";
+  else if (/demo|contact|enquir/.test(l)) to = "/book-demo.html";
+  else if (/about/.test(l)) to = "/about.html";
+  else if (/program|class|course/.test(l)) to = "/programs.html";
+  else if (/career|job|teach/.test(l)) to = "/careers.html";
+  else if (/privacy/.test(l)) to = "/privacy.html";
+  else if (/refund|cancel/.test(l)) to = "/refunds.html";
+  else if (/terms/.test(l)) to = "/terms.html";
+  location.replace(to + location.search + location.hash);
+})();
+</script>
+</head><body><p>This page has moved. <a href="/">Open the Raise at Home website</a></p></body></html>
