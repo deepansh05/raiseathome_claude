@@ -478,3 +478,9 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .comm-qr{background:#fff;border-radius:14px;padding:10px;width:150px;margin:6px 0 6px}.comm-qr svg{width:100%;height:auto;display:block}
 .art img.fit-top,.latest img.fit-top{object-position:50% 28%}
 .hg-track img.tall{object-fit:contain;background:#f8f2e8}
+/* careers: form first, details in a side panel */
+.career-side{position:static}
+.perks{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:12px}
+.perks li{padding-left:28px;position:relative;line-height:1.5}
+.perks li::before{content:"\2713";position:absolute;left:0;top:0;color:var(--g,#1f7a4d);font-weight:800}
+.careers-grid{padding-top:8px}
