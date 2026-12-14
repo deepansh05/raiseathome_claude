@@ -7,7 +7,7 @@ Parent login uses Firebase on the free **Spark** plan. No card is needed. The fr
    Click **Create a project**, name it `raise-at-home`, and turn Google Analytics off.
 2. **Build > Authentication > Get started.** Under *Sign-in method*, turn on **Google** and **Email/Password**.
 3. In Authentication > **Settings > Authorized domains**, add `raiseathome.com`, `www.raiseathome.com`,
-   `preview.raiseathome.com` and `deepansh05.github.io`.
+   `preview.raiseathome.com` and `deepansh05.github.io`. (`www.raiseathome.com` is the live site from 14 Dec 2026.).
 4. **Build > Firestore Database > Create database.** Choose a location close to most families
    (for example `asia-south1`, Mumbai) and start in **production mode**.
 5. Open the **Rules** tab, replace everything with the contents of `firebase/firestore.rules`, and press **Publish**.

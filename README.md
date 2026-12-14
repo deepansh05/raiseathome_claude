@@ -30,4 +30,4 @@ To add a Parent Corner article, add an entry at the top of `ARTICLES` in `src/co
 
 ## Hosting
 
-Any static host works. For example, Cloudflare Pages, Netlify or GitHub Pages can publish the `site/` folder for free and connect to the raiseathome.com domain.
+The site is published with GitHub Pages from the `main` branch (repository root). `CNAME` holds the custom domain, `www.raiseathome.com`; the root `index.html` forwards to `site/`, and the root `404.html` sends old links from the previous GoDaddy site to the closest new page. DNS stays at GoDaddy: `www` is a CNAME to `deepansh05.github.io`, and the bare domain has GitHub Pages' four A records (185.199.108.153, .109, .110, .111), so `raiseathome.com` redirects to `www`. Email stays on GoDaddy (MX `smtp.secureserver.net` / `mailstore1.secureserver.net`).
