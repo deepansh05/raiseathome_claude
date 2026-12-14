@@ -56,7 +56,7 @@ FI_MAIL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="c
 E = html.escape
 import hashlib
 _here = os.path.dirname(os.path.abspath(__file__))
-VER = hashlib.sha1(b"".join(open(os.path.join(_here, f), "rb").read() for f in ("site.css", "site.js", "parent.js", "importer.js", "invoice-template.html", "content.py", "packs.py", "build.py"))).hexdigest()[:8]
+VER = hashlib.sha1(b"".join(open(os.path.join(_here, f), "rb").read() for f in ("site.css", "site.js", "parent.js", "app/app.js", "app/app.css", "app/index.html", "app/sw.js", "importer.js", "invoice-template.html", "content.py", "packs.py", "build.py"))).hexdigest()[:8]
 
 def upi(label, amt):
     q = urllib.parse.urlencode({"pa": VPA, "pn": PAYEE, "am": f"{amt:.2f}", "cu": "INR",
@@ -858,6 +858,21 @@ def write(name, s):
     with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
         f.write(s)
 
+def build_app():
+    """Parent app at /app/ (installable on Android and iPhone). Kept apart from the website's pages."""
+    out = os.path.join(OUT, "app"); os.makedirs(os.path.join(out, "icons"))
+    for f in ("index.html", "app.css", "app.js", "sw.js", "manifest.webmanifest"):
+        with open(os.path.join(HERE, "app", f), encoding="utf-8") as fh:
+            txt = fh.read().replace("{{VER}}", VER)
+        with open(os.path.join(out, f), "w", encoding="utf-8") as fh:
+            fh.write(txt)
+    lg = Image.open(LOGO_SRC).convert("RGB")
+    for n, size in (("icon-192", 192), ("icon-512", 512), ("apple-touch-icon", 180)):
+        lg.resize((size, size), Image.LANCZOS).save(os.path.join(out, "icons", n + ".png"), optimize=True)
+    # maskable: logo shrunk into the safe zone on the logo's own green
+    bg = lg.getpixel((4, 4)); m = Image.new("RGB", (512, 512), bg)
+    m.paste(lg.resize((410, 410), Image.LANCZOS), (51, 51)); m.save(os.path.join(out, "icons", "maskable-512.png"), optimize=True)
+
 def main():
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
@@ -927,6 +942,7 @@ def main():
     pj = f'<script type="module" src="js/parent.js?v={VER}"></script>'
     write("my-classes.html", page("my-classes.html", "My classes: parent login | Raise at Home", "Log in to plan, cancel and reschedule your child's Raise at Home classes.", my_classes(), pj))
     write("admin.html", page("admin.html", "Class requests (team) | Raise at Home", "Raise at Home team page.", admin_page(), pj, '<meta name="robots" content="noindex">'))
+    build_app()
     print("built", sorted(os.listdir(OUT)))
 
 if __name__ == "__main__":
