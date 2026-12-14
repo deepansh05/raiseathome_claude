@@ -81,7 +81,7 @@ def pay_block(label, amt):
 
 # Public address of the site, used for link previews (WhatsApp, Facebook, LinkedIn, X).
 SITE_URL = "https://www.raiseathome.com/"
-OG_TITLE = "Raise at Home (RAH): Shaping the Next Generation of Innovators"
+OG_TITLE = "Raise at Home (RAH): Skilling the Next Generation of Innovators"
 OG_DESC = "Discover our Skill development programs, Creative writing Books and Musical Storytelling Events."
 OG_IMG = SITE_URL + "og-preview.jpg"  # built by src/make_og.py, 1200x630, at the top of the repo and site/
 
