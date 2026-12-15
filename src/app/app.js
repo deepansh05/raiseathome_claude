@@ -85,6 +85,9 @@ function previewBackend() {
   };
 }
 
+// pages of the website opened from here show app-style (app bar, tabs; see site.js)
+try { sessionStorage.setItem('rahApp', '1'); } catch (e) {}
+
 // ---------- state ----------
 const S = { B: null, ready: false, user: null, profile: null, plans: [], teacher: null, err: '' };
 const view = $('#view');
@@ -210,7 +213,7 @@ function support() {
     ${item(SITE + 'terms.html', I.doc, 'Terms for parents', 'Classes, cancellations and make-ups')}
     ${item(SITE + 'refunds.html', I.doc, 'Refund policy', '')}
     ${item(SITE + 'privacy.html', I.doc, 'Privacy', '')}
-    ${item(SITE, I.globe, 'Visit our website', 'www.raiseathome.com')}
+    ${item(SITE + '?app=0', I.globe, 'Visit our website', 'www.raiseathome.com', true)}
   </section>`;
 }
 

@@ -102,6 +102,11 @@ NAV = [("index.html", "Home"), ("about.html", "About"), ("programs.html", "Progr
        ("counselling.html", "Counselling"), ("books-events.html", "Books & Events"),
        ("parent-corner.html", "Parent Corner"), ("resources.html", "Free Resources"), ("careers.html", "Careers")]
 
+# Pages opened from the parent app (/app/) are shown app-style: no website header, footer or chat,
+# an app bar with Back, and the app's bottom tabs (see site.js and .in-app rules in site.css).
+# Ordinary visitors never get this: it only switches on after the app has been opened in this tab.
+APP_MODE_JS = "<script>try{var q=new URLSearchParams(location.search).get('app');if(q==='1')sessionStorage.setItem('rahApp','1');if(q==='0')sessionStorage.removeItem('rahApp');if(sessionStorage.getItem('rahApp'))document.documentElement.classList.add('in-app')}catch(e){}</script>"
+
 def page(fname, title, desc, body, extra_js="", robots=""):
     links = "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == fname else ""}>{t}</a>' for h, t in NAV)
     return f'''<!DOCTYPE html>
@@ -109,7 +114,7 @@ def page(fname, title, desc, body, extra_js="", robots=""):
 <title>{E(title)}</title><meta name="description" content="{E(desc)}">{robots}{og_tags(fname)}
 <link rel="icon" href="img/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v={VER}"></head>
+<link rel="stylesheet" href="css/site.css?v={VER}">{APP_MODE_JS}</head>
 <body>
 <header class="top"><div class="wrap top-in">
   <a class="brand" href="index.html"><img src="img/logo.png" alt="" width="44" height="44"><span><b>Raise at Home</b><small>Magic of skills</small></span></a>

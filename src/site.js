@@ -577,3 +577,22 @@ function rahSend(subject, fields) {
     document.getElementById('event-back').addEventListener('click', () => { form.reset(); otherBox.hidden = true; f.other.required = false; done.hidden = true; form.hidden = false; });
   }
 }
+
+// ---------- app mode: pages opened from the parent app (/app/) look like the app ----------
+if (document.documentElement.classList.contains('in-app')) {
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const TITLES = { 'my-classes.html': 'My Classes', 'book-demo.html': 'Book a Class', 'resources.html': 'Resources', 'parent-corner.html': 'Parent Corner', 'programs.html': 'Our programs', 'books-events.html': 'Books and events', 'counselling.html': 'Counselling', 'terms.html': 'Terms for parents', 'refunds.html': 'Refund policy', 'privacy.html': 'Privacy', 'about.html': 'About us', 'careers.html': 'Careers' };
+  const TAB = { 'my-classes.html': 'classes', 'resources.html': 'resources', 'parent-corner.html': 'resources', 'programs.html': 'resources', 'books-events.html': 'resources', 'counselling.html': 'resources' };
+  const title = TITLES[page] || (page.startsWith('pc-') ? 'Parent Corner' : (document.title.split('|')[0].split(':')[0].trim() || 'Raise at Home'));
+  const ico = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const bar = document.createElement('header');
+  bar.className = 'app-bar';
+  bar.innerHTML = `<button type="button" class="app-back" aria-label="Back">${ico('<path d="m15 18-6-6 6-6"/>')}</button><b>${title}</b><a class="app-home" href="app/#home" aria-label="App home">${ico('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>')}</a>`;
+  bar.querySelector('.app-back').onclick = () => { if (history.length > 1 && document.referrer.startsWith(location.origin)) history.back(); else location.href = 'app/#home'; };
+  document.body.prepend(bar);
+  const tabs = [['home', 'Home', '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'], ['classes', 'Classes', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'], ['resources', 'Resources', '<path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'], ['profile', 'Profile', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>']];
+  const nav = document.createElement('nav');
+  nav.className = 'app-tabs'; nav.setAttribute('aria-label', 'App');
+  nav.innerHTML = tabs.map(([k, t, d]) => `<a href="app/#${k}"${TAB[page] === k ? ' class="on"' : ''}>${ico(d)}<span>${t}</span></a>`).join('');
+  document.body.append(nav);
+}
