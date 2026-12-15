@@ -192,6 +192,8 @@ function canCancel(plan, s) {
   if (parentCancels(plan) >= RULES.cancels) return [false, `You have already used your ${RULES.cancels} cancellations for this month, so we are not able to offer another make-up class this time. We are keeping your child's place ready and would love to see them in class. If something unexpected has come up, please message us on WhatsApp and we will do our best to help.`];
   return [true, ''];
 }
+const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? u : '#';
+const sortM = a => [...(a || [])].sort((x, y) => String(y.date).localeCompare(String(x.date)));
 const sortS = a => [...a].sort((x, y) => x.at.localeCompare(y.at));
 
 // ---------- parent page ----------
@@ -529,6 +531,10 @@ async function adminPage(root) {
         <div class="slot-rows">${Array.from({ length: MAXSLOTS }, (_, i) => { const x = (p.mkSlots || [])[i], dt = x ? istParts(x.at) : null; const use = x && (p.sessions || []).find(s => s.makeup && s.at === x.at), taken = use && LIVE(use);
           return `<div class="slot-row"><input type="date" data-sd="${i}" value="${dt ? dt.date : ''}" aria-label="Make-up day ${i + 1}"><select data-st2="${i}" aria-label="Make-up time ${i + 1}">${istOpts(dt ? dt.time : '17:00')}</select>${taken ? (use.state === 'pending' ? '<span class="st st-wait">Picked, waiting for your OK</span>' : '<span class="st st-ok">Booked</span>') : use ? '<span class="st st-off">Cancelled, replace with a new time</span>' : ''}</div>`; }).join('')}</div>
         <div class="row"><button type="button" class="btn btn-line" data-slots="save">Save make-up times</button>${p.teacherId && (teachers.find(t => t.id === p.teacherId)?.slots || []).some(s => !s.booked) ? `<button type="button" class="linkbtn" data-fill="1">Fill from ${esc(tName(p.teacherId))}'s free times</button>` : ''}</div></div>
+      <div class="mat-adm"><h4>Class work notes and homework for ${esc(p.child)} <span class="opt">(shown in the parent app; paste a link, e.g. a Google Drive file shared as "Anyone with the link")</span></h4>
+        ${(p.material || []).length ? `<ul class="mat-list">${sortM(p.material).map(m => `<li><span class="st ${m.kind === 'homework' ? 'st-wait' : 'st-ok'}">${m.kind === 'homework' ? 'Homework' : 'Notes'}</span> <a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">${esc(m.title)}</a> <span class="small">${esc(m.date)}${m.due ? ` &middot; due ${esc(m.due)}` : ''}</span> <button type="button" class="linkbtn" data-matdel="${esc(m.id)}">Remove</button></li>`).join('')}</ul>` : ''}
+        <div class="mat-f"><label>Type<select data-mk2><option value="notes">Class work notes</option><option value="homework">Homework</option></select></label><label>Title<input data-mt placeholder="e.g. Story map from 12 Dec"></label><label>Link<input data-mu type="url" placeholder="https://"></label><label>Date<input data-md type="date" value="${new Date().toISOString().slice(0, 10)}"></label><label>Due <span class="opt">(homework)</span><input data-mdue type="date"></label></div>
+        <div class="row"><button type="button" class="btn btn-line" data-mat="add">Add</button></div></div>
       <div class="inv-adm"><h4>Invoice for ${esc(monthName(p.month))}${inv ? ` &middot; ${esc(inv.no)} &middot; ${inv.paid ? '<span class="st st-ok">Paid</span>' : '<span class="st st-wait">Due</span>'}` : ''}</h4>
         <div class="inv-f"><label>Invoice no.<input data-no value="${esc(inv?.no ?? nextNo(p.month))}"></label><label>Rate per class (&#8377;)<input data-rate inputmode="decimal" value="${esc(inv?.rate ?? '')}"></label><label>Qty (classes)<input data-cls inputmode="numeric" value="${esc(inv?.classes ?? held)}"></label><label>GST %<input data-gst inputmode="decimal" value="${esc(inv?.gstRate ?? CFG.gst ?? 18)}"></label></div>
         <label>Line under the subject <span class="opt">(optional)</span><input data-invnote value="${esc(inv?.note ?? '')}" placeholder="${esc(`${p.mode} classes for ${new Date(p.month + '-01T12:00').toLocaleDateString('en-US', { month: 'short' })} (Beginner)`)}"></label>
@@ -717,6 +723,17 @@ async function adminPage(root) {
         const mkSlots = [];
         for (let i = 0; i < MAXSLOTS; i++) { const d = $(`[data-sd="${i}"]`, c).value, t = $(`[data-st2="${i}"]`, c).value; if (d && t) mkSlots.push({ at: new Date(`${d}T${t}:00+05:30`).toISOString() }); }
         try { await B.updatePlan(p.id, { mkSlots, updated: now }); } catch (x) { return alertIn(c, nice(x)); }
+        return load();
+      }
+      if (b.dataset.mat || b.dataset.matdel) {
+        let material = [...(p.material || [])];
+        if (b.dataset.matdel) material = material.filter(m => m.id !== b.dataset.matdel);
+        else {
+          const title = $('[data-mt]', c).value.trim(), url = $('[data-mu]', c).value.trim();
+          if (!title || !/^https?:\/\//i.test(url)) return alertIn(c, 'Enter a title and a link starting with https://');
+          material.push({ id: sid(), kind: $('[data-mk2]', c).value, title, url, date: $('[data-md]', c).value || now.slice(0, 10), due: $('[data-mdue]', c).value || '' });
+        }
+        try { await B.updatePlan(p.id, { material, updated: now }); } catch (x) { return alertIn(c, nice(x)); }
         return load();
       }
       if (b.dataset.inv === 'save') {

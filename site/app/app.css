@@ -68,7 +68,7 @@ h2.sec{font-size:18px;font-weight:800;margin:20px 2px 12px}
 .links a.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
 .links a.item:first-child{border-top:0}
 .links a.item svg{color:var(--blue);flex:none}
-.links a.item span{flex:1}
+.links a.item span{flex:1}.links a.item span.st{flex:none}
 .links a.item small{display:block;color:var(--muted);font-size:12.5px}
 .links a.item .go{color:#a3afba;width:18px;height:18px}
 .note{background:var(--gs);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0 0}
