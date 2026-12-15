@@ -484,6 +484,7 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .perks li{padding-left:28px;position:relative;line-height:1.5}
 .perks li::before{content:"\2713";position:absolute;left:0;top:0;color:var(--g,#1f7a4d);font-weight:800}
 .careers-grid{padding-top:8px}
+.cl-adm{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:10px 0}.cl-adm label{flex:1;min-width:220px}
 .mat-adm{margin-top:16px;padding-top:12px;border-top:2px solid var(--line)}.mat-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}.mat-list li{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .mat-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 /* app mode: a page opened from the parent app (/app/) looks like the app, not the website */

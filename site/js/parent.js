@@ -262,6 +262,7 @@ async function parentPage(root) {
     const edit = ['requested', 'changes'].includes(pl.status);
     return `<article class="pl-card" id="p-${pl.id}"><header><div><h3>${esc(monthName(pl.month))}</h3><p class="small">${esc(pl.child)} &middot; ${esc(pl.program)} &middot; ${esc(pl.mode)} &middot; ${pl.dur} min${pl.teacher ? ` &middot; with ${esc(pl.teacher)}` : ''}</p></div>${badge(pl.status)}</header>
       ${pl.adminNote ? `<p class="pl-note"><b>Note from RAH:</b> ${esc(pl.adminNote)}</p>` : ''}
+      ${pl.classLink && /^https:\/\//i.test(pl.classLink) && pl.status === 'confirmed' ? `<p><a class="btn btn-main" href="${esc(pl.classLink)}" target="_blank" rel="noopener">Join class</a></p>` : ''}
       ${ss.length ? `<ul class="sess-list">${rows}</ul>` : pl.sessionsPaid ? `<p>${pl.sessionsPaid} classes paid for this month.</p>` : ''}
       ${pl.status === 'confirmed' ? `<p class="small">Cancellations used this month: ${used} of ${RULES.cancels}. Cancel at least ${RULES.noticeHours / 24} days before a class. Classes RAH cancels do not count, and you always get a make-up for them.</p>` : ''}
       ${pl.status === 'confirmed' && cr.length ? mkBox(pl, cr) : ''}
@@ -524,6 +525,7 @@ async function adminPage(root) {
       <table class="ad-t"><thead><tr><th>India time (IST)</th><th>Parent's time</th><th>Status</th><th></th></tr></thead><tbody>
       ${ss.map(s => `<tr class="${['cancelled', 'declined'].includes(s.state) ? 'gone' : ''}${s.state === 'pending' ? ' pend' : ''}"><td>${esc(ist(s.at))}${clash.has(s.id) ? ' <b class="clash">Teacher clash</b>' : ''}</td><td>${esc(when(s.at, p.tz))}</td><td>${sLabel(s)}</td>
         <td>${s.state === 'pending' ? `<button type="button" class="btn btn-main btn-s" data-mk="ok" data-sid="${s.id}">Confirm make-up</button> <button type="button" class="linkbtn" data-mk="no" data-sid="${s.id}">Decline</button>` : s.state === 'booked' ? `<button type="button" class="linkbtn" data-rc="${s.id}">Cancel (by RAH)</button>` : ''}</td></tr>`).join('')}</tbody></table>
+      <div class="cl-adm"><label>Class link <span class="opt">(optional, e.g. Microsoft Teams meeting; parents see a "Join class" button)</span><input data-clink type="url" placeholder="https://teams.microsoft.com/..." value="${esc(p.classLink || '')}"></label><button type="button" class="btn btn-line btn-s" data-clsave="1">Save link</button></div>
       <label>Note to parent <span class="opt">(shown on their page)</span><input data-note value="${esc(p.adminNote)}"></label>
       <div class="row">${p.status !== 'confirmed' ? '<button type="button" class="btn btn-main" data-st="confirmed">Confirm</button>' : ''}<button type="button" class="btn btn-line" data-st="changes">Ask for changes</button><button type="button" class="btn btn-line" data-st="save">Save note</button>
       <a class="btn btn-line" target="_blank" rel="noopener" href="${esc(waLink(p, `Hi ${p.parent}, ${p.child}'s classes for ${monthName(p.month)} are confirmed. You can see them, cancel (up to ${RULES.cancels} a month, ${RULES.noticeHours / 24} days ahead), book make-up classes and pay at ${location.origin + location.pathname.replace(/admin\.html$/, 'my-classes.html')}`))}">Send confirmation on WhatsApp</a></div>
@@ -723,6 +725,12 @@ async function adminPage(root) {
         const mkSlots = [];
         for (let i = 0; i < MAXSLOTS; i++) { const d = $(`[data-sd="${i}"]`, c).value, t = $(`[data-st2="${i}"]`, c).value; if (d && t) mkSlots.push({ at: new Date(`${d}T${t}:00+05:30`).toISOString() }); }
         try { await B.updatePlan(p.id, { mkSlots, updated: now }); } catch (x) { return alertIn(c, nice(x)); }
+        return load();
+      }
+      if (b.dataset.clsave) {
+        const classLink = $('[data-clink]', c).value.trim();
+        if (classLink && !/^https:\/\//i.test(classLink)) return alertIn(c, 'The class link must start with https://');
+        try { await B.updatePlan(p.id, { classLink, updated: now }); } catch (x) { return alertIn(c, nice(x)); }
         return load();
       }
       if (b.dataset.mat || b.dataset.matdel) {

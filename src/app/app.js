@@ -134,7 +134,7 @@ function home() {
       <div class="stats">
         <a href="#progress"><b>${S.user ? progs.length || 'My' : 'My'}</b><small>Learning program${progs.length === 1 ? '' : 's'}</small></a>
         <a href="#classes"><b class="${next ? 'when' : ''}">${next ? esc(when(next.at)) : 'Next'}</b><small>${next ? 'Next class' : S.user ? 'No upcoming classes yet' : 'Upcoming classes'}</small></a>
-      </div></div></section>
+      </div>${next && joinUrl(next.plan) ? `<a class="btn btn-sun full" style="margin-top:12px" href="${esc(joinUrl(next.plan))}" target="_blank" rel="noopener">Join class</a>` : ''}</div></section>
     <h2 class="sec">${S.user ? 'What would you like to do?' : 'Explore'}</h2>
     <div class="tiles">${tiles.map(([h, i, t, s]) => `<a class="tile" href="${h}">${i}<b>${t}</b><small>${s}</small></a>`).join('')}</div>
     ${!S.user && S.ready ? '<div class="row"><a class="btn btn-main full" href="#login">Log in to see your classes</a></div>' : ''}
@@ -157,7 +157,7 @@ function classes() {
     ${S.teacher ? `<section class="card"><p class="muted small" style="margin:0">${esc(childName())}'s teacher</p><h3>${esc(S.teacher.name)}</h3>${S.teacher.about ? `<p class="small" style="margin:4px 0 0">${esc(S.teacher.about)}</p>` : ''}</section>` : ''}
     <section class="card"><h3>Upcoming classes</h3><p class="muted small" style="margin:0">Times are in your time zone.</p>
       ${up.length ? `<ul class="list">${up.slice(0, 15).map(li).join('')}</ul>` : '<p class="small">No upcoming classes yet. Plan your month on the My classes page.</p>'}
-      <div class="row"><a class="btn btn-main" href="${SITE}my-classes.html">Plan, cancel or reschedule</a></div>
+      <div class="row">${up[0] && joinUrl(up[0].plan) ? `<a class="btn btn-sun" href="${esc(joinUrl(up[0].plan))}" target="_blank" rel="noopener">Join class</a>` : ''}<a class="btn btn-main" href="${SITE}my-classes.html">Plan, cancel or reschedule</a></div>
       <p class="note">You can cancel up to ${RULES.cancels} classes a month, at least ${RULES.noticeHours / 24} days before the class, and request a make-up class for each.${cur ? ` Used this month: ${used} of ${RULES.cancels}.` : ''}</p></section>
     ${past.length ? `<section class="card"><h3>Attendance</h3><ul class="list">${past.map(li).join('')}</ul></section>` : ''}`;
 }
@@ -194,6 +194,7 @@ function payments() {
 }
 
 // class work notes and homework: links the team adds per child on the team page (plan.material)
+const joinUrl = p => p && p.status === 'confirmed' && /^https:\/\//i.test(p.classLink || '') ? p.classLink : '';
 const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? u : '#';
 const dayLabel = d => d ? new Date(d + 'T12:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 const material = kind => live().flatMap(p => (p.material || []).filter(m => m.kind === kind).map(m => ({ ...m, child: p.child }))).sort((a, b) => String(b.date).localeCompare(String(a.date)));
