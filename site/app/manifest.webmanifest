@@ -3,7 +3,7 @@
  "short_name": "RAH Parents",
  "id": "/app/",
  "start_url": "/app/?source=pwa",
- "scope": "/app/",
+ "scope": "/",
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#005f3f",

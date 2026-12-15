@@ -85,6 +85,9 @@ function previewBackend() {
   };
 }
 
+// pages of the website opened from here show app-style (app bar, tabs; see site.js)
+try { sessionStorage.setItem('rahApp', '1'); } catch (e) {}
+
 // ---------- state ----------
 const S = { B: null, ready: false, user: null, profile: null, plans: [], teacher: null, err: '' };
 const view = $('#view');
@@ -121,7 +124,7 @@ function home() {
     ['#progress', I.bars, 'Progress', "Child's development"],
     ['#payments', I.wallet, 'Payments', 'Fees and invoices'],
     [SITE + 'book-demo.html', I.calPlus, 'Book a Class', 'Book a demo'],
-    ['#resources', I.book, 'Resources', 'Learning activities'],
+    ['#resources', I.book, 'Resources', 'Notes, homework, printables'],
     ['#support', I.chat, 'Support', 'Contact our team']
   ];
   return `<section class="hero">
@@ -131,7 +134,7 @@ function home() {
       <div class="stats">
         <a href="#progress"><b>${S.user ? progs.length || 'My' : 'My'}</b><small>Learning program${progs.length === 1 ? '' : 's'}</small></a>
         <a href="#classes"><b class="${next ? 'when' : ''}">${next ? esc(when(next.at)) : 'Next'}</b><small>${next ? 'Next class' : S.user ? 'No upcoming classes yet' : 'Upcoming classes'}</small></a>
-      </div></div></section>
+      </div>${next && joinUrl(next.plan) ? `<a class="btn btn-sun full" style="margin-top:12px" href="${esc(joinUrl(next.plan))}" target="_blank" rel="noopener">Join class</a>` : ''}</div></section>
     <h2 class="sec">${S.user ? 'What would you like to do?' : 'Explore'}</h2>
     <div class="tiles">${tiles.map(([h, i, t, s]) => `<a class="tile" href="${h}">${i}<b>${t}</b><small>${s}</small></a>`).join('')}</div>
     ${!S.user && S.ready ? '<div class="row"><a class="btn btn-main full" href="#login">Log in to see your classes</a></div>' : ''}
@@ -154,7 +157,7 @@ function classes() {
     ${S.teacher ? `<section class="card"><p class="muted small" style="margin:0">${esc(childName())}'s teacher</p><h3>${esc(S.teacher.name)}</h3>${S.teacher.about ? `<p class="small" style="margin:4px 0 0">${esc(S.teacher.about)}</p>` : ''}</section>` : ''}
     <section class="card"><h3>Upcoming classes</h3><p class="muted small" style="margin:0">Times are in your time zone.</p>
       ${up.length ? `<ul class="list">${up.slice(0, 15).map(li).join('')}</ul>` : '<p class="small">No upcoming classes yet. Plan your month on the My classes page.</p>'}
-      <div class="row"><a class="btn btn-main" href="${SITE}my-classes.html">Plan, cancel or reschedule</a></div>
+      <div class="row">${up[0] && joinUrl(up[0].plan) ? `<a class="btn btn-sun" href="${esc(joinUrl(up[0].plan))}" target="_blank" rel="noopener">Join class</a>` : ''}<a class="btn btn-main" href="${SITE}my-classes.html">Plan, cancel or reschedule</a></div>
       <p class="note">You can cancel up to ${RULES.cancels} classes a month, at least ${RULES.noticeHours / 24} days before the class, and request a make-up class for each.${cur ? ` Used this month: ${used} of ${RULES.cancels}.` : ''}</p></section>
     ${past.length ? `<section class="card"><h3>Attendance</h3><ul class="list">${past.map(li).join('')}</ul></section>` : ''}`;
 }
@@ -190,15 +193,27 @@ function payments() {
     + `<p class="small muted">Payments are by UPI. Paying from outside India? <a href="${wa('Hi RAH, I would like to pay my invoice from outside India.')}" target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>`;
 }
 
+// class work notes and homework: links the team adds per child on the team page (plan.material)
+const joinUrl = p => p && p.status === 'confirmed' && /^https:\/\//i.test(p.classLink || '') ? p.classLink : '';
+const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? u : '#';
+const dayLabel = d => d ? new Date(d + 'T12:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const material = kind => live().flatMap(p => (p.material || []).filter(m => m.kind === kind).map(m => ({ ...m, child: p.child }))).sort((a, b) => String(b.date).localeCompare(String(a.date)));
 function resources() {
+  const n = S.user ? material('notes').length : 0, h = S.user ? material('homework').length : 0;
   return bar('Resources') + `<section class="card links">
-    ${item(SITE + 'resources.html', I.doc, 'Free printable activities', 'Worksheets and activity packs to download')}
-    ${item(SITE + 'parent-corner.html', I.book, 'Parent Corner', 'Ideas for vocabulary, confidence, handwriting')}
-    ${item(SITE + 'programs.html', I.star, 'Our programs', 'Skills, STEM, catch-up, piano, yoga')}
-    ${item(SITE + 'books-events.html', I.book, 'Books and events', 'Skill Development Books, storytelling events')}
-    ${item(SITE + 'counselling.html', I.chat, 'Counselling', 'Support for children and parents')}
+    ${item('#notes', I.doc, 'Class work notes', S.user ? (n ? `${n} from ${childName()}'s classes` : 'Notes from your teacher will appear here') : 'Log in to see your notes')}
+    ${item('#homework', I.calPlus.replace('M18 15v6M15 18h6', 'M9 16l2 2 4-4'), 'Homework assignments', S.user ? (h ? `${h} assignment${h === 1 ? '' : 's'}` : 'Homework from your teacher will appear here') : 'Log in to see homework')}
+    ${item(SITE + 'resources.html', I.book, 'Free printables', 'Worksheets and activity packs to download')}
   </section>`;
 }
+function matList(kind, title, empty) {
+  if (!S.user) return bar(title) + loginCta(title.toLowerCase());
+  const list = material(kind), today = new Date().toISOString().slice(0, 10);
+  return bar(title) + (list.length ? `<section class="card links">${list.map(m => `<a class="item" href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">${I.doc}<span>${esc(m.title)}<small>${esc(dayLabel(m.date))}${m.due ? ` &middot; due ${esc(dayLabel(m.due))}` : ''}</small></span>${m.due ? (m.due < today ? '<span class="st st-off">Past due</span>' : '<span class="st st-wait">Due</span>') : I.go}</a>`).join('')}</section>`
+    : `<section class="card"><h3>Nothing here yet</h3><p class="small muted">${empty}</p></section>`);
+}
+const notes = () => matList('notes', 'Class work notes', `${childName()}'s teacher adds notes from each class here.`);
+const homework = () => matList('homework', 'Homework assignments', `Homework from ${childName()}'s teacher will appear here, with due dates.`);
 
 function support() {
   return bar('Support') + `<section class="card links">
@@ -210,7 +225,7 @@ function support() {
     ${item(SITE + 'terms.html', I.doc, 'Terms for parents', 'Classes, cancellations and make-ups')}
     ${item(SITE + 'refunds.html', I.doc, 'Refund policy', '')}
     ${item(SITE + 'privacy.html', I.doc, 'Privacy', '')}
-    ${item(SITE, I.globe, 'Visit our website', 'www.raiseathome.com')}
+    ${item(SITE + '?app=0', I.globe, 'Visit our website', 'www.raiseathome.com', true)}
   </section>`;
 }
 
@@ -262,8 +277,8 @@ function installHint() {
   return `<div class="install"><b>Add this app to your home screen</b>${ios ? 'In Safari, tap the Share button, then <b style="display:inline">Add to Home Screen</b>.' : 'In Chrome, tap the menu (&#8942;), then <b style="display:inline">Install app</b> or <b style="display:inline">Add to Home screen</b>.'} <button type="button" class="linkbtn" id="hint-x">Hide</button></div>`;
 }
 
-const ROUTES = { home, classes, progress, payments, resources, support, updates, profile, login };
-const TAB = { home: 'home', classes: 'classes', progress: 'home', payments: 'home', resources: 'resources', support: 'home', updates: 'home', profile: 'profile', login: 'profile' };
+const ROUTES = { home, classes, progress, payments, resources, notes, homework, support, updates, profile, login };
+const TAB = { home: 'home', classes: 'classes', progress: 'home', payments: 'home', resources: 'resources', notes: 'resources', homework: 'resources', support: 'home', updates: 'home', profile: 'profile', login: 'profile' };
 function draw() {
   const r = (location.hash.slice(1) || 'home').split('?')[0];
   const fn = ROUTES[r] || home;
