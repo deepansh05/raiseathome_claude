@@ -305,7 +305,7 @@ PARTNERS = [
     {"name": "Landour Literature & Arts Festival", "logo": "partners/llaf.png", "h": 84, "note": "Landour Literature & Arts Festival"},
 ]
 
-# Critical thinking article (16 Dec 2026): pastel theme ("theme": "pastel" -> .post-pastel in site.css).
+# Critical thinking article (16 Dec 2026, written for RAH): pastel theme ("theme": "pastel" -> .post-pastel in site.css).
 # The 5-skills diagram is drawn here as our own SVG (the picture we were sent is a watermarked stock image).
 def _ct_diagram():
     import math
@@ -347,134 +347,86 @@ def _ct_points(intro, pts):
 
 
 CT_BODY = f"""
-<p class="pp-quote">Independent thinkers do not wait for instructions. They analyse situations, form conclusions, and take responsibility for the decisions they make.</p>
-<p>Education today carries a responsibility far greater than delivering information. Exposure to endless facts, opinions and digital content has changed what it means to truly learn.</p>
-<p>Memorisation may help students pass exams, but it rarely prepares them to face unfamiliar problems. The modern world needs people who can reason, question and solve problems. That places critical thinking at the centre of meaningful education, where children are guided to understand every finer detail of a topic.</p>
-<p>A young person gets a real confidence boost when they realise their thoughts have value and their questions have direction. Their readiness for life after school grows too, because the world rarely provides clear answers. Situations demand judgement, and children who have practised thinking are better prepared to take on that responsibility.</p>
-<p>Growth in this area does not happen automatically. Practice, reflection and guided learning shape how children think over time, and even daily choices, simple comparisons and conversations all add to it.</p>
+<p class="pp-quote">"But why?" is not a phase to get through. It is the very first sign of a thinker.</p>
+<p>Every parent knows the stream of questions that starts around age three. Why is the sky blue? Why do I have to sleep? Why can't the dog talk? It can be tiring at the end of a long day, but those questions are your child's mind switching on. Critical thinking is simply what happens when that curiosity grows up: a child who wonders, checks, weighs things up and then decides for themselves.</p>
+<p>The good news is that you don't need special materials or a science lab to grow it. You need a few habits, a little patience, and the willingness to let your child think out loud before you give them the answer.</p>
 
-<h2>What are critical thinking skills?</h2>
-<p>Silence in a classroom can mean many things. Confusion sometimes. Fear sometimes. And sometimes, real thinking. Critical thinking skills are the ability to analyse information, evaluate evidence, interpret meaning and make reasoned judgements. The Greek word <i>kritikos</i> means "able to judge or discern", and that idea sits quietly at the heart of education.</p>
-<p>American psychologists Watson and Glaser describe critical thinking as a combination of knowledge, attitude and performance. It includes recognising assumptions, using deduction, interpreting information, evaluating evidence and applying logical reasoning. These skills let children examine information carefully and reach conclusions through their own judgement, rather than relying only on memorised answers.</p>
-<figure class="pp-fig pp-fig-diagram">{_ct_diagram()}<figcaption>Five skills that work together: reasoning, problem solving, evaluating, decision making and analysing.</figcaption></figure>
-
-<h2>Core components of critical thinking</h2>
-<p>Critical thinking grows from a few inner abilities that let children question, reflect and move forward with confidence.</p>
+<h2>What critical thinking looks like in a child</h2>
+<p>Critical thinking sounds like a school subject, but in children it shows up in small, everyday moments. We think of it as five skills that keep feeding each other.</p>
+<figure class="pp-fig pp-fig-diagram">{_ct_diagram()}<figcaption>Five skills that grow together: reasoning, problem solving, evaluating, decision making and analysing.</figcaption></figure>
 {_ct_cards([
- ("Analytical skills", "Looking closely at information helps children notice relationships, contradictions and gaps. Ideas stop feeling distant because they begin to see how the parts connect."),
- ("Logical reasoning", "Reasoning gives children a basis for conclusions they can justify. Research links deductive reasoning with stronger academic performance, not because of memory, but because of trust in that judgement."),
- ("Evaluation skills", "Careful judgement of evidence and claims helps children decide what deserves belief, which strengthens confidence in their own thinking."),
- ("Problem solving", "By working through problems and possible responses, children learn to handle schoolwork and real situations more independently."),
- ("Reflection and self-regulation", "Awareness of their own thinking helps children recognise mistakes and grow, building honesty and maturity."),
- ("Information literacy", "Judging information carefully protects children from misinformation and helps them learn responsibly in a world full of technology."),
+ ("Analysing", "Noticing details and breaking a big thing into parts. &ldquo;This puzzle piece has a straight edge, so it goes on the border.&rdquo;"),
+ ("Reasoning", "Connecting ideas with <i>because</i> and <i>so</i>. &ldquo;It rained last night, so the ground is wet.&rdquo;"),
+ ("Evaluating", "Asking whether something is true, fair or good enough. &ldquo;The advert says it's the best toy ever. Is that a fact?&rdquo;"),
+ ("Problem solving", "Trying, getting stuck, and trying another way instead of giving up or asking for rescue."),
+ ("Decision making", "Weighing two or more options and being able to explain the choice they made."),
 ])}
+
+<h2>How it grows with age</h2>
+{_ct_situations([
+ ("Ages 3 to 6", ["Sorting toys by colour, size or shape", "Guessing what happens next in a story", "Spotting what's &ldquo;wrong&rdquo; in a silly picture"], ["Asking lots of &ldquo;why&rdquo; and &ldquo;what if&rdquo; questions", "Explaining a simple choice: &ldquo;I picked red because...&rdquo;"]),
+ ("Ages 7 to 10", ["Comparing two ways to solve a sum", "Planning a small project, like a birthday card or a garden bed", "Telling the difference between a fact and an opinion"], ["Checking their own work without being told", "Giving two reasons for an opinion"]),
+ ("Ages 11 to 16", ["Reading news and asking who wrote it and why", "Debating both sides of an issue", "Breaking a big task into steps and deadlines"], ["Changing their mind when they meet better evidence", "Questioning a claim politely, even from an adult"]),
+], "What to try", "What you'll start to notice")}
 {_ct_fig("coro-vocabulary.jpg", "A young boy crouched over a worksheet, concentrating on a task at an RAH session", "Working it out on his own: a quiet moment of real thinking at a Raise at Home session.")}
 
-<h2>Why critical thinking matters</h2>
-<p>Questions rarely stay inside textbooks. The thoughts children carry shape how they perform, decide and grow long after lessons end. That deeper influence is why critical thinking matters.</p>
-<h3 class="pp-h3">Academic performance</h3>
-<p>Learning becomes stronger when children understand <i>why</i> something is true. A recent study of 216 students reported a significant relationship between critical thinking and academic performance.</p>
-<ul><li>Students with stronger critical thinking skills showed higher academic success.</li><li>Inferential ability, which helps students draw conclusions from information, showed a clear statistical connection with performance.</li></ul>
-<h3 class="pp-h3">Career readiness</h3>
-<p>Knowledge supports the work, while thinking supports the decisions that come with it. Managers review situations before choosing a direction. Nurses consider patient information before deciding on care. Across professions, conclusions come from examining information carefully.</p>
-<p>Preparation for this begins in a child's early years. Discussion, reasoning and explanation help children become comfortable with making decisions.</p>
-<h3 class="pp-h3">Decision making</h3>
-<p>Moments of decision do not wait for adulthood. Choosing subjects, responding to a situation with friends, and later, decisions about work and money all ask for the same thing.</p>
-<p>When children get space to compare options and explain their thinking, they slowly prepare for this responsibility. A sense of ownership begins to form, and they start to see their decisions as something they shape, not something decided for them.</p>
-{_ct_fig("coro-child.jpg", "A curious young child holding a ribbon wand and looking ahead", "Curiosity comes first. Every good question starts with noticing something.")}
-<h3 class="pp-h3">Adapting to the modern world</h3>
-<p>Information now reaches children long before it reaches the classroom. Phones, longer screen times, social media and online tools bring ideas and claims throughout the day. Some of it helps learning. Some of it needs careful thought. Artificial intelligence has added another layer, where answers appear quickly but still need checking.</p>
-<p>Critical thinkers adjust better to change because their strength lies in reasoning, and that steadiness lets them face uncertainty without losing direction.</p>
-<h3 class="pp-h3">Lifelong learning</h3>
-<p>Learning does not end with school. Critical thinking nurtures intellectual independence that stays with children into adulthood. They learn <i>how</i> to learn, not just <i>what</i> to learn, and that keeps them capable, responsible and aware throughout their lives.</p>
+<h2>Why it matters more than ever</h2>
+<p>Our children are growing up with answers on tap. A search bar or an AI chatbot can reply in seconds, and much of what they read online is confident, polished and not always true. The skill that will set them apart is not finding an answer; it is knowing whether to trust it, and what to do next.</p>
+<p>Critical thinking also builds quieter strengths. A child who is used to reasoning through a problem panics less when things don't go to plan. A child who can explain their choices feels more ownership over them. And a child who has been allowed to question things respectfully grows into a teenager who is harder to pressure and easier to talk to.</p>
 
-<h2>Examples of critical thinking</h2>
-<p>Critical thinking becomes easier to see in how children behave while they learn, and in the everyday choices they make outside school.</p>
-<h3 class="pp-h3">In the classroom</h3>
-{_ct_situations([
- ("Debates and discussions", ["Question ideas presented in class", "Listen to different viewpoints", "Defend their reasoning with examples"], ["Confidence in expressing thoughts", "Respect for disagreement", "Trust in their own judgement"]),
- ("Case studies and problem solving", ["Examine real school or community problems", "Identify causes and possible solutions", "Compare different outcomes"], ["A sense of responsibility", "A link between learning and real life", "Readiness to face uncertainty"]),
- ("Evaluating information", ["Examine online information carefully", "Question how credible a claim is", "Recognise misleading content"], ["Awareness of misinformation", "A habit of careful judgement", "Protection from blind belief"]),
- ("Reflective journaling", ["Write about their thinking process", "Notice where confusion happened", "Recognise changes in their own views"], ["Self-awareness", "Intellectual honesty", "Better future decisions"]),
-], "What children do", "What it builds over time")}
-<h3 class="pp-h3">In real life</h3>
-{_ct_situations([
- ("A nurse diagnosing a patient", ["Observing symptoms carefully", "Comparing medical possibilities", "Making informed decisions"], ["Patient safety", "Professional responsibility", "Trust in judgement"]),
- ("A manager choosing software", ["Comparing the options", "Weighing risks and benefits", "Thinking about long-term impact"], ["A stable organisation", "Financial responsibility", "Effective leadership"]),
- ("A shopper choosing a product", ["Comparing quality and value", "Reading and judging reviews", "Questioning marketing claims"], ["Financial safety", "Personal responsibility", "Better long-term choices"]),
- ("A citizen weighing public claims", ["Questioning the information presented", "Comparing several viewpoints", "Forming an independent opinion"], ["Responsible participation", "Protection from misinformation", "Social awareness"]),
-], "What thinking involves", "What it protects or supports")}
-
-<h2>Benefits of critical thinking for children</h2>
-<div class="pp-stats"><div><b>45%</b><span>of organisations struggle to find the skills they need</span></div><div><b>67%</b><span>among large employers</span></div><div><b>~5 yrs</b><span>half-life of professional skills, down from 10 to 15 years</span></div></div>
-<h3 class="pp-h3">Deeper cognitive maturity</h3>
-<p>At an advanced stage, children stop limiting their thinking to the immediate outcome. A decision is studied not only for its direct result but also for how it affects related things over time.</p>
-{_ct_points("Children at this level learn to:", ["Map the second- and third-order consequences that follow a first outcome", "Anticipate how one decision can ripple across connected systems", "Weigh long-term trade-offs alongside immediate gains"])}
-<h3 class="pp-h3">Stronger ethical judgement</h3>
-<p>Strong thinkers practise humility. They learn to represent opposing views accurately, and in their strongest form, before deciding their own position.</p>
-{_ct_points("They learn to:", ["Separate ego from evaluation", "Build positions that stand up to careful scrutiny"])}
-<h3 class="pp-h3">Resistance to manipulation</h3>
-<p>Instead of asking only "Is this credible?", children learn to ask "What does the source gain if I believe this?"</p>
-{_ct_points("They learn to:", ["Decode hidden financial, social or political incentives", "Identify the bigger story behind a claim", "Recognise when &ldquo;everyone thinks so&rdquo; is not a reason"])}
-<h3 class="pp-h3">Emotional regulation in complex situations</h3>
-<p>Uncertainty creates a natural urge to settle on an answer quickly. Children at this level learn to manage that urge. Conflicting ideas can exist together, and thinking continues without forcing a resolution. Calm supports clearer judgement, because conclusions are not driven by impatience.</p>
-{_ct_points("Children learn to:", ["Stay with conflicting ideas without rushing to close them", "Hold judgement until the analysis feels complete", "Remain composed while clarity is still forming"])}
-<h3 class="pp-h3">Intellectual independence</h3>
-<p>Independent thinkers take intellectual risks. They question the premise itself, changing how they think about a problem instead of just patching weak assumptions.</p>
-{_ct_points("Children learn to:", ["Find and question hidden assumptions", "Separate the real problem from quick fixes", "Look for positions that may not be popular but are well thought out"])}
-<h3 class="pp-h3">Long-term flexibility</h3>
-<p>Good reasoning is rarely black and white. Beliefs are treated as working ideas, updated when new evidence appears.</p>
-{_ct_points("An adept thinker can:", ["Update their beliefs without ego getting in the way", "Replace certainty with well-judged confidence"])}
-<h3 class="pp-h3">Depth over information overload</h3>
-<p>Strategic thinkers connect knowledge across subjects. Something learned in economics may change how they read history; an idea from biology may shape how they approach a systems problem. Thinking depends less on isolated facts and more on the links between ideas.</p>
-{_ct_points("They learn to:", ["Cross-pollinate ideas across fields", "Build layered mental models", "Recognise patterns across unrelated subjects"])}
-
-<h2>How to develop critical thinking skills</h2>
-<p>Building critical thinking takes more than the occasional question. The right approach turns answer-focused learning into inquiry, where children practise thinking repeatedly and on purpose.</p>
-{_ct_fig("gallery/coro-8.jpg", "Children sitting on the floor, watching and responding to an RAH storyteller", "Questions, stories and discussion: how thinking grows at our sessions.")}
+<h2>Eight everyday habits that build a thinker</h2>
+<p>None of these take more than a few minutes. Pick two or three that suit your family and repeat them until they feel natural.</p>
 {_ct_cards([
- ("Open-ended questions", "Instead of prompting recall, open questions ask children to interpret, justify and evaluate. Well-designed questions activate higher-order thinking and make ideas clearer."),
- ("Discussion-based learning", "Structured discussions and debates improve reasoning and perspective-taking. Responding to counter-arguments sharpens logic and judgement."),
- ("Reflection and journaling", "When children look back at how they reached a conclusion, they refine their judgement and notice their own biases."),
- ("Project-based learning", "Projects need a steady flow of inquiry, putting ideas together and presenting them. Children apply research, analysis and evaluation in one task."),
- ("Information literacy", "Children meet facts, opinions and claims from many sources every day, and no one can monitor it all for them. Learning to check information protects them from accepting what has not been examined."),
- ("Learning together", "Group work shows children perspectives different from their own. Hearing how others read the same problem brings new considerations into focus."),
- ("Varied teaching methods", "Research suggests that varying how we teach affects how well children develop reasoning. Different methods keep every child engaged."),
+ ("Ask &ldquo;How do you know?&rdquo;", "Use it gently, and not only when they're wrong. It teaches children that ideas need reasons, and that their reasons are worth hearing."),
+ ("Pause before you answer", "When your child asks a question, try &ldquo;What do you think?&rdquo; first. Count to five in your head. Their guess is often better than you expect."),
+ ("The two-reasons rule", "Whenever your child gives an opinion, ask for two reasons. Favourite food, best cartoon, whether school should start later: anything works."),
+ ("Think out loud yourself", "Let them hear how you decide things. &ldquo;This one is cheaper, but that one will last longer, so I'll go with...&rdquo; Children copy the process, not just the result."),
+ ("Predict, then check", "Before you bake, plant a seed or drop things in water, ask what they think will happen. Afterwards, talk about why it did or didn't."),
+ ("Play with puzzles and games", "Jigsaws, building blocks, chess, card games and riddles all train planning, patience and spotting patterns, without feeling like work."),
+ ("Question the advert", "During a commercial or a sponsored video, ask: what are they selling, who gains if we believe this, and what are they not telling us?"),
+ ("Let them be wrong, safely", "Resist fixing every mistake straight away. Ask &ldquo;Does that look right to you?&rdquo; and let them find it. Mistakes they discover teach far more than ones we point out."),
 ], "pp-cards pp-steps")}
+{_ct_fig("coro-child.jpg", "A curious young child holding a ribbon wand and looking ahead", "Curiosity comes first. Every good question starts with noticing something.")}
 
-<h2>Challenges in developing critical thinking</h2>
-<div class="pp-stats"><div><b>93%</b><span>of teachers worldwide say critical thinking is important</span></div><div><b>21%</b><span>have the right materials to teach it</span></div><div><b>~50%</b><span>don't have enough time</span></div><div><b>17%</b><span>have had formal training to teach it</span></div></div>
-{_ct_cards([
- ("Exam-focused education", "Systems that reward correct recall naturally push children towards memorising. Research has shown cases where higher grades did not reflect stronger thinking."),
- ("Passive learning", "When children only listen, and don't ask questions, share ideas or use what they've learned, they get few chances to practise reasoning. Thinking improves through taking part."),
- ("Limited teacher training", "Teaching critical thinking needs specific methods, like planned questions, guided discussions and thinking activities. Few teachers receive formal training in them."),
- ("Time constraints", "Better thinking takes time, practice, feedback and revision. Strict syllabi and tight schedules often leave little room for open discussion or real-world problems."),
- ("Technology dependency", "Children are used to finding answers in seconds. Speed helps, but it shortens how long they stay with a question, and time spent working through uncertainty is what shapes judgement."),
- ("Fear of failure", "Many children hold back ideas or don't question assumptions because they are afraid of being wrong. Critical thinking needs trying, revising and learning from mistakes."),
-], "pp-cards pp-chal")}
-<p>Recognising these challenges helps parents and educators plan more intentionally, balancing the syllabus with real chances to practise thinking.</p>
+<h2>Small swaps in how we talk</h2>
+<p>The questions we ask shape the way children think. A few small changes in everyday conversation make a big difference.</p>
+<div class="pp-swaps">
+<div><span>Instead of</span><b>"Did you get it right?"</b><span>Try</span><b>"How did you work it out?"</b></div>
+<div><span>Instead of</span><b>"That's wrong."</b><span>Try</span><b>"What made you think that?"</b></div>
+<div><span>Instead of</span><b>"Because I said so."</b><span>Try</span><b>"Here's my reason. What's yours?"</b></div>
+<div><span>Instead of</span><b>"What did you learn today?"</b><span>Try</span><b>"What surprised you today?"</b></div>
+<div><span>Instead of</span><b>"Just Google it."</b><span>Try</span><b>"Let's find it, and check two places."</b></div>
+<div><span>Instead of</span><b>"Good job!"</b><span>Try</span><b>"I liked how you tried a different way."</b></div>
+</div>
 
-<h2>Why critical thinking is essential today</h2>
-<p>Today's world is hyper-reactive. Opinions are everywhere, information is easy to find, and responses are instant. In that setting the real advantage is not knowing more, but being able to think clearly.</p>
-<p>Children who practise critical thinking start trusting their own minds. Information stops feeling like something they must accept and starts to feel like something they can examine.</p>
-<p class="pp-quote">Instead of waiting for someone else to confirm the answer, they begin to stand by their own reasoning. New challenges become something they can face, work through and understand on their own.</p>
+<h2>A 15-minute weekly "thinking time"</h2>
+<p>If you'd like a simple routine, set aside one slot a week, perhaps on a weekend morning. Keep it light and playful.</p>
+{_ct_points("One way to run it:", ["<b>5 minutes, a big question.</b> &ldquo;Should animals live in zoos?&rdquo; or &ldquo;What would happen if there were no money?&rdquo; No wrong answers, only reasons.", "<b>5 minutes, a puzzle or riddle.</b> Solve it together, and talk about the steps you took.", "<b>5 minutes, look back.</b> Ask &ldquo;What changed your mind this week?&rdquo; and share your own answer too."])}
 
-<h2>Frequently asked questions</h2>
+<h2>How we build it at Raise at Home</h2>
+<p>Thinking skills run through every Raise at Home program. In <b>STEM and first principles thinking</b>, children learn to break a problem down to its basics and reason it through, rather than memorise a method. In <b>storytelling</b> and <b>creative writing</b>, they predict, imagine other endings and explain their characters' choices. In <b>effective communication and public speaking</b>, they learn to back up an opinion and listen to the other side.</p>
+{_ct_fig("gallery/coro-8.jpg", "Children sitting on the floor, watching and responding to an RAH storyteller", "Stories, questions and discussion: thinking skills at a Raise at Home session.")}
+<p>Our classes are live online for families anywhere in the world, or at home with a teacher, and every plan is shaped around your child's age, pace and interests.</p>
+
+<h2>Signs it's working</h2>
+{_ct_points("Over a few months, look out for these:", ["Your child asks &ldquo;how&rdquo; and &ldquo;why&rdquo; more, and &ldquo;what's the answer&rdquo; less", "They try a second approach before asking for help", "They give reasons without being asked", "They notice when something doesn't add up, in a story, a game or an advert", "They can disagree with you calmly, and sometimes change their mind"])}
+
+<h2>Questions parents ask us</h2>
 <div class="pp-faq">
-<details><summary>What are critical thinking skills for students?</summary><p>Critical thinking helps children analyse information, ask questions, evaluate evidence and make smart decisions. They test ideas in practice and can confidently justify their conclusions, rather than only memorising textbooks.</p></details>
-<details><summary>Why are critical thinking skills important in education?</summary><p>Critical thinking improves problem solving and academic performance, and boosts confidence. It prepares children for real-life decisions, not just exams, and helps them handle uncertainty and adapt to changing demands.</p></details>
-<details><summary>What are examples of critical thinking skills?</summary><p>Evaluating arguments, spotting bias, comparing solutions, solving problems, reaching logical conclusions, questioning sources, and checking one's own logic before deciding or forming an opinion.</p></details>
-<details><summary>What are the core elements of critical thinking?</summary><p>Analysis, logical reasoning, evaluating evidence, inference, reflection and information literacy. Together they help children make fair, well-informed decisions and move from uncertainty to clarity.</p></details>
-<details><summary>Can critical thinking be taught?</summary><p>Yes. Open-ended questions, discussing real-world issues and project-based learning all build it. With the right environment and regular practice, every child's reasoning and decision making can improve.</p></details>
+<details><summary>At what age can I start?</summary><p>From about three. At that age it's all play: sorting, guessing, &ldquo;what happens next?&rdquo; and lots of &ldquo;why&rdquo;. The habits simply become more grown-up as your child does.</p></details>
+<details><summary>My child just wants the answer. What do I do?</summary><p>That's very normal, especially if they're tired. Offer a hint instead of the answer, or think through the first step together. Keep thinking games short and fun, and save the challenge for times when they're fresh.</p></details>
+<details><summary>Won't all this questioning make my child argumentative?</summary><p>Thinking critically is different from arguing. Model it yourself: listen, give reasons, and stay calm. Children who are used to respectful discussion usually argue less, because they know they'll be heard.</p></details>
+<details><summary>Do screens and AI tools hurt critical thinking?</summary><p>They don't have to. Use them together and ask questions: who made this, how do we know it's true, can we check it somewhere else? Used that way, screens become great practice.</p></details>
+<details><summary>How can Raise at Home help?</summary><p>Our teachers build thinking skills through STEM, storytelling, creative writing and public speaking, live online or at your home. Book a demo class and we'll suggest the right plan for your child.</p></details>
 </div>
 """
 
 ARTICLES.insert(0, {
- "slug": "critical-thinking-skills-in-education",
- "title": "Critical thinking skills in education",
- "tag": "Thinking skills", "ages": "Ages 3 to 16", "mins": 12, "date": "16 December 2026",
+ "slug": "raising-a-thinker",
+ "title": "Raising a thinker: everyday ways to build critical thinking in your child",
+ "tag": "Thinking skills", "ages": "Ages 3 to 16", "mins": 7, "date": "16 December 2026",
  "img": "gallery/coro-1.jpg", "theme": "pastel",
- "summary": "Why the ability to question, reason and decide matters more than memorising, and how children build it step by step.",
+ "summary": "What critical thinking looks like at each age, eight simple habits for home, and the small changes in how we talk that make children think for themselves.",
  "program": "stem",
  "body": CT_BODY,
 })
