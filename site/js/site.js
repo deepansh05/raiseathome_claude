@@ -581,7 +581,7 @@ function rahSend(subject, fields) {
 // ---------- app mode: pages opened from the parent app (/app/) look like the app ----------
 if (document.documentElement.classList.contains('in-app')) {
   const page = location.pathname.split('/').pop() || 'index.html';
-  const TITLES = { 'my-classes.html': 'My Classes', 'book-demo.html': 'Book a Class', 'resources.html': 'Resources', 'parent-corner.html': 'Parent Corner', 'programs.html': 'Our programs', 'books-events.html': 'Books and events', 'counselling.html': 'Counselling', 'terms.html': 'Terms for parents', 'refunds.html': 'Refund policy', 'privacy.html': 'Privacy', 'about.html': 'About us', 'careers.html': 'Careers' };
+  const TITLES = { 'my-classes.html': 'My Classes', 'book-demo.html': 'Book a Class', 'resources.html': 'Resources', 'parent-corner.html': 'Parent Corner', 'programs.html': 'Our programs', 'books-events.html': 'Books and events', 'counselling.html': 'Counselling', 'terms.html': 'Terms for parents', 'refunds.html': 'Refund policy', 'privacy.html': 'Privacy', 'about.html': 'Our philosophy', 'careers.html': 'Careers' };
   const TAB = { 'my-classes.html': 'classes', 'resources.html': 'resources', 'parent-corner.html': 'resources', 'programs.html': 'resources', 'books-events.html': 'resources', 'counselling.html': 'resources' };
   const title = TITLES[page] || (page.startsWith('pc-') ? 'Parent Corner' : (document.title.split('|')[0].split(':')[0].trim() || 'Raise at Home'));
   const ico = d => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;

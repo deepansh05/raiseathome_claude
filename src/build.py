@@ -98,7 +98,7 @@ def og_tags(fname):
             f'\n<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(OG_TITLE)}">'
             f'<meta name="twitter:description" content="{E(OG_DESC)}"><meta name="twitter:image" content="{E(img)}">')
 
-NAV = [("index.html", "Home"), ("about.html", "About"), ("programs.html", "Programs"),
+NAV = [("index.html", "Home"), ("about.html", "Our Philosophy"), ("programs.html", "Programs"),
        ("counselling.html", "Counselling"), ("books-events.html", "Books & Events"),
        ("parent-corner.html", "Parent Corner"), ("resources.html", "Free Resources"), ("careers.html", "Careers")]
 
@@ -128,7 +128,7 @@ def page(fname, title, desc, body, extra_js="", robots=""):
 </main>
 <footer class="foot"><div class="wrap foot-in">
   <div class="foot-brand"><img src="img/logo-white.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Magic of skills</p><p class="foot-blurb">Live online classes for families worldwide, and at-home classes where our teachers are based.</p>{IG_BTN}</div>
-  <nav aria-label="Quick links"><h4>Quick links</h4><ul class="foot-list"><li><a href="programs.html">Our programs</a></li><li><a href="about.html">About us</a></li><li><a href="parent-corner.html">Parent Corner</a></li><li><a href="resources.html">Free resources</a></li><li><a href="careers.html">Careers</a></li></ul></nav>
+  <nav aria-label="Quick links"><h4>Quick links</h4><ul class="foot-list"><li><a href="programs.html">Our programs</a></li><li><a href="about.html">Our philosophy</a></li><li><a href="parent-corner.html">Parent Corner</a></li><li><a href="resources.html">Free resources</a></li><li><a href="careers.html">Careers</a></li></ul></nav>
   <div><h4>Talk to us</h4><ul class="foot-list foot-contact"><li><a href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">{FI_WA}<span>Chat on WhatsApp</span></a></li><li><a href="tel:+917983755846">{FI_PHONE}<span>{PHONE}</span></a></li><li><a href="mailto:help@raiseathome.com">{FI_MAIL}<span>help@raiseathome.com</span></a></li><li><a class="foot-addr" href="https://www.google.com/maps/search/?api=1&amp;query=Whitefield%2C+Bangalore%2C+Karnataka" target="_blank" rel="noopener">{FI_PIN}<span><b>Head office</b>Whitefield, Bangalore (Karnataka)</span></a></li></ul></div>
   <nav aria-label="Policies"><h4>Policies</h4><ul class="foot-list"><li><a href="terms.html">Terms for parents</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="refunds.html">Refunds</a></li></ul></nav>
 </div><div class="wrap copy"><p>&copy; 2026 Raise at Home. All rights reserved.</p></div></footer>
@@ -447,7 +447,7 @@ def build_pdfs():
 
 def about():
     return f'''
-<section class="pagehead"><div class="wrap"><h1>About Raise at Home</h1><p class="lead">A learning company for children everywhere, building the skills textbooks don't teach.</p></div></section>
+<section class="pagehead"><div class="wrap"><h1>Our Philosophy</h1><p class="lead">A learning company for children everywhere, building the skills textbooks don't teach.</p></div></section>
 <section class="band"><div class="wrap split">
   <div><h2 class="h2">Who we are</h2><p>Raise at Home (RAH) is a learning company for children aged 3 to 16, working with families around the world. Our trained teachers meet your child live online, or come to your home where we teach in person, to build practical skills: clear speaking, confident writing, creative thinking and good learning habits.</p>
   <p>Alongside our skill development classes, we also run <a href="programs.html#stem">STEM and first principles thinking</a> classes, where children explore science, technology, engineering and maths through hands-on activities and learn to break a problem down to basics; <a href="programs.html#piano">piano classes</a> that take children from their first notes to playing songs they love; and playful <a href="programs.html#yoga">yoga for kids</a> that builds focus, flexibility and calm.</p>
@@ -464,9 +464,8 @@ def about():
   <video class="fvid" controls preload="none" playsinline poster="media/founder-intro-poster.jpg?v=2" width="480" height="854"><source src="media/founder-intro.mp4?v=2" type="video/mp4">Your browser can't play this video.</video>
   <div><p class="kicker kicker-g">From the founder's desk</p><h2 class="h2">Raise at Home and its products</h2><p>Hear from our founder about why RAH exists, how we teach, and what we want for every child we work with.</p><p class="small">About 2 minutes</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
 </div></section>
-<section class="band band-soft"><div class="wrap trio">
-  <div><h3>Our vision</h3><p>Every child learns in a way that suits them, and grows up confident, curious and in love with learning.</p></div>
-  <div><h3>Our mission</h3><p>To replace one-size-fits-all tutoring with lessons built around each child's learning style, pace and goals.</p></div>
+<section class="band band-soft"><div class="wrap trio duo">
+  <div><h3>Our philosophy</h3><p>Every child is unique, and so is their learning journey. We believe children learn best when lessons are built around their own learning style, pace and goals, and when learning feels like play. That is how children grow up confident, curious and in love with learning.</p></div>
   <div><h3>Our approach</h3><ul class="ticks"><li><b>Child first.</b> Every plan starts with understanding your child.</li><li><b>Learning by doing.</b> Stories, games, music and activities.</li><li><b>Parents in the loop.</b> Regular updates on progress.</li><li><b>Quality education for all.</b> We support UN Sustainable Development Goal 4.</li></ul></div>
 </div></section>
 <section class="cta"><div class="wrap"><h2>See how we work with your child.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
@@ -928,7 +927,7 @@ def main():
     mo = ilu.module_from_spec(spec); spec.loader.exec_module(mo); mo.main()
     d = "Personalised live online and at-home learning for children aged 3 to 16, for families worldwide."
     write("index.html", page("index.html", "Raise at Home: personalised learning for kids, online and at home", d, home()))
-    write("about.html", page("about.html", "About | Raise at Home", d, about()))
+    write("about.html", page("about.html", "Our Philosophy | Raise at Home", d, about()))
     write("programs.html", page("programs.html", "Programs | Raise at Home", d, programs()))
     write("counselling.html", page("counselling.html", "Counselling | Raise at Home", d, counselling()))
     write("books-events.html", page("books-events.html", "Books and Events | Raise at Home", d, books()))
