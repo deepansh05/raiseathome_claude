@@ -520,3 +520,4 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .approach li{background:#fff;border-radius:var(--r);padding:20px}.approach b{display:block;color:var(--g)}
 @media(max-width:900px){.philo-grid{grid-template-columns:1fr}.philo-pics{min-height:0;grid-template-rows:180px 200px}.approach{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.approach{grid-template-columns:1fr}.philo-pts li{padding:16px}}
+.philo-band{padding-bottom:0}

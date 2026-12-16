@@ -454,22 +454,6 @@ PH_HAND = _ph('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 
 def about():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Our Philosophy</h1><p class="lead">A learning company for children everywhere, building the skills textbooks don't teach.</p></div></section>
-<section class="band"><div class="wrap split">
-  <div><h2 class="h2">Who we are</h2><p>Raise at Home (RAH) is a learning company for children aged 3 to 16, working with families around the world. Our trained teachers meet your child live online, or come to your home where we teach in person, to build practical skills: clear speaking, confident writing, creative thinking and good learning habits.</p>
-  <p>Alongside our skill development classes, we also run <a href="programs.html#stem">STEM and first principles thinking</a> classes, where children explore science, technology, engineering and maths through hands-on activities and learn to break a problem down to basics; <a href="programs.html#piano">piano classes</a> that take children from their first notes to playing songs they love; and playful <a href="programs.html#yoga">yoga for kids</a> that builds focus, flexibility and calm.</p>
-  </div>
-  <figure class="pic"><img src="img/coro-child.jpg" alt="A young child holding a ribbon wand during an RAH session" width="1400" height="933" loading="lazy"></figure>
-</div></section>
-<section class="band band-soft where"><div class="wrap"><h2 class="h2">Where we are</h2>
-<p class="lead-p">Families in 8 countries learn with us live online, and our educators teach at home in cities across India.</p>
-<div class="wm">{WHERE_MAP}</div>
-<div class="wm-lists"><div><h3 class="h3">Countries</h3><ul class="wm-tags">{"".join(f"<li>{c}</li>" for c in COUNTRIES)}</ul></div>
-<div><h3 class="h3">Cities in India</h3><ul class="wm-tags">{"".join(f"<li>{c}</li>" for c in INDIA_CITIES)}</ul></div></div>
-</div></section>
-<section class="band founder"><div class="wrap founder-in">
-  <video class="fvid" controls preload="none" playsinline poster="media/founder-intro-poster.jpg?v=2" width="480" height="854"><source src="media/founder-intro.mp4?v=2" type="video/mp4">Your browser can't play this video.</video>
-  <div><p class="kicker kicker-g">From the founder's desk</p><h2 class="h2">Raise at Home and its products</h2><p>Hear from our founder about why RAH exists, how we teach, and what we want for every child we work with.</p><p class="small">About 2 minutes</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
-</div></section>
 <section class="band philo-band" id="philosophy"><div class="wrap"><div class="philo">
   <h2 class="philo-h"><span class="philo-k">Our philosophy</span>Raise at Home (RAH): <span lang="hi">राह</span>, pronounced <i>raah</i>, meaning &ldquo;path&rdquo; or &ldquo;way&rdquo;.</h2>
   <div class="philo-grid">
@@ -487,6 +471,22 @@ def about():
   </div>
   <p class="philo-end">That is why we are Raise at Home (RAH).</p>
 </div></div></section>
+<section class="band"><div class="wrap split">
+  <div><h2 class="h2">Who we are</h2><p>Raise at Home (RAH) is a learning company for children aged 3 to 16, working with families around the world. Our trained teachers meet your child live online, or come to your home where we teach in person, to build practical skills: clear speaking, confident writing, creative thinking and good learning habits.</p>
+  <p>Alongside our skill development classes, we also run <a href="programs.html#stem">STEM and first principles thinking</a> classes, where children explore science, technology, engineering and maths through hands-on activities and learn to break a problem down to basics; <a href="programs.html#piano">piano classes</a> that take children from their first notes to playing songs they love; and playful <a href="programs.html#yoga">yoga for kids</a> that builds focus, flexibility and calm.</p>
+  </div>
+  <figure class="pic"><img src="img/coro-child.jpg" alt="A young child holding a ribbon wand during an RAH session" width="1400" height="933" loading="lazy"></figure>
+</div></section>
+<section class="band band-soft where"><div class="wrap"><h2 class="h2">Where we are</h2>
+<p class="lead-p">Families in 8 countries learn with us live online, and our educators teach at home in cities across India.</p>
+<div class="wm">{WHERE_MAP}</div>
+<div class="wm-lists"><div><h3 class="h3">Countries</h3><ul class="wm-tags">{"".join(f"<li>{c}</li>" for c in COUNTRIES)}</ul></div>
+<div><h3 class="h3">Cities in India</h3><ul class="wm-tags">{"".join(f"<li>{c}</li>" for c in INDIA_CITIES)}</ul></div></div>
+</div></section>
+<section class="band founder"><div class="wrap founder-in">
+  <video class="fvid" controls preload="none" playsinline poster="media/founder-intro-poster.jpg?v=2" width="480" height="854"><source src="media/founder-intro.mp4?v=2" type="video/mp4">Your browser can't play this video.</video>
+  <div><p class="kicker kicker-g">From the founder's desk</p><h2 class="h2">Raise at Home and its products</h2><p>Hear from our founder about why RAH exists, how we teach, and what we want for every child we work with.</p><p class="small">About 2 minutes</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
+</div></section>
 <section class="band band-soft"><div class="wrap"><h2 class="h2">Our approach</h2><ul class="approach"><li><b>Child first.</b> Every plan starts with understanding your child.</li><li><b>Learning by doing.</b> Stories, games, music and activities.</li><li><b>Parents in the loop.</b> Regular updates on progress.</li><li><b>Quality education for all.</b> We support UN Sustainable Development Goal 4.</li></ul></div></section>
 <section class="cta"><div class="wrap"><h2>See how we work with your child.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
 
