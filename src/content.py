@@ -305,6 +305,147 @@ PARTNERS = [
     {"name": "Landour Literature & Arts Festival", "logo": "partners/llaf.png", "h": 84, "note": "Landour Literature & Arts Festival"},
 ]
 
+# Critical thinking article (16 Dec 2026, written for RAH): pastel theme ("theme": "pastel" -> .post-pastel in site.css).
+# The 5-skills diagram is drawn here as our own SVG (the picture we were sent is a watermarked stock image).
+def _ct_diagram():
+    import math
+    skills = [("Reasoning", "#e6dcff", "#5b3fa6"), ("Problem", "#d9f2e6", "#1f6b4f", "solving"),
+              ("Evaluating", "#ffe2d3", "#9a4a24"), ("Decision", "#dcecfb", "#2b5c8a", "making"),
+              ("Analysing", "#fde1ec", "#8c3a5f")]
+    out = []
+    for i, s in enumerate(skills):
+        a = math.radians(-90 + 72 * i)
+        x, y = 300 + 190 * math.cos(a), 280 + 190 * math.sin(a)
+        txt = (f'<text x="{x:.0f}" y="{y - 4:.0f}">{s[0]}</text><text x="{x:.0f}" y="{y + 22:.0f}">{s[3]}</text>'
+               if len(s) > 3 else f'<text x="{x:.0f}" y="{y + 8:.0f}">{s[0]}</text>')
+        out.append(f'<g fill="{s[2]}"><circle cx="{x:.0f}" cy="{y:.0f}" r="80" fill="{s[1]}" stroke="#fff" stroke-width="6"/>{txt}</g>')
+    return ('<svg class="pp-diagram" viewBox="20 0 560 560" role="img" aria-labelledby="ct-dg">'
+            '<title id="ct-dg">Five critical thinking skills: reasoning, problem solving, evaluating, decision making and analysing</title>'
+            '<circle cx="300" cy="280" r="190" fill="none" stroke="#c9b8f5" stroke-width="3" stroke-dasharray="4 10" stroke-linecap="round"/>'
+            '<circle cx="300" cy="280" r="104" fill="#fff3c4" stroke="#fff" stroke-width="6"/>'
+            '<g fill="#5c4a12" font-size="30"><text x="300" y="250">Critical</text><text x="300" y="288">thinking</text><text x="300" y="326">skills</text></g>'
+            '<g font-size="23">' + "".join(out) + '</g></svg>')
+
+
+def _ct_cards(items, cls="pp-cards"):
+    return f'<div class="{cls}">' + "".join(f'<div class="pp-card"><h3>{h}</h3><p>{p}</p></div>' for h, p in items) + '</div>'
+
+
+def _ct_situations(rows, col2, col3):
+    def ul(xs): return "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"
+    return '<div class="pp-sits">' + "".join(
+        f'<div class="pp-sit"><h3>{t}</h3><p class="pp-k">{col2}</p>{ul(a)}<p class="pp-k">{col3}</p>{ul(b)}</div>'
+        for t, a, b in rows) + '</div>'
+
+
+def _ct_fig(src, alt, cap):
+    return f'<figure class="pp-fig"><img src="img/{src}" alt="{alt}" width="1400" height="933" loading="lazy"><figcaption>{cap}</figcaption></figure>'
+
+
+def _ct_points(intro, pts):
+    return f'<div class="pp-learn"><p class="pp-k">{intro}</p><ul>' + "".join(f"<li>{p}</li>" for p in pts) + '</ul></div>'
+
+
+CT_BODY = f"""
+<p class="pp-quote">"But why?" is not a phase to get through. It is the very first sign of a thinker.</p>
+<p>Every parent knows the stream of questions that starts around age three. Why is the sky blue? Why do I have to sleep? Why can't the dog talk? It can be tiring at the end of a long day, but those questions are your child's mind switching on. Critical thinking is simply what happens when that curiosity grows up: a child who wonders, checks, weighs things up and then decides for themselves.</p>
+<p>The good news is that you don't need special materials or a science lab to grow it. You need a few habits, a little patience, and the willingness to let your child think out loud before you give them the answer.</p>
+
+<h2>What critical thinking looks like in a child</h2>
+<p>Critical thinking sounds like a school subject, but in children it shows up in small, everyday moments. We think of it as five skills that keep feeding each other.</p>
+<figure class="pp-fig pp-fig-diagram">{_ct_diagram()}<figcaption>Five skills that grow together: reasoning, problem solving, evaluating, decision making and analysing.</figcaption></figure>
+{_ct_cards([
+ ("Analysing", "Noticing details and breaking a big thing into parts. &ldquo;This puzzle piece has a straight edge, so it goes on the border.&rdquo;"),
+ ("Reasoning", "Connecting ideas with <i>because</i> and <i>so</i>. &ldquo;It rained last night, so the ground is wet.&rdquo;"),
+ ("Evaluating", "Asking whether something is true, fair or good enough. &ldquo;The advert says it's the best toy ever. Is that a fact?&rdquo;"),
+ ("Problem solving", "Trying, getting stuck, and trying another way instead of giving up or asking for rescue."),
+ ("Decision making", "Weighing two or more options and being able to explain the choice they made."),
+])}
+
+<h2>How it grows with age</h2>
+{_ct_situations([
+ ("Ages 3 to 6", ["Sorting toys by colour, size or shape", "Guessing what happens next in a story", "Spotting what's &ldquo;wrong&rdquo; in a silly picture"], ["Asking lots of &ldquo;why&rdquo; and &ldquo;what if&rdquo; questions", "Explaining a simple choice: &ldquo;I picked red because...&rdquo;"]),
+ ("Ages 7 to 10", ["Comparing two ways to solve a sum", "Planning a small project, like a birthday card or a garden bed", "Telling the difference between a fact and an opinion"], ["Checking their own work without being told", "Giving two reasons for an opinion"]),
+ ("Ages 11 to 16", ["Reading news and asking who wrote it and why", "Debating both sides of an issue", "Breaking a big task into steps and deadlines"], ["Changing their mind when they meet better evidence", "Questioning a claim politely, even from an adult"]),
+], "What to try", "What you'll start to notice")}
+{_ct_fig("coro-vocabulary.jpg", "A young boy crouched over a worksheet, concentrating on a task at an RAH session", "Working it out on his own: a quiet moment of real thinking at a Raise at Home session.")}
+
+<h2>Why every school-going child needs it today</h2>
+<p>Our children are growing up with answers on tap. A search bar or an AI chatbot can reply in seconds, and much of what they read online is confident, polished and not always true. The skill that will set them apart is not finding an answer; it is knowing whether to trust it, and what to do next. Here is why it matters so much for a child in school right now.</p>
+<p>Think about an ordinary school day. A child reads a chapter and answers questions on it. They work in a group on a project and have to agree on a plan. At break, a friend shares a video that "everyone" is talking about. In the evening there is homework, a phone within reach, and an app that offers to do it for them. At every one of these moments, the child who stops to think, "Does this make sense? Is there a better way? What happens if I do this?", gets more out of the day than the child who simply follows along.</p>
+<p>That is what critical thinking gives a school-going child: not more facts, but a better way of handling all the facts, choices and opinions that come their way.</p>
+{_ct_cards([
+ ("Homework now comes with a shortcut", "AI tools can write an essay or solve a sum in seconds. A child who thinks critically uses them to check and explore ideas, not to skip the learning, and can tell when an answer is simply wrong."),
+ ("Schools are asking for it", "More and more lessons, projects and exams now test understanding and application, not just recall. Children who can explain <i>why</i>, and apply an idea to a new problem, are ready for these questions."),
+ ("A feed full of claims", "Videos, games, adverts and group chats all compete for a child's belief. Asking who made this, why, and how we know it's true protects them from rumours, scams and fake news."),
+ ("Friends and peer pressure", "Should I join in, share that photo, try that dare? A child who is used to weighing choices can pause, think about what happens next and say no with confidence."),
+ ("Jobs that don't exist yet", "Many of the careers our children will have haven't been invented. Facts can be looked up, but the ability to solve new problems, reason clearly and keep learning goes with them everywhere."),
+ ("Calmer, more confident children", "A child who knows how to work through a problem panics less when things go wrong, owns their decisions, and grows into a teenager who is harder to pressure and easier to talk to."),
+])}
+<h3 class="pp-h3">More than better marks</h3>
+<p>Children who think critically often do better in school, because they understand ideas instead of memorising them, and that understanding sticks. But the real gains show up outside the report card. They ask better questions in class. They take part in discussions instead of waiting for the "right" answer. They cope better when a test or a friendship goes wrong, because they are used to looking at a problem, thinking about it and trying again.</p>
+<h3 class="pp-h3">Why the school years are the right time</h3>
+<p>Thinking habits form early. Between the ages of 5 and 15, children are learning how to learn, and the habits they build now, whether that is asking "why?" or waiting to be told, tend to stay with them. Schools have full syllabi and limited time, so much of this practice happens best at home and in small, playful sessions where every child gets a chance to speak, try and be wrong safely.</p>
+<p class="pp-quote">A school-going child doesn't need to know every answer. They need to know how to find one, test it and stand by it.</p>
+{_ct_fig("gallery/coro-4.jpg", "An RAH teacher holding up a book and a puppet while children sit and listen closely", "Listening, wondering and asking questions: the start of thinking for themselves.")}
+
+<h2>Eight everyday habits that build a thinker</h2>
+<p>None of these take more than a few minutes. Pick two or three that suit your family and repeat them until they feel natural.</p>
+{_ct_cards([
+ ("Ask &ldquo;How do you know?&rdquo;", "Use it gently, and not only when they're wrong. It teaches children that ideas need reasons, and that their reasons are worth hearing."),
+ ("Pause before you answer", "When your child asks a question, try &ldquo;What do you think?&rdquo; first. Count to five in your head. Their guess is often better than you expect."),
+ ("The two-reasons rule", "Whenever your child gives an opinion, ask for two reasons. Favourite food, best cartoon, whether school should start later: anything works."),
+ ("Think out loud yourself", "Let them hear how you decide things. &ldquo;This one is cheaper, but that one will last longer, so I'll go with...&rdquo; Children copy the process, not just the result."),
+ ("Predict, then check", "Before you bake, plant a seed or drop things in water, ask what they think will happen. Afterwards, talk about why it did or didn't."),
+ ("Play with puzzles and games", "Jigsaws, building blocks, chess, card games and riddles all train planning, patience and spotting patterns, without feeling like work."),
+ ("Question the advert", "During a commercial or a sponsored video, ask: what are they selling, who gains if we believe this, and what are they not telling us?"),
+ ("Let them be wrong, safely", "Resist fixing every mistake straight away. Ask &ldquo;Does that look right to you?&rdquo; and let them find it. Mistakes they discover teach far more than ones we point out."),
+], "pp-cards pp-steps")}
+{_ct_fig("coro-child.jpg", "A curious young child holding a ribbon wand and looking ahead", "Curiosity comes first. Every good question starts with noticing something.")}
+
+<h2>Small swaps in how we talk</h2>
+<p>The questions we ask shape the way children think. A few small changes in everyday conversation make a big difference.</p>
+<div class="pp-swaps">
+<div><span>Instead of</span><b>"Did you get it right?"</b><span>Try</span><b>"How did you work it out?"</b></div>
+<div><span>Instead of</span><b>"That's wrong."</b><span>Try</span><b>"What made you think that?"</b></div>
+<div><span>Instead of</span><b>"Because I said so."</b><span>Try</span><b>"Here's my reason. What's yours?"</b></div>
+<div><span>Instead of</span><b>"What did you learn today?"</b><span>Try</span><b>"What surprised you today?"</b></div>
+<div><span>Instead of</span><b>"Just Google it."</b><span>Try</span><b>"Let's find it, and check two places."</b></div>
+<div><span>Instead of</span><b>"Good job!"</b><span>Try</span><b>"I liked how you tried a different way."</b></div>
+</div>
+
+<h2>A 15-minute weekly "thinking time"</h2>
+<p>If you'd like a simple routine, set aside one slot a week, perhaps on a weekend morning. Keep it light and playful.</p>
+{_ct_points("One way to run it:", ["<b>5 minutes, a big question.</b> &ldquo;Should animals live in zoos?&rdquo; or &ldquo;What would happen if there were no money?&rdquo; No wrong answers, only reasons.", "<b>5 minutes, a puzzle or riddle.</b> Solve it together, and talk about the steps you took.", "<b>5 minutes, look back.</b> Ask &ldquo;What changed your mind this week?&rdquo; and share your own answer too."])}
+
+<h2>How we build it at Raise at Home</h2>
+<p>Thinking skills run through every Raise at Home program. In <b>STEM and first principles thinking</b>, children learn to break a problem down to its basics and reason it through, rather than memorise a method. In <b>storytelling</b> and <b>creative writing</b>, they predict, imagine other endings and explain their characters' choices. In <b>effective communication and public speaking</b>, they learn to back up an opinion and listen to the other side.</p>
+{_ct_fig("gallery/coro-8.jpg", "Children sitting on the floor, watching and responding to an RAH storyteller", "Stories, questions and discussion: thinking skills at a Raise at Home session.")}
+<p>Our classes are live online for families anywhere in the world, or at home with a teacher, and every plan is shaped around your child's age, pace and interests.</p>
+
+<h2>Signs it's working</h2>
+{_ct_points("Over a few months, look out for these:", ["Your child asks &ldquo;how&rdquo; and &ldquo;why&rdquo; more, and &ldquo;what's the answer&rdquo; less", "They try a second approach before asking for help", "They give reasons without being asked", "They notice when something doesn't add up, in a story, a game or an advert", "They can disagree with you calmly, and sometimes change their mind"])}
+
+<h2>Questions parents ask us</h2>
+<div class="pp-faq">
+<details><summary>At what age can I start?</summary><p>From about three. At that age it's all play: sorting, guessing, &ldquo;what happens next?&rdquo; and lots of &ldquo;why&rdquo;. The habits simply become more grown-up as your child does.</p></details>
+<details><summary>My child just wants the answer. What do I do?</summary><p>That's very normal, especially if they're tired. Offer a hint instead of the answer, or think through the first step together. Keep thinking games short and fun, and save the challenge for times when they're fresh.</p></details>
+<details><summary>Won't all this questioning make my child argumentative?</summary><p>Thinking critically is different from arguing. Model it yourself: listen, give reasons, and stay calm. Children who are used to respectful discussion usually argue less, because they know they'll be heard.</p></details>
+<details><summary>Do screens and AI tools hurt critical thinking?</summary><p>They don't have to. Use them together and ask questions: who made this, how do we know it's true, can we check it somewhere else? Used that way, screens become great practice.</p></details>
+<details><summary>How can Raise at Home help?</summary><p>Our teachers build thinking skills through STEM, storytelling, creative writing and public speaking, live online or at your home. Book a demo class and we'll suggest the right plan for your child.</p></details>
+</div>
+"""
+
+ARTICLES.insert(0, {
+ "slug": "raising-a-thinker",
+ "title": "Raising a thinker: everyday ways to build critical thinking in your child",
+ "tag": "Thinking skills", "ages": "Ages 3 to 16", "mins": 9, "date": "16 December 2026",
+ "img": "gallery/coro-1.jpg", "theme": "pastel",
+ "summary": "What critical thinking looks like at each age, eight simple habits for home, and the small changes in how we talk that make children think for themselves.",
+ "program": "stem",
+ "body": CT_BODY,
+})
+
 # Articles published with partners (open on the partner's site; no page of our own).
 ARTICLES.insert(0, {
     "feature": "Featured on theAsianparent, Asia's biggest parenting website",
