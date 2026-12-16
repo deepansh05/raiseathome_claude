@@ -528,3 +528,4 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .br-spread img{display:block;width:100%;height:auto}
 .br-spread figcaption{text-align:center;font-size:14px;color:var(--mut);padding:8px 0}
 .br-end{padding-top:0;text-align:center}
+.ap-logos{display:flex;align-items:center;gap:12px;margin-top:12px}.ap-logos img{height:44px;width:auto}.ap-logos img[src$=".svg"]{height:36px;border-radius:4px}
