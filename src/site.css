@@ -521,3 +521,10 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 @media(max-width:900px){.philo-grid{grid-template-columns:1fr}.philo-pics{min-height:0;grid-template-rows:180px 200px}.approach{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.approach{grid-template-columns:1fr}.philo-pts li{padding:16px}}
 .philo-band{padding-bottom:0}
+/* Our Brochure page */
+.br-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.br-actions .btn,.br-end .btn{gap:8px}
+.br-pages{display:grid;gap:22px}
+.br-spread{margin:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(0,40,25,.12)}
+.br-spread img{display:block;width:100%;height:auto}
+.br-spread figcaption{text-align:center;font-size:14px;color:var(--mut);padding:8px 0}
+.br-end{padding-top:0;text-align:center}
