@@ -394,7 +394,7 @@ def parent_corner():
 
 def article(a):
     more = "".join(art_card(b) for b in C.ARTICLES if b is not a)[:]
-    return f'''<article class="post"><header class="post-head"><div class="wrap narrow"><p class="tagline"><a href="parent-corner.html">Parent Corner</a> &middot; {E(a['tag'])} &middot; {E(a['ages'])}</p><h1>{E(a['title'])}</h1><p class="small">By the Raise at Home team &middot; {E(a['date'])}{mins_txt(a)}</p></div></header>
+    return f'''<article class="post{" post-" + a["theme"] if a.get("theme") else ""}"><header class="post-head"><div class="wrap narrow"><p class="tagline"><a href="parent-corner.html">Parent Corner</a> &middot; {E(a['tag'])} &middot; {E(a['ages'])}</p><h1>{E(a['title'])}</h1><p class="small">By the Raise at Home team &middot; {E(a['date'])}{mins_txt(a)}</p></div></header>
 <div class="wrap narrow post-body"><img class="post-img{' fit-contain' if a.get('fit') else ''}" src="img/{a['img']}" alt="" >{a['body']}
 <aside class="post-cta"><h3>Want an expert to work with your child?</h3><p>Our teachers build these skills through play, at your home or live online, wherever you are.</p><a class="btn btn-main" href="book-demo.html#{a['program']}">Book a demo class</a></aside></div></article>
 {tips_band()}<section class="band band-soft"><div class="wrap"><h2 class="h2">More from the Parent Corner</h2><div class="arts">{more}</div></div></section>'''
