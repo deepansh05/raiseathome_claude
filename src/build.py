@@ -130,7 +130,7 @@ def page(fname, title, desc, body, extra_js="", robots=""):
   <div class="foot-brand"><img src="img/logo-white.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Magic of skills</p><p class="foot-blurb">Live online classes for families worldwide, and at-home classes where our teachers are based.</p>{IG_BTN}</div>
   <nav aria-label="Quick links"><h4>Quick links</h4><ul class="foot-list"><li><a href="programs.html">Our programs</a></li><li><a href="about.html">Our philosophy</a></li><li><a href="brochure.html">Our brochure</a></li><li><a href="parent-corner.html">Parent Corner</a></li><li><a href="resources.html">Free resources</a></li><li><a href="careers.html">Careers</a></li></ul></nav>
   <div><h4>Talk to us</h4><ul class="foot-list foot-contact"><li><a href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">{FI_WA}<span>Chat on WhatsApp</span></a></li><li><a href="tel:+917983755846">{FI_PHONE}<span>{PHONE}</span></a></li><li><a href="mailto:help@raiseathome.com">{FI_MAIL}<span>help@raiseathome.com</span></a></li><li><a class="foot-addr" href="https://www.google.com/maps/search/?api=1&amp;query=Whitefield%2C+Bangalore%2C+Karnataka" target="_blank" rel="noopener">{FI_PIN}<span><b>Head office</b>Whitefield, Bangalore (Karnataka)</span></a></li></ul></div>
-  <nav aria-label="Policies"><h4>Policies</h4><ul class="foot-list"><li><a href="terms.html">Terms for parents</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="refunds.html">Refunds</a></li></ul></nav>
+  <nav aria-label="Policies"><h4>Policies</h4><ul class="foot-list"><li><a href="terms.html">Terms and Conditions</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="refunds.html">Refunds</a></li></ul></nav>
 </div><div class="wrap copy"><p>&copy; 2026 Raise at Home. All rights reserved.</p></div></footer>
 <div class="chat" id="chat">
 <button class="chat-btn" id="chat-btn" type="button" aria-expanded="false" aria-controls="chat-panel"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 6.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" transform="translate(0 2)"/></svg><span>Chat with us</span></button>
@@ -980,7 +980,7 @@ def main():
         write(f"pc-{a['slug']}.html", page("parent-corner.html", f"{a['title']} | Raise at Home", a["summary"], article(a)))
     write("resources.html", page("resources.html", "Free resources | Raise at Home", "Free printable learning activities for children, from Raise at Home.", resources()))
     build_pdfs()
-    write("terms.html", page("terms.html", "Terms for parents | Raise at Home", d, parent_terms()))
+    write("terms.html", page("terms.html", "Terms and Conditions | Raise at Home", d, parent_terms()))
     write("teacher-terms.html", page("teacher-terms.html", "Terms for teachers | Raise at Home", d, terms_page("Terms and conditions for teachers", "Every Raise at Home teacher agrees to these terms before starting work.", TEACH_TERMS, TEACH_AFTER)))
     write("privacy.html", page("privacy.html", "Privacy | Raise at Home", d, policy("Privacy policy", PRIVACY)))
     write("refunds.html", page("refunds.html", "Refunds | Raise at Home", d, policy("Refund and cancellation policy", C.REFUND_TERMS, draft=False)))
