@@ -446,6 +446,109 @@ ARTICLES.insert(0, {
  "body": CT_BODY,
 })
 
+TM_BODY = f"""
+<p class="pp-quote">Children aren't born knowing what "ten minutes" feels like. Time is something they learn, a little more each year.</p>
+<p>Most families know the after-school rush. Shoes by the door, a snack, a class, homework that somehow takes all evening, and then the bedtime battle. Somewhere in there a parent says "Hurry up!" for the fifth time. It's easy to decide that a child is slow or careless. Usually, though, they simply haven't learned yet how to see time, guess how long things take and choose what comes first.</p>
+<p>The good news is that this is a skill, and skills can be taught. You don't need a strict timetable or a planner full of colour codes. You need a few small habits, practised calmly, that slowly hand the clock over to your child.</p>
+
+<h2>Why it's worth teaching early</h2>
+<p>Time management sounds like something for exam season, but its real rewards show up long before then, in calmer days and a more independent child.</p>
+{_ct_cards([
+ ("Calmer mornings and evenings", "When a child knows what comes next and roughly how long it takes, there's less rushing, less nagging and fewer tears at the door."),
+ ("Less homework stress", "Work spread over a few days feels small. The same work left to the last night feels like a mountain, for the child and the parent."),
+ ("A child who can start on their own", "Knowing how to begin a task, without waiting to be told, is one of the biggest steps towards independence."),
+ ("Better learning, not just more", "Short, regular practice sticks far better than one long, tired session. Planned time lets the brain revisit ideas instead of cramming them."),
+ ("Real time to play", "Children who finish what they must do can enjoy free time without a cloud over it. Play, rest and hobbies stop feeling stolen."),
+ ("Ready for bigger years", "Middle school and high school bring projects, tests and more freedom. The habits a child builds at 8 make that jump far easier at 13."),
+])}
+
+<h2>What "time sense" looks like at each age</h2>
+<p>Children grow into time gradually. Expect different things at different ages, and pitch your help to where your child is now.</p>
+{_ct_situations([
+ ("Ages 3 to 6", ["Use events, not hours: &ldquo;after lunch&rdquo;, &ldquo;after bath time&rdquo;", "A picture chart for the morning or bedtime routine", "A sand timer for tidying up or brushing teeth"], ["Following a short routine with fewer reminders", "Understanding &ldquo;first this, then that&rdquo;"]),
+ ("Ages 7 to 10", ["Reading the clock and guessing how long a task will take", "A simple after-school checklist they tick themselves", "Packing their school bag the night before"], ["Starting homework with one prompt, not five", "Noticing when they've spent too long on one thing"]),
+ ("Ages 11 to 16", ["A weekly planner or calendar for tests and projects", "Breaking a project into steps with their own mini deadlines", "Agreeing on phone and gaming times together"], ["Planning a few days ahead without being asked", "Saying no to something because their week is already full"]),
+], "What to try", "What you'll start to notice")}
+{_ct_fig("gallery/coro-5.jpg", "Children and parents sitting together on the floor during a Raise at Home session", "A clear beginning, middle and end: children settle best when they know what's coming next.")}
+
+<h2>Why children run out of time</h2>
+<p>Before trying to fix it, it helps to know what's really going on. Most time trouble in children comes down to a handful of very normal reasons.</p>
+{_ct_cards([
+ ("Time is invisible", "A young child can't feel the difference between ten minutes and forty. Without something to see, like a timer or a chart, time simply slips away."),
+ ("Guessing wrong", "Children nearly always think a task will be quicker than it is, or much longer than it is. A &ldquo;huge&rdquo; worksheet may take twelve minutes."),
+ ("Getting started is hard", "Big or unfamiliar work feels uncomfortable, so the brain looks for something else to do first: sharpen a pencil, get water, check a message."),
+ ("A screen within reach", "Every ping or notification pulls attention away, and it takes a while to get it back. A few interruptions can double the time a task takes."),
+ ("Too much in one week", "Classes, sport, tuition, events and homework can quietly fill every gap. A tired child works slowly, however willing they are."),
+ ("Doing the wrong thing first", "Children tend to start with the easy or fun task and leave the hard one for when they're tired, which is when it feels hardest of all."),
+])}
+
+<h2>Seven tools that work at home</h2>
+<p>You don't need all of them. Choose two that suit your child's age, try them for two or three weeks, then add another.</p>
+{_ct_cards([
+ ("Make time something they can see", "Sand timers, a kitchen timer or a visual timer that shows time shrinking turn an idea into something real. &ldquo;You have until the sand runs out&rdquo; works far better than &ldquo;Be quick.&rdquo;"),
+ ("Play &ldquo;guess and check&rdquo;", "Before a task, ask &ldquo;How long do you think this will take?&rdquo; Write the guess down, time it, and compare. Over a few weeks, children's guesses get surprisingly accurate."),
+ ("Keep the same order every day", "Snack, a short break, homework, then play. When the order stays the same, children stop arguing about it, because there's nothing to decide."),
+ ("Shrink the first step", "Instead of &ldquo;do your maths&rdquo;, try &ldquo;do the first two sums&rdquo;. Starting is the hardest part, and once a child has begun, they usually keep going."),
+ ("Work in short bursts with breaks", "Focused time followed by a short break beats a long, distracted sit. As a rough guide: 10 minutes for ages 5 to 7, 15 to 20 for ages 8 to 10, and 25 to 40 for older children, each with a 5-minute stretch or snack."),
+ ("Sort it into Must, Should and Could", "Ask your child to list what's on their plate and put each item into one of three boxes. <b>Must</b> is due soon. <b>Should</b> helps them grow, like revising or reading. <b>Could</b> is nice but can wait. Must first, then at least one Should."),
+ ("Look ahead on Sunday", "Spend ten minutes together looking at the week: tests, classes, birthdays, outings. Spot the busy days early and move work to the quieter ones."),
+], "pp-cards pp-steps")}
+
+<h2>A sample weekday for a 9-year-old</h2>
+<p>Every family's day looks different, but here is one calm, realistic shape for a school day. Adjust the times to your own.</p>
+<div class="pp-plan">
+<div><b>3:30</b><span>Home, wash up, snack and 20 minutes of free play</span></div>
+<div><b>4:00</b><span>Homework: the Must tasks first, in two 15-minute bursts</span></div>
+<div><b>4:40</b><span>Break, then 15 minutes on a Should, like reading or revising</span></div>
+<div><b>5:15</b><span>Class, sport or outdoor time</span></div>
+<div><b>7:30</b><span>Dinner and family time</span></div>
+<div><b>8:15</b><span>Pack the bag for tomorrow, then wind down, with no screens</span></div>
+<div><b>8:45</b><span>Story and lights out</span></div>
+</div>
+
+<h2>Be the coach, not the clock</h2>
+<p>The goal is for your child to manage their own time one day. That means slowly moving from giving orders to asking questions, so the thinking happens in their head, not ours.</p>
+<div class="pp-swaps">
+<div><span>Instead of</span><b>"Hurry up!"</b><span>Try</span><b>"We leave in 10 minutes. What do you still need to do?"</b></div>
+<div><span>Instead of</span><b>"Why isn't your homework done?"</b><span>Try</span><b>"What's your plan for homework today?"</b></div>
+<div><span>Instead of</span><b>"Stop wasting time."</b><span>Try</span><b>"What's pulling you away? Shall we move it?"</b></div>
+<div><span>Instead of</span><b>"You always leave things to the last minute."</b><span>Try</span><b>"Let's break this into three smaller days."</b></div>
+<div><span>Instead of</span><b>"I'll pack your bag."</b><span>Try</span><b>"Check your list and tell me when it's done."</b></div>
+<div><span>Instead of</span><b>"Good, you finished."</b><span>Try</span><b>"You guessed 20 minutes and took 18. Nice planning!"</b></div>
+</div>
+
+<h3 class="pp-h3">Protect the empty spaces too</h3>
+<p>Good time management isn't about filling every minute. Children need unplanned time to play, daydream, be bored and invent their own games. They need enough sleep, too, which does more for focus than any timetable. If your child's week has no breathing room at all, the kindest plan may be to drop one activity rather than squeeze in more.</p>
+<p class="pp-quote">A well-planned day isn't a full day. It's one where the important things fit, and there's still time to play.</p>
+
+<h2>How we help at Raise at Home</h2>
+<p>Routine is built into how we teach. Classes happen at a fixed time each week, and parents plan the month's classes ahead from their login, so children learn early that the week has a shape. In every session our teachers break a big skill into small, clear steps, so children experience what it feels like to start, keep going and finish.</p>
+<p>Our <b>skill development</b> programs also build the habits underneath good time use: listening, following steps, focusing on one thing at a time and speaking up when they're stuck. If attention or sitting still is a real struggle, our <a href="counselling.html">child and parent counselling sessions</a> can help you understand why and what to try next. Classes are live online for families anywhere in the world, or at home with a teacher.</p>
+
+<h2>Signs it's working</h2>
+{_ct_points("Over a month or two, look out for these:", ["Fewer reminders needed to start homework or get ready", "Your child asks &ldquo;How much time do I have?&rdquo; before starting", "Their guesses about how long things take get closer", "They tell you about a test or project days before, not the night before", "Free time feels relaxed, because the Must jobs are already done"])}
+
+<h2>Questions parents ask us</h2>
+<div class="pp-faq">
+<details><summary>Isn't my 5-year-old too young for this?</summary><p>Not for the early version of it. At five, time management is just routines, pictures and timers: knowing that teeth come after pyjamas, and that tidy-up lasts one sand timer. Those are the roots of planning later on.</p></details>
+<details><summary>My child takes hours over a little homework. What can I do?</summary><p>Sit nearby for the first few minutes, shrink the first step, remove the phone or tablet from the room and use short timed bursts. If it still takes far too long, have a quiet word with the teacher in case the work is too hard or too much.</p></details>
+<details><summary>Should I make a strict timetable?</summary><p>A loose shape works better than a minute-by-minute plan, especially for younger children. Keep the order of the day steady and let the exact times flex. Make it together, so your child feels it's their plan too.</p></details>
+<details><summary>What about phones and games?</summary><p>Agree on screen times together and write them into the day, after the Must jobs. Keep phones out of the room during homework bursts. It's much easier to stick to a rule your child helped to make.</p></details>
+<details><summary>How can Raise at Home help?</summary><p>Regular weekly classes give children a steady routine, and our teachers build focus, listening and step-by-step working into every session, live online or at your home. Book a demo class and we'll suggest the right plan for your child.</p></details>
+</div>
+<p class="pp-credit">Top photo: <a href="https://unsplash.com/photos/boy-adjusting-hands-on-a-yellow-heart-shaped-clock-CEv7stYkFQU" target="_blank" rel="noopener">Anna Zaro on Unsplash</a></p>
+"""
+
+ARTICLES.insert(0, {
+ "slug": "time-management-for-children",
+ "title": "Time management for children: helping your child plan, focus and finish",
+ "tag": "Life skills", "ages": "Ages 3 to 16", "mins": 8, "date": "16 December 2026",
+ "img": "stock/time-clock-boy.jpg", "fit": True, "theme": "pastel",
+ "summary": "Why children run out of time, what time sense looks like at each age, and seven simple tools that help your child plan, focus and finish without the nagging.",
+ "program": "skills",
+ "body": TM_BODY,
+})
+
 # Articles published with partners (open on the partner's site; no page of our own).
 ARTICLES.insert(0, {
     "feature": "Featured on theAsianparent, Asia's biggest parenting website",
