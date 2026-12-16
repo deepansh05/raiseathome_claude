@@ -370,9 +370,24 @@ CT_BODY = f"""
 ], "What to try", "What you'll start to notice")}
 {_ct_fig("coro-vocabulary.jpg", "A young boy crouched over a worksheet, concentrating on a task at an RAH session", "Working it out on his own: a quiet moment of real thinking at a Raise at Home session.")}
 
-<h2>Why it matters more than ever</h2>
-<p>Our children are growing up with answers on tap. A search bar or an AI chatbot can reply in seconds, and much of what they read online is confident, polished and not always true. The skill that will set them apart is not finding an answer; it is knowing whether to trust it, and what to do next.</p>
-<p>Critical thinking also builds quieter strengths. A child who is used to reasoning through a problem panics less when things don't go to plan. A child who can explain their choices feels more ownership over them. And a child who has been allowed to question things respectfully grows into a teenager who is harder to pressure and easier to talk to.</p>
+<h2>Why every school-going child needs it today</h2>
+<p>Our children are growing up with answers on tap. A search bar or an AI chatbot can reply in seconds, and much of what they read online is confident, polished and not always true. The skill that will set them apart is not finding an answer; it is knowing whether to trust it, and what to do next. Here is why it matters so much for a child in school right now.</p>
+<p>Think about an ordinary school day. A child reads a chapter and answers questions on it. They work in a group on a project and have to agree on a plan. At break, a friend shares a video that "everyone" is talking about. In the evening there is homework, a phone within reach, and an app that offers to do it for them. At every one of these moments, the child who stops to think, "Does this make sense? Is there a better way? What happens if I do this?", gets more out of the day than the child who simply follows along.</p>
+<p>That is what critical thinking gives a school-going child: not more facts, but a better way of handling all the facts, choices and opinions that come their way.</p>
+{_ct_cards([
+ ("Homework now comes with a shortcut", "AI tools can write an essay or solve a sum in seconds. A child who thinks critically uses them to check and explore ideas, not to skip the learning, and can tell when an answer is simply wrong."),
+ ("Schools are asking for it", "More and more lessons, projects and exams now test understanding and application, not just recall. Children who can explain <i>why</i>, and apply an idea to a new problem, are ready for these questions."),
+ ("A feed full of claims", "Videos, games, adverts and group chats all compete for a child's belief. Asking who made this, why, and how we know it's true protects them from rumours, scams and fake news."),
+ ("Friends and peer pressure", "Should I join in, share that photo, try that dare? A child who is used to weighing choices can pause, think about what happens next and say no with confidence."),
+ ("Jobs that don't exist yet", "Many of the careers our children will have haven't been invented. Facts can be looked up, but the ability to solve new problems, reason clearly and keep learning goes with them everywhere."),
+ ("Calmer, more confident children", "A child who knows how to work through a problem panics less when things go wrong, owns their decisions, and grows into a teenager who is harder to pressure and easier to talk to."),
+])}
+<h3 class="pp-h3">More than better marks</h3>
+<p>Children who think critically often do better in school, because they understand ideas instead of memorising them, and that understanding sticks. But the real gains show up outside the report card. They ask better questions in class. They take part in discussions instead of waiting for the "right" answer. They cope better when a test or a friendship goes wrong, because they are used to looking at a problem, thinking about it and trying again.</p>
+<h3 class="pp-h3">Why the school years are the right time</h3>
+<p>Thinking habits form early. Between the ages of 5 and 15, children are learning how to learn, and the habits they build now, whether that is asking "why?" or waiting to be told, tend to stay with them. Schools have full syllabi and limited time, so much of this practice happens best at home and in small, playful sessions where every child gets a chance to speak, try and be wrong safely.</p>
+<p class="pp-quote">A school-going child doesn't need to know every answer. They need to know how to find one, test it and stand by it.</p>
+{_ct_fig("gallery/coro-4.jpg", "An RAH teacher holding up a book and a puppet while children sit and listen closely", "Listening, wondering and asking questions: the start of thinking for themselves.")}
 
 <h2>Eight everyday habits that build a thinker</h2>
 <p>None of these take more than a few minutes. Pick two or three that suit your family and repeat them until they feel natural.</p>
@@ -424,7 +439,7 @@ CT_BODY = f"""
 ARTICLES.insert(0, {
  "slug": "raising-a-thinker",
  "title": "Raising a thinker: everyday ways to build critical thinking in your child",
- "tag": "Thinking skills", "ages": "Ages 3 to 16", "mins": 7, "date": "16 December 2026",
+ "tag": "Thinking skills", "ages": "Ages 3 to 16", "mins": 9, "date": "16 December 2026",
  "img": "gallery/coro-1.jpg", "theme": "pastel",
  "summary": "What critical thinking looks like at each age, eight simple habits for home, and the small changes in how we talk that make children think for themselves.",
  "program": "stem",
