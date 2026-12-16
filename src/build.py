@@ -128,7 +128,7 @@ def page(fname, title, desc, body, extra_js="", robots=""):
 </main>
 <footer class="foot"><div class="wrap foot-in">
   <div class="foot-brand"><img src="img/logo-white.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Magic of skills</p><p class="foot-blurb">Live online classes for families worldwide, and at-home classes where our teachers are based.</p>{IG_BTN}</div>
-  <nav aria-label="Quick links"><h4>Quick links</h4><ul class="foot-list"><li><a href="programs.html">Our programs</a></li><li><a href="about.html">Our philosophy</a></li><li><a href="parent-corner.html">Parent Corner</a></li><li><a href="resources.html">Free resources</a></li><li><a href="careers.html">Careers</a></li></ul></nav>
+  <nav aria-label="Quick links"><h4>Quick links</h4><ul class="foot-list"><li><a href="programs.html">Our programs</a></li><li><a href="about.html">Our philosophy</a></li><li><a href="brochure.html">Our brochure</a></li><li><a href="parent-corner.html">Parent Corner</a></li><li><a href="resources.html">Free resources</a></li><li><a href="careers.html">Careers</a></li></ul></nav>
   <div><h4>Talk to us</h4><ul class="foot-list foot-contact"><li><a href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">{FI_WA}<span>Chat on WhatsApp</span></a></li><li><a href="tel:+917983755846">{FI_PHONE}<span>{PHONE}</span></a></li><li><a href="mailto:help@raiseathome.com">{FI_MAIL}<span>help@raiseathome.com</span></a></li><li><a class="foot-addr" href="https://www.google.com/maps/search/?api=1&amp;query=Whitefield%2C+Bangalore%2C+Karnataka" target="_blank" rel="noopener">{FI_PIN}<span><b>Head office</b>Whitefield, Bangalore (Karnataka)</span></a></li></ul></div>
   <nav aria-label="Policies"><h4>Policies</h4><ul class="foot-list"><li><a href="terms.html">Terms for parents</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="refunds.html">Refunds</a></li></ul></nav>
 </div><div class="wrap copy"><p>&copy; 2026 Raise at Home. All rights reserved.</p></div></footer>
@@ -721,6 +721,24 @@ def demo():
 <aside class="contact"><h3>Prefer to talk first?</h3><p><a href="{E(wa('Hi RAH, I have a question about the demo class.'))}" target="_blank" rel="noopener">WhatsApp {PHONE}</a></p><p><a href="tel:+917983755846">Call {PHONE}</a></p><p>Families worldwide, online and at home</p><p class="small">A paid demo means every slot goes to a family that is ready to start. The fee covers a full 1-hour session and assessment.</p></aside>
 </div></section>'''
 
+BROCHURE_PDF = "media/brochure/RAH-brochure-all-ages.pdf"
+FI_DL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>'
+
+LAZY = ' loading="lazy"'
+
+def brochure():
+    spreads = sorted(f for f in os.listdir(os.path.join(ROOT, "media", "brochure", "pages")) if f.startswith("spread-"))
+    n = len(spreads)
+    pics = "".join(
+        f'<figure class="br-spread"><img src="media/brochure/pages/{f}?v={VER}" alt="Raise at Home brochure, spread {i} of {n}" width="1800" height="1273"{LAZY if i > 1 else ""}>'
+        f'<figcaption>{i} / {n}</figcaption></figure>' for i, f in enumerate(spreads, 1))
+    return f'''
+<section class="pagehead"><div class="wrap"><h1>Our Brochure</h1><p class="lead">Raise at Home for children of all ages: our philosophy, programs, books, events and how to start.</p>
+  <div class="br-actions"><a class="btn btn-sun" href="{BROCHURE_PDF}?v={VER}" download="Raise-at-Home-brochure.pdf">{FI_DL}<span>Download PDF</span></a><a class="btn btn-ghost" href="{BROCHURE_PDF}?v={VER}" target="_blank" rel="noopener">Open full PDF</a></div></div></section>
+<section class="band"><div class="wrap br-pages">{pics}</div></section>
+<section class="band br-end"><div class="wrap"><a class="btn btn-sun" href="{BROCHURE_PDF}?v={VER}" download="Raise-at-Home-brochure.pdf">{FI_DL}<span>Download the brochure (PDF)</span></a></div></section>
+'''
+
 def careers():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>We are Growing!</h1><p class="lead">Join our team. If you love teaching children, apply here and attach your resume. We teach live online for families worldwide, and at home where our teachers are based.</p></div></section>
@@ -919,6 +937,8 @@ def main():
     os.makedirs(os.path.join(OUT, "media"))
     for m in ("founder-intro.mp4", "founder-intro-poster.jpg", "coro-storytelling.mp4", "coro-storytelling-poster.jpg"):
         shutil.copy(os.path.join(ROOT, "media", m), os.path.join(OUT, "media", m))
+    # brochure PDF + its spread pictures (made by src/make_brochure.py)
+    shutil.copytree(os.path.join(ROOT, "media", "brochure"), os.path.join(OUT, "media", "brochure"))
     Image.open(LOGO_SRC).convert("RGB").resize((192, 192), Image.LANCZOS).save(os.path.join(OUT, "img", "logo.png"), optimize=True)
     # white-on-transparent logo for the dark footer: the green square drops out, the artwork turns white
     lg = Image.open(LOGO_SRC).convert("RGB").resize((192, 192), Image.LANCZOS)
@@ -953,6 +973,7 @@ def main():
     write("books-events.html", page("books-events.html", "Books and Events | Raise at Home", d, books()))
     write("book-demo.html", page("book-demo.html", "Book a demo class | Raise at Home", d, demo()))
     write("careers.html", page("careers.html", "Careers: teach with us | Raise at Home", "Teach with Raise at Home. Apply online with your resume.", careers()))
+    write("brochure.html", page("brochure.html", "Our Brochure | Raise at Home", "Read or download the Raise at Home brochure for all ages.", brochure()))
     write("parent-corner.html", page("parent-corner.html", "Parent Corner | Raise at Home", "Practical parenting ideas from Raise at Home: vocabulary, confidence, handwriting and more.", parent_corner()))
     for a in C.ARTICLES:
         if a.get("url"): continue

@@ -17,6 +17,8 @@ Static website for Raise at Home (raiseathome.com): live online and at-home lear
 2. Rebuild: `python3 -I src/build.py` (needs Python 3 with Pillow and qrcode, and Google Chrome for the PDFs).
 3. Commit the changed `site/` folder.
 
+To update the brochure, replace `media/brochure/RAH-brochure-all-ages.pdf`, run `python3 -I src/make_brochure.py` (needs pdftoppm), then rebuild.
+
 To add a Parent Corner article, add an entry at the top of `ARTICLES` in `src/content.py` and rebuild.
 
 ## Payments and forms
