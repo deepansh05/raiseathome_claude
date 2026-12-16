@@ -465,7 +465,9 @@ def about():
   <div><p class="kicker kicker-g">From the founder's desk</p><h2 class="h2">Raise at Home and its products</h2><p>Hear from our founder about why RAH exists, how we teach, and what we want for every child we work with.</p><p class="small">About 2 minutes</p><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div>
 </div></section>
 <section class="band band-soft"><div class="wrap trio duo">
-  <div><h3>Our philosophy</h3><p>Every child is unique, and so is their learning journey. We believe children learn best when lessons are built around their own learning style, pace and goals, and when learning feels like play. That is how children grow up confident, curious and in love with learning.</p></div>
+  <div><h3>Our philosophy</h3><p><b>Raise at Home (RAH): राह</b> (pronounced <i>raah</i>, meaning &ldquo;path&rdquo; or &ldquo;way&rdquo;). &ldquo;RAH&rdquo; means a path, a cheer or an exclamation of encouragement and enthusiasm. We believe true joy is found in the pursuit of excellence, exploring deeply, and discovering what we are capable of.</p>
+  <p>At RAH, we believe in the philosophy of learning skills at home and in their comfort zone, and as Educators of RAH, it is our greatest responsibility to guide every child on this path early in life at their comfort zone and give them the best of this world.</p>
+  <p><b>That is why we are Raise at Home (RAH).</b></p></div>
   <div><h3>Our approach</h3><ul class="ticks"><li><b>Child first.</b> Every plan starts with understanding your child.</li><li><b>Learning by doing.</b> Stories, games, music and activities.</li><li><b>Parents in the loop.</b> Regular updates on progress.</li><li><b>Quality education for all.</b> We support UN Sustainable Development Goal 4.</li></ul></div>
 </div></section>
 <section class="cta"><div class="wrap"><h2>See how we work with your child.</h2><a class="btn btn-sun" href="book-demo.html">Book a demo class</a></div></section>'''
