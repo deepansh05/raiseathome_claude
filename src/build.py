@@ -598,6 +598,34 @@ def book_viewer():
             f'<p class="bv-cap">{E(BOOK_PICS[0])}</p><div class="bv-thumbs">{thumbs}</div></div>')
 
 
+WORKSHEET_NAME = "Christmas Handwriting Worksheets for Handwriting Improvement"
+WORKSHEET_PRICE = 500
+WORKSHEET_PAGES = [
+    "Sheet 1: Santa's warm-up patterns, zigzags, waves, loops, candy canes and spirals",
+    "Sheet 2: Trace Santa's beard, wavy lines, loops, swirls and zigzags",
+    "Sheet 3: Help Santa deliver, path tracing and Christmas shapes to trace and colour",
+    "Sheet 4: Christmas words to trace and write, star, tree, bell, gift, snow, elf, candle",
+    "Sheet 5: Santa's big words and a Merry Christmas greeting",
+    "Sheet 6: My letter to Santa",
+]
+
+
+def worksheet_block():
+    pics = "".join(f'<figure><img src="img/worksheets/xmas-{i + 1:02d}.jpg" alt="Sample of {E(t)}" width="640" height="905" loading="lazy"></figure>'
+                   for i, t in enumerate(WORKSHEET_PAGES))
+    wa_q = wa(f"Hi RAH, I would like the {WORKSHEET_NAME} (Rs {WORKSHEET_PRICE}).")
+    return f'''<div class="wrap ws" id="christmas-worksheets">
+  <div class="ws-head"><p class="kicker kicker-g">New for Christmas</p><h2 class="h2">{WORKSHEET_NAME}</h2>
+  <p>Six festive A4 practice sheets with Santa, reindeer, candy canes and snowmen. Children warm up with tracing patterns, trace Santa&rsquo;s beard, follow Santa&rsquo;s paths, then trace and write Christmas words on four-line guides and finish with a letter to Santa. Made by our handwriting team for ages 4 to 8.</p>
+  <ul class="ws-list"><li>6 printable A4 pages (PDF)</li><li>Patterns, path tracing, dotted letters and colouring</li><li>Print as many copies as you like for your own children</li></ul>
+  <p class="price">&#8377;{WORKSHEET_PRICE:,}</p>
+  <p class="small">After you pay, send us the screenshot on WhatsApp and we send you the PDF on WhatsApp the same day.</p>
+  <details class="ws-buy"><summary class="btn btn-sun">Buy now</summary>{pay_block(WORKSHEET_NAME, WORKSHEET_PRICE)}</details>
+  <p class="small"><a href="{E(wa_q)}" target="_blank" rel="noopener">Questions? WhatsApp us</a></p></div>
+  <div class="ws-pics">{pics}</div>
+</div>'''
+
+
 def books():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Books &amp; Events</h1><p class="lead">Activity books that build writing and speaking skills, and events where stories come alive.</p></div></section>
@@ -641,6 +669,7 @@ def books():
   <button class="linkbtn" type="button" id="book-back">Edit details</button>
 </div>
 </div></div>
+{worksheet_block()}
 <div class="wrap"><figure class="pic ev-photo book-stall"><img src="img/coro-book-table.jpg" alt="Parents browsing RAH activity books at our book stall" width="1400" height="933" loading="lazy"></figure><p class="small ev-cap">Parents browsing the books at our stall at CORO space</p></div>
 </section>
 <section class="band band-soft"><div class="wrap split ev-split">
@@ -956,6 +985,7 @@ def main():
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
     shutil.copytree(os.path.join(PHOTOS, "books"), os.path.join(OUT, "img", "books"), dirs_exist_ok=True)
+    shutil.copytree(os.path.join(PHOTOS, "worksheets"), os.path.join(OUT, "img", "worksheets"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "gallery"), os.path.join(OUT, "img", "gallery"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "programs"), os.path.join(OUT, "img", "programs"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
