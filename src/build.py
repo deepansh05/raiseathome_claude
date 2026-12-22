@@ -587,15 +587,63 @@ BOOK_PICS = [
 ]
 
 
-def book_viewer():
+def book_viewer(vid="book-look", pics=BOOK_PICS, folder="img/books", main="book", w=1400, h=933):
     thumbs = "".join(
-        f'<button type="button" data-i="{i}"{" class=\"on\"" if i == 0 else ""} aria-label="{E(a)}"><img src="img/books/thumb-{i + 1:02d}.jpg" alt="" loading="lazy"></button>'
-        for i, a in enumerate(BOOK_PICS))
-    return (f'<div class="bv" id="book-look"><div class="bv-main"><img src="img/books/book-01.jpg" alt="{E(BOOK_PICS[0])}" width="1400" height="933">'
+        f'<button type="button" data-i="{i}"{" class=\"on\"" if i == 0 else ""} aria-label="{E(a)}"><img src="{folder}/thumb-{i + 1:02d}.jpg" alt="" loading="lazy"></button>'
+        for i, a in enumerate(pics))
+    return (f'<div class="bv" id="{vid}" data-src="{folder}/{main}-"><div class="bv-main"><img src="{folder}/{main}-01.jpg" alt="{E(pics[0])}" width="{w}" height="{h}">'
             f'<button type="button" class="hg-nav hg-prev" aria-label="Previous picture">&#8249;</button>'
             f'<button type="button" class="hg-nav hg-next" aria-label="Next picture">&#8250;</button>'
-            f'<span class="bv-count">1 / {len(BOOK_PICS)}</span></div>'
-            f'<p class="bv-cap">{E(BOOK_PICS[0])}</p><div class="bv-thumbs">{thumbs}</div></div>')
+            f'<span class="bv-count">1 / {len(pics)}</span></div>'
+            f'<p class="bv-cap">{E(pics[0])}</p><div class="bv-thumbs">{thumbs}</div></div>')
+
+
+# Christmas handwriting worksheets (17 Dec 2026, user): printable A4 PDF, Rs 500, sent on WhatsApp/email after payment.
+# The full PDF is NOT in this public repo (it is in project files rah-products/); the site shows watermarked previews.
+XMAS_NAME = "Christmas Handwriting Worksheets for Handwriting improvement"
+XMAS_PRICE = 500
+XMAS_PICS = [
+    "Sheet 1: Santa's warm-up patterns",
+    "Sheet 2: Trace Santa's beard",
+    "Sheet 3: Help Santa deliver, paths and shapes",
+    "Sheet 4: Christmas words",
+    "Sheet 5: Santa's big words",
+    "Sheet 6: My letter to Santa",
+]
+
+
+def xmas_worksheets():
+    return f'''
+<div class="wrap split book-split xmas" id="christmas-worksheets">
+  <div class="book-look xmas-look">{book_viewer("xmas-look", XMAS_PICS, "img/worksheets/christmas", "sheet", 909, 1286)}</div>
+  <div><p class="xmas-tag">New for Christmas</p><h2 class="h2">{E(XMAS_NAME)}</h2>
+  <p>Six festive A4 sheets that turn handwriting practice into Christmas fun: warm-up patterns, tracing Santa's beard, Christmas words, and a letter to Santa written in your child's best handwriting.</p>
+  <ul class="xmas-list"><li>6 printable A4 worksheets (PDF)</li><li>Pre-writing patterns, letter formation and word practice</li><li>Made by the RAH Handwriting Improvement Program team</li><li>Print at home, as many copies as your family needs</li></ul>
+  <p class="price">&#8377;{XMAS_PRICE:,} <span class="small">Digital PDF, sent on WhatsApp and email after payment</span></p>
+  <p><button type="button" class="btn btn-sun" id="xmas-buy">Buy now</button> <a class="linkbtn" href="#xmas-look">See the sheets</a></p>
+  </div>
+</div>
+<div class="wrap" id="xmas-order-wrap" hidden><div class="demo">
+<form id="xmas-form" class="form" novalidate>
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <ol class="formsteps"><li class="on">Your details</li><li>Pay</li><li>Send screenshot</li></ol>
+  <h2 class="h2">Where should we send the worksheets?</h2>
+  <label>Name<input name="name" required autocomplete="name"></label>
+  <div class="two"><label>Phone / WhatsApp<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+  <label>Email<input name="email" type="email" required autocomplete="email"></label></div>
+  <label>Country<input name="country" required autocomplete="country-name" value="India"></label>
+  <p class="err" role="alert" hidden>Please fill in the highlighted fields.</p>
+  <button class="btn btn-sun" type="submit">Continue to payment</button>
+</form>
+<div id="xmas-pay" class="form" hidden>
+  <ol class="formsteps"><li class="done">Your details</li><li class="on">Pay</li><li>Send screenshot</li></ol>
+  <div class="xmas-in"><h2 class="h2">Pay &#8377;{XMAS_PRICE:,} for the Christmas worksheets</h2>
+  <p class="small">Pay by UPI, then send us the payment screenshot on WhatsApp. We send the PDF on WhatsApp and email, usually within a few hours.</p>
+  {pay_block("Christmas Handwriting Worksheets", XMAS_PRICE).replace('class="btn btn-line"', 'class="btn btn-line xmas-wa"')}</div>
+  <div class="xmas-abroad" hidden><h2 class="h2">Almost done</h2><p>Thank you! UPI works only in India, so we will WhatsApp you another way to pay. You can also message us now.</p><a class="btn btn-main" id="xmas-wa-abroad" href="{E(wa('Hi RAH'))}" target="_blank" rel="noopener">Message us on WhatsApp</a></div>
+  <button class="linkbtn" type="button" id="xmas-back">Edit details</button>
+</div>
+</div></div>'''
 
 
 def books():
@@ -641,6 +689,7 @@ def books():
   <button class="linkbtn" type="button" id="book-back">Edit details</button>
 </div>
 </div></div>
+{xmas_worksheets()}
 <div class="wrap"><figure class="pic ev-photo book-stall"><img src="img/coro-book-table.jpg" alt="Parents browsing RAH activity books at our book stall" width="1400" height="933" loading="lazy"></figure><p class="small ev-cap">Parents browsing the books at our stall at CORO space</p></div>
 </section>
 <section class="band band-soft"><div class="wrap split ev-split">
@@ -956,6 +1005,7 @@ def main():
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
     shutil.copytree(os.path.join(PHOTOS, "books"), os.path.join(OUT, "img", "books"), dirs_exist_ok=True)
+    shutil.copytree(os.path.join(PHOTOS, "worksheets"), os.path.join(OUT, "img", "worksheets"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "gallery"), os.path.join(OUT, "img", "gallery"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "programs"), os.path.join(OUT, "img", "programs"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)

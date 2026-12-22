@@ -569,3 +569,9 @@ details.login[open] summary{display:inline-flex;width:auto}details.login summary
 .pp-plan div:nth-child(even){background:var(--lav)}
 .pp-plan b{flex:none;min-width:54px;font:800 17px/1.2 Nunito,sans-serif;color:var(--plum)}.pp-plan span{font-size:16px}
 .pp-credit{margin-top:22px;font-size:13px;color:var(--mut)}.pp-credit a{color:inherit}
+/* Christmas worksheets on Books & Events */
+.xmas{margin-top:46px;padding-top:40px;border-top:2px dashed #e7d9c3}
+.xmas-look .bv-main{aspect-ratio:3/4;background:#fff}
+.xmas-look .bv-thumbs button{flex-basis:56px;height:78px}
+.xmas-tag{display:inline-block;background:#c8102e;color:#fff;font-weight:800;font-size:13px;padding:3px 12px;border-radius:14px;margin:0 0 8px}
+.xmas-list{margin:10px 0 14px;padding-left:20px;line-height:1.7}
