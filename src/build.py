@@ -659,9 +659,14 @@ FEST_PAGES = [
     (1, "Page 1: the cover"),
     (2, "Page 2: what is inside"),
     (5, "Page 5: Makar Sankranti"),
+    (6, "Page 6: Sankranti patterns"),
+    (10, "Page 10: Holi"),
     (11, "Page 11: Holi patterns"),
+    (13, "Page 13: a short story for Holi"),
     (15, "Page 15: Eid"),
+    (38, "Page 38: a short story for Ganesh Chaturthi"),
     (40, "Page 40: Onam"),
+    (54, "Page 54: Diwali colouring sheet"),
     (58, "Page 58: a short story for Guru Nanak Jayanti"),
 ]
 FEST_PICS = [c for _, c in FEST_PAGES]

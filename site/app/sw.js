@@ -1,7 +1,7 @@
 // Raise at Home parent app: keeps the app screen available when the network is slow or offline.
 // Scope is /app/ only, so the website's own pages are not affected. Class data always comes live from Firebase.
-const CACHE = 'rah-app-cc8b6d07';
-const SHELL = ['./', 'app.css?v=cc8b6d07', 'app.js?v=cc8b6d07', '../js/chat-data.js?v=cc8b6d07', 'icons/icon-192.png'];
+const CACHE = 'rah-app-1b8c80ad';
+const SHELL = ['./', 'app.css?v=1b8c80ad', 'app.js?v=1b8c80ad', '../js/chat-data.js?v=1b8c80ad', 'icons/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('rah-app-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
