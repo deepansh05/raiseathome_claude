@@ -600,11 +600,13 @@ def book_viewer(vid="book-look", pics=BOOK_PICS, folder="img/books", main="book"
 
 # Christmas handwriting worksheets (17 Dec 2026, user; 200-page edition 22 Dec): printable A4 PDF, Rs 500, sent on WhatsApp/email after payment.
 # The full PDF is NOT in this public repo (it is in project files rah-products/); the site shows watermarked previews.
-XMAS_NAME = "Christmas Handwriting Worksheets for Handwriting improvement"
+XMAS_NAME = "Christmas Digital Handwriting Worksheets for Handwriting improvement"
 XMAS_PRICE = 500
-XMAS_PICS = [  # user (22 Dec): show only the first and the last page
-    "First page: the book cover",
-    "Last page: the Super Writer certificate",
+XMAS_PICS = [  # user (22 Dec): show only page 1, one middle page and the last 2 pages; never the rest
+    "Page 1: the cover",
+    "Page 100: a spelling page from the middle",
+    "Page 199: a colouring page",
+    "Page 200: the Super Writer certificate",
 ]
 
 
@@ -612,9 +614,9 @@ def xmas_worksheets():
     return f'''
 <div class="wrap split book-split xmas" id="christmas-worksheets">
   <div class="book-look xmas-look">{book_viewer("xmas-look", XMAS_PICS, "img/worksheets/christmas", "sheet", 909, 1286)}</div>
-  <div><p class="xmas-tag">New for Christmas</p><h2 class="h2">{E(XMAS_NAME)}</h2>
-  <p>A 200-page Christmas book that turns handwriting practice into festive fun: beautiful warm-up patterns, numbers 1 to 20, letters A to Z, Christmas spellings, Santa story writing and lots of colouring pages.</p>
-  <ul class="xmas-list"><li>200 printable A4 pages (PDF)</li><li>Christmas patterns, numbers, letters, spellings and sentences</li><li>Fun Santa stories to finish, letters to Santa and a wish list</li><li>Colouring pictures, pattern circles and colour by number</li><li>Made by the RAH Handwriting Improvement Program team</li><li>Print at home, as many copies as your family needs</li></ul>
+  <div><p class="xmas-tag">New for Christmas</p> <p class="xmas-tag xmas-age">For ages 2+</p><h2 class="h2">{E(XMAS_NAME)}</h2>
+  <p>A 200 pages sheet for Christmas that turns handwriting practice into festive fun: beautiful warm-up patterns, numbers 1 to 20, letters A to Z, Christmas spellings, Santa story writing and lots of colouring pages.</p>
+  <ul class="xmas-list"><li>200 pages sheet, printable A4 (digital PDF)</li><li>For ages 2+</li><li>Christmas patterns, numbers, letters, spellings and sentences</li><li>Fun Santa stories to finish, letters to Santa and a wish list</li><li>Colouring pictures, pattern circles and colour by number</li><li>Made by the RAH Handwriting Improvement Program team</li><li>Print at home, as many copies as your family needs</li></ul>
   <p class="price">&#8377;{XMAS_PRICE:,} <span class="small">Digital PDF, sent on WhatsApp and email after payment</span></p>
   <p><button type="button" class="btn btn-sun" id="xmas-buy">Buy now</button> <a class="linkbtn" href="#xmas-look">See the sheets</a></p>
   </div>
