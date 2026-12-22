@@ -407,7 +407,7 @@ document.querySelectorAll('.bv').forEach(function (v) {
     th[i].classList.remove('on');
     i = (n + th.length) % th.length;
     th[i].classList.add('on');
-    main.src = v.dataset.src + String(i + 1).padStart(2, '0') + '.jpg';
+    main.src = th[i].dataset.full;
     main.alt = cap.textContent = th[i].getAttribute('aria-label');
     cnt.textContent = (i + 1) + ' / ' + th.length;
     th[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
