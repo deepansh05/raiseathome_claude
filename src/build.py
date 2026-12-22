@@ -602,13 +602,9 @@ def book_viewer(vid="book-look", pics=BOOK_PICS, folder="img/books", main="book"
 # The full PDF is NOT in this public repo (it is in project files rah-products/); the site shows watermarked previews.
 XMAS_NAME = "Christmas Handwriting Worksheets for Handwriting improvement"
 XMAS_PRICE = 500
-XMAS_PICS = [
-    "Sheet 1: Santa's warm-up patterns",
-    "Sheet 2: Trace Santa's beard",
-    "Sheet 3: Help Santa deliver, paths and shapes",
-    "Sheet 4: Christmas words",
-    "Sheet 5: Santa's big words",
-    "Sheet 6: My letter to Santa",
+XMAS_PICS = [  # user (22 Dec): show only the first and the last page
+    "First page: Santa's warm-up patterns",
+    "Last page: My letter to Santa",
 ]
 
 
