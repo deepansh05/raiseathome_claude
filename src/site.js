@@ -399,9 +399,7 @@ function rahSend(subject, fields) {
 })();
 
 /* Books: look inside viewer */
-(function () {
-  const v = document.getElementById('book-look');
-  if (!v) return;
+document.querySelectorAll('.bv').forEach(function (v) {
   const main = v.querySelector('.bv-main img'), cap = v.querySelector('.bv-cap'), cnt = v.querySelector('.bv-count');
   const th = [...v.querySelectorAll('.bv-thumbs button')];
   let i = 0;
@@ -409,7 +407,7 @@ function rahSend(subject, fields) {
     th[i].classList.remove('on');
     i = (n + th.length) % th.length;
     th[i].classList.add('on');
-    main.src = 'img/books/book-' + String(i + 1).padStart(2, '0') + '.jpg';
+    main.src = v.dataset.src + String(i + 1).padStart(2, '0') + '.jpg';
     main.alt = cap.textContent = th[i].getAttribute('aria-label');
     cnt.textContent = (i + 1) + ' / ' + th.length;
     th[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -427,7 +425,7 @@ function rahSend(subject, fields) {
     const key = e => { if (e.key === 'Escape') close(); };
     z.addEventListener('click', close); addEventListener('keydown', key); document.body.appendChild(z);
   });
-})();
+});
 
 /* Books: shipping details form, emailed to help@ before payment */
 (function () {
@@ -495,6 +493,45 @@ function rahSend(subject, fields) {
     pay.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   document.getElementById('book-back').addEventListener('click', () => { pay.hidden = true; form.hidden = false; });
+})();
+/* Christmas worksheets (digital PDF): details emailed to help@ -> UPI pay -> WhatsApp screenshot */
+(function () {
+  const form = document.getElementById('xmas-form');
+  if (!form) return;
+  const wrap = document.getElementById('xmas-order-wrap'), pay = document.getElementById('xmas-pay');
+  document.getElementById('xmas-buy').addEventListener('click', () => {
+    wrap.hidden = false; form.hidden = false; pay.hidden = true;
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  form.addEventListener('input', e => { if (e.target.value.trim()) e.target.classList.remove('bad'); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let ok = true;
+    for (const el of form.querySelectorAll('[required]')) {
+      const bad = !el.value.trim() || (el.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim()));
+      el.classList.toggle('bad', bad);
+      if (bad) ok = false;
+    }
+    form.querySelector('.err').hidden = ok;
+    if (!ok) return;
+    const v = n => form.elements[n].value.trim();
+    const abroad = !/^\s*(india|bharat|in)\s*$/i.test(v('country'));
+    if (!form.elements.botcheck.checked) rahSend('New worksheet order: ' + v('name'), {
+      'Lead type': 'Worksheet order', 'Product': 'Christmas Handwriting Worksheets (PDF)', 'Amount': 'Rs 500',
+      'Name': v('name'), 'Email': v('email'), 'Phone': v('phone'), 'Country': v('country'),
+      'Payment': abroad ? 'Abroad: send the customer another way to pay' : 'Pending: customer was shown the UPI payment step'
+    });
+    const lines = [abroad ? 'Hi RAH, I would like to buy the Christmas Handwriting Worksheets (Rs 500). I am in ' + v('country') + '.' : 'Hi RAH, I have paid Rs 500 for the Christmas Handwriting Worksheets.',
+      'Name: ' + v('name'), 'Phone: ' + v('phone'), 'Email: ' + v('email'), abroad ? 'How can I pay?' : 'Payment screenshot attached.'];
+    pay.querySelector('.xmas-in').hidden = abroad;
+    pay.querySelector('.xmas-abroad').hidden = !abroad;
+    const wa = pay.querySelector('.xmas-wa');
+    wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n'));
+    document.getElementById('xmas-wa-abroad').href = wa.href;
+    form.hidden = true; pay.hidden = false;
+    pay.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.getElementById('xmas-back').addEventListener('click', () => { pay.hidden = true; form.hidden = false; });
 })();
 // counselling session booking: details -> email help@ -> UPI pay -> WhatsApp
 {
