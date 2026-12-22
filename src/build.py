@@ -602,8 +602,11 @@ def book_viewer(vid="book-look", pics=BOOK_PICS, folder="img/books", main="book"
 # The full PDF is NOT in this public repo (it is in project files rah-products/); the site shows watermarked previews.
 XMAS_NAME = "Christmas Digital Handwriting Worksheets for Handwriting improvement"
 XMAS_PRICE = 500
-XMAS_PICS = [  # user (22 Dec): show only page 1, one middle page and the last 2 pages; never the rest
+XMAS_PICS = [  # user (22 Dec): show only pages 1, 6, 40, 50, 100, 199, 200; never the rest
     "Page 1: the cover",
+    "Page 6: Snowy Day patterns",
+    "Page 40: Number 7",
+    "Page 50: Dot to dot, Santa's house",
     "Page 100: a spelling page from the middle",
     "Page 199: a colouring page",
     "Page 200: the Super Writer certificate",
