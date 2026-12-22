@@ -494,12 +494,12 @@ document.querySelectorAll('.bv').forEach(function (v) {
   });
   document.getElementById('book-back').addEventListener('click', () => { pay.hidden = true; form.hidden = false; });
 })();
-/* Christmas worksheets (digital PDF): details emailed to help@ -> UPI pay -> WhatsApp screenshot */
-(function () {
-  const form = document.getElementById('xmas-form');
+/* Digital worksheets (Christmas, Festival of India): details emailed to help@ -> UPI pay -> WhatsApp screenshot */
+[['xmas', 'Christmas Handwriting Worksheets', 500], ['fest', 'Festival of India Handwriting Sheets', 500]].forEach(function ([id, product, price]) {
+  const form = document.getElementById(id + '-form');
   if (!form) return;
-  const wrap = document.getElementById('xmas-order-wrap'), pay = document.getElementById('xmas-pay');
-  document.getElementById('xmas-buy').addEventListener('click', () => {
+  const wrap = document.getElementById(id + '-order-wrap'), pay = document.getElementById(id + '-pay');
+  document.getElementById(id + '-buy').addEventListener('click', () => {
     wrap.hidden = false; form.hidden = false; pay.hidden = true;
     form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -517,22 +517,22 @@ document.querySelectorAll('.bv').forEach(function (v) {
     const v = n => form.elements[n].value.trim();
     const abroad = !/^\s*(india|bharat|in)\s*$/i.test(v('country'));
     if (!form.elements.botcheck.checked) rahSend('New worksheet order: ' + v('name'), {
-      'Lead type': 'Worksheet order', 'Product': 'Christmas Handwriting Worksheets (PDF)', 'Amount': 'Rs 500',
+      'Lead type': 'Worksheet order', 'Product': product + ' (PDF)', 'Amount': 'Rs ' + price,
       'Name': v('name'), 'Email': v('email'), 'Phone': v('phone'), 'Country': v('country'),
       'Payment': abroad ? 'Abroad: send the customer another way to pay' : 'Pending: customer was shown the UPI payment step'
     });
-    const lines = [abroad ? 'Hi RAH, I would like to buy the Christmas Handwriting Worksheets (Rs 500). I am in ' + v('country') + '.' : 'Hi RAH, I have paid Rs 500 for the Christmas Handwriting Worksheets.',
+    const lines = [abroad ? 'Hi RAH, I would like to buy the ' + product + ' (Rs ' + price + '). I am in ' + v('country') + '.' : 'Hi RAH, I have paid Rs ' + price + ' for the ' + product + '.',
       'Name: ' + v('name'), 'Phone: ' + v('phone'), 'Email: ' + v('email'), abroad ? 'How can I pay?' : 'Payment screenshot attached.'];
     pay.querySelector('.xmas-in').hidden = abroad;
     pay.querySelector('.xmas-abroad').hidden = !abroad;
     const wa = pay.querySelector('.xmas-wa');
     wa.href = wa.href.split('?')[0] + '?text=' + encodeURIComponent(lines.join('\n'));
-    document.getElementById('xmas-wa-abroad').href = wa.href;
+    document.getElementById(id + '-wa-abroad').href = wa.href;
     form.hidden = true; pay.hidden = false;
     pay.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  document.getElementById('xmas-back').addEventListener('click', () => { pay.hidden = true; form.hidden = false; });
-})();
+  document.getElementById(id + '-back').addEventListener('click', () => { pay.hidden = true; form.hidden = false; });
+});
 // counselling session booking: details -> email help@ -> UPI pay -> WhatsApp
 {
   const form = document.getElementById('couns-form');
