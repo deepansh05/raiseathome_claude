@@ -598,17 +598,13 @@ def book_viewer(vid="book-look", pics=BOOK_PICS, folder="img/books", main="book"
             f'<p class="bv-cap">{E(pics[0])}</p><div class="bv-thumbs">{thumbs}</div></div>')
 
 
-# Christmas handwriting worksheets (17 Dec 2026, user): printable A4 PDF, Rs 500, sent on WhatsApp/email after payment.
+# Christmas handwriting worksheets (17 Dec 2026, user; 200-page edition 22 Dec): printable A4 PDF, Rs 500, sent on WhatsApp/email after payment.
 # The full PDF is NOT in this public repo (it is in project files rah-products/); the site shows watermarked previews.
 XMAS_NAME = "Christmas Handwriting Worksheets for Handwriting improvement"
 XMAS_PRICE = 500
-XMAS_PICS = [
-    "Sheet 1: Santa's warm-up patterns",
-    "Sheet 2: Trace Santa's beard",
-    "Sheet 3: Help Santa deliver, paths and shapes",
-    "Sheet 4: Christmas words",
-    "Sheet 5: Santa's big words",
-    "Sheet 6: My letter to Santa",
+XMAS_PICS = [  # user (22 Dec): show only the first and the last page
+    "First page: the book cover",
+    "Last page: the Super Writer certificate",
 ]
 
 
@@ -617,8 +613,8 @@ def xmas_worksheets():
 <div class="wrap split book-split xmas" id="christmas-worksheets">
   <div class="book-look xmas-look">{book_viewer("xmas-look", XMAS_PICS, "img/worksheets/christmas", "sheet", 909, 1286)}</div>
   <div><p class="xmas-tag">New for Christmas</p><h2 class="h2">{E(XMAS_NAME)}</h2>
-  <p>Six festive A4 sheets that turn handwriting practice into Christmas fun: warm-up patterns, tracing Santa's beard, Christmas words, and a letter to Santa written in your child's best handwriting.</p>
-  <ul class="xmas-list"><li>6 printable A4 worksheets (PDF)</li><li>Pre-writing patterns, letter formation and word practice</li><li>Made by the RAH Handwriting Improvement Program team</li><li>Print at home, as many copies as your family needs</li></ul>
+  <p>A 200-page Christmas book that turns handwriting practice into festive fun: beautiful warm-up patterns, numbers 1 to 20, letters A to Z, Christmas spellings, Santa story writing and lots of colouring pages.</p>
+  <ul class="xmas-list"><li>200 printable A4 pages (PDF)</li><li>Christmas patterns, numbers, letters, spellings and sentences</li><li>Fun Santa stories to finish, letters to Santa and a wish list</li><li>Colouring pictures, pattern circles and colour by number</li><li>Made by the RAH Handwriting Improvement Program team</li><li>Print at home, as many copies as your family needs</li></ul>
   <p class="price">&#8377;{XMAS_PRICE:,} <span class="small">Digital PDF, sent on WhatsApp and email after payment</span></p>
   <p><button type="button" class="btn btn-sun" id="xmas-buy">Buy now</button> <a class="linkbtn" href="#xmas-look">See the sheets</a></p>
   </div>
