@@ -651,6 +651,62 @@ def xmas_worksheets():
 </div></div>'''
 
 
+# Festival of India handwriting sheets (22 Dec 2026, user): 70-page A4 PDF, Rs 500, ages 2+, same flow as the Christmas worksheets.
+# Full PDF is NOT in this public repo (project files rah-products/); only these watermarked preview pages are shown (user's choice).
+FEST_NAME = "Festival of India Handwriting Sheets"
+FEST_PRICE = 500
+FEST_PAGES = [
+    (1, "Page 1: the cover"),
+    (2, "Page 2: what is inside"),
+    (5, "Page 5: Makar Sankranti"),
+    (6, "Page 6: Sankranti patterns"),
+    (10, "Page 10: Holi"),
+    (11, "Page 11: Holi patterns"),
+    (13, "Page 13: a short story for Holi"),
+    (15, "Page 15: Eid"),
+    (38, "Page 38: a short story for Ganesh Chaturthi"),
+    (40, "Page 40: Onam"),
+    (54, "Page 54: Diwali colouring sheet"),
+    (58, "Page 58: a short story for Guru Nanak Jayanti"),
+]
+FEST_PICS = [c for _, c in FEST_PAGES]
+FEST_FILES = [(f"page-{n:03d}.jpg", f"page-{n:03d}-thumb.jpg") for n, _ in FEST_PAGES]
+
+
+def festival_sheets():
+    return f'''
+<div class="wrap split book-split xmas" id="festival-sheets">
+  <div class="book-look xmas-look">{book_viewer("fest-look", FEST_PICS, "img/worksheets/festivals", "sheet", 909, 1286, FEST_FILES)}</div>
+  <div><p class="xmas-tag">New</p> <p class="xmas-tag xmas-age">For ages 2+</p><h2 class="h2">{E(FEST_NAME)}</h2>
+  <p>These 70 pages take your child through 12 festivals of India, from Makar Sankranti to Christmas, with colourful pictures, lovely patterns, words to trace and short stories.</p>
+  <ul class="xmas-list"><li>70 printable A4 pages (digital PDF)</li><li>For ages 2+</li><li>12 festivals, including Holi, Eid, Raksha Bandhan, Onam, Diwali and Guru Nanak Jayanti</li><li>Writing patterns, letters, words and sentences to trace and write</li><li>12 short stories, each with a question to answer</li><li>Colouring sheets, rangoli pages and a certificate</li><li>Made by the RAH Handwriting Improvement Program team</li><li>Print at home, as many copies as your family needs</li></ul>
+  <p class="price">&#8377;{FEST_PRICE:,} <span class="small">Digital PDF, sent on WhatsApp and email after payment</span></p>
+  <p><button type="button" class="btn btn-sun" id="fest-buy">Buy now</button> <a class="linkbtn" href="#fest-look">See the sheets</a></p>
+  </div>
+</div>
+<div class="wrap" id="fest-order-wrap" hidden><div class="demo">
+<form id="fest-form" class="form" novalidate>
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+  <ol class="formsteps"><li class="on">Your details</li><li>Pay</li><li>Send screenshot</li></ol>
+  <h2 class="h2">Where should we send the sheets?</h2>
+  <label>Name<input name="name" required autocomplete="name"></label>
+  <div class="two"><label>Phone / WhatsApp<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+  <label>Email<input name="email" type="email" required autocomplete="email"></label></div>
+  <label>Country<input name="country" required autocomplete="country-name" value="India"></label>
+  <p class="err" role="alert" hidden>Please fill in the highlighted fields.</p>
+  <button class="btn btn-sun" type="submit">Continue to payment</button>
+</form>
+<div id="fest-pay" class="form" hidden>
+  <ol class="formsteps"><li class="done">Your details</li><li class="on">Pay</li><li>Send screenshot</li></ol>
+  <div class="xmas-in"><h2 class="h2">Pay &#8377;{FEST_PRICE:,} for the Festival of India sheets</h2>
+  <p class="small">Pay by UPI, then send us the payment screenshot on WhatsApp. We send the PDF on WhatsApp and email, usually within a few hours.</p>
+  {pay_block(FEST_NAME, FEST_PRICE).replace('class="btn btn-line"', 'class="btn btn-line xmas-wa"')}</div>
+  <div class="xmas-abroad" hidden><h2 class="h2">Almost done</h2><p>Thank you! UPI works only in India, so we will WhatsApp you another way to pay. You can also message us now.</p><a class="btn btn-main" id="fest-wa-abroad" href="{E(wa('Hi RAH'))}" target="_blank" rel="noopener">Message us on WhatsApp</a></div>
+  <button class="linkbtn" type="button" id="fest-back">Edit details</button>
+</div>
+</div></div>'''
+
+
 def books():
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Books &amp; Events</h1><p class="lead">Activity books that build writing and speaking skills, and events where stories come alive.</p></div></section>
@@ -695,6 +751,7 @@ def books():
 </div>
 </div></div>
 {xmas_worksheets()}
+{festival_sheets()}
 <div class="wrap"><figure class="pic ev-photo book-stall"><img src="img/coro-book-table.jpg" alt="Parents browsing RAH activity books at our book stall" width="1400" height="933" loading="lazy"></figure><p class="small ev-cap">Parents browsing the books at our stall at CORO space</p></div>
 </section>
 <section class="band band-soft"><div class="wrap split ev-split">
