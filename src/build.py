@@ -587,11 +587,13 @@ BOOK_PICS = [
 ]
 
 
-def book_viewer(vid="book-look", pics=BOOK_PICS, folder="img/books", main="book", w=1400, h=933):
+def book_viewer(vid="book-look", pics=BOOK_PICS, folder="img/books", main="book", w=1400, h=933, files=None):
+    """files: optional list of (big, thumb) image names, so each picture has its own unique file name"""
+    files = files or [(f"{main}-{i + 1:02d}.jpg", f"thumb-{i + 1:02d}.jpg") for i in range(len(pics))]
     thumbs = "".join(
-        f'<button type="button" data-i="{i}"{" class=\"on\"" if i == 0 else ""} aria-label="{E(a)}"><img src="{folder}/thumb-{i + 1:02d}.jpg" alt="" loading="lazy"></button>'
+        f'<button type="button" data-i="{i}" data-full="{folder}/{files[i][0]}"{" class=\"on\"" if i == 0 else ""} aria-label="{E(a)}"><img src="{folder}/{files[i][1]}" alt="" loading="lazy"></button>'
         for i, a in enumerate(pics))
-    return (f'<div class="bv" id="{vid}" data-src="{folder}/{main}-"><div class="bv-main"><img src="{folder}/{main}-01.jpg" alt="{E(pics[0])}" width="{w}" height="{h}">'
+    return (f'<div class="bv" id="{vid}"><div class="bv-main"><img src="{folder}/{files[0][0]}" alt="{E(pics[0])}" width="{w}" height="{h}">'
             f'<button type="button" class="hg-nav hg-prev" aria-label="Previous picture">&#8249;</button>'
             f'<button type="button" class="hg-nav hg-next" aria-label="Next picture">&#8250;</button>'
             f'<span class="bv-count">1 / {len(pics)}</span></div>'
@@ -602,21 +604,23 @@ def book_viewer(vid="book-look", pics=BOOK_PICS, folder="img/books", main="book"
 # The full PDF is NOT in this public repo (it is in project files rah-products/); the site shows watermarked previews.
 XMAS_NAME = "Christmas Digital Handwriting Worksheets for Handwriting improvement"
 XMAS_PRICE = 500
-XMAS_PICS = [  # user (22 Dec): show only pages 1, 6, 40, 50, 100, 199, 200; never the rest
-    "Page 1: the cover",
-    "Page 6: Snowy Day patterns",
-    "Page 40: Number 7",
-    "Page 50: Dot to dot, Santa's house",
-    "Page 100: a spelling page from the middle",
-    "Page 199: a colouring page",
-    "Page 200: the Super Writer certificate",
+XMAS_PAGES = [  # user (22 Dec): show only these pages; never the rest. Files are named by page number (no reuse, so no stale cache).
+    (1, "Page 1: the cover"),
+    (6, "Page 6: Snowy Day patterns"),
+    (40, "Page 40: Number 7"),
+    (50, "Page 50: Dot to dot, Santa's house"),
+    (100, "Page 100: a spelling page from the middle"),
+    (199, "Page 199: a colouring page"),
+    (200, "Page 200: the Super Writer certificate"),
 ]
+XMAS_PICS = [c for _, c in XMAS_PAGES]
+XMAS_FILES = [(f"page-{n:03d}.jpg", f"page-{n:03d}-thumb.jpg") for n, _ in XMAS_PAGES]
 
 
 def xmas_worksheets():
     return f'''
 <div class="wrap split book-split xmas" id="christmas-worksheets">
-  <div class="book-look xmas-look">{book_viewer("xmas-look", XMAS_PICS, "img/worksheets/christmas", "sheet", 909, 1286)}</div>
+  <div class="book-look xmas-look">{book_viewer("xmas-look", XMAS_PICS, "img/worksheets/christmas", "sheet", 909, 1286, XMAS_FILES)}</div>
   <div><p class="xmas-tag">New for Christmas</p> <p class="xmas-tag xmas-age">For ages 2+</p><h2 class="h2">{E(XMAS_NAME)}</h2>
   <p>A 200 pages sheet for Christmas that turns handwriting practice into festive fun: beautiful warm-up patterns, numbers 1 to 20, letters A to Z, Christmas spellings, Santa story writing and lots of colouring pages.</p>
   <ul class="xmas-list"><li>200 pages sheet, printable A4 (digital PDF)</li><li>For ages 2+</li><li>Christmas patterns, numbers, letters, spellings and sentences</li><li>Fun Santa stories to finish, letters to Santa and a wish list</li><li>Colouring pictures, pattern circles and colour by number</li><li>Made by the RAH Handwriting Improvement Program team</li><li>Print at home, as many copies as your family needs</li></ul>
@@ -1006,7 +1010,8 @@ def main():
         im.thumbnail((1400, 1400), Image.LANCZOS)
         im.save(os.path.join(OUT, "img", n + ".jpg"), quality=80, optimize=True, progressive=True)
     shutil.copytree(os.path.join(PHOTOS, "books"), os.path.join(OUT, "img", "books"), dirs_exist_ok=True)
-    shutil.copytree(os.path.join(PHOTOS, "worksheets"), os.path.join(OUT, "img", "worksheets"), dirs_exist_ok=True)
+    shutil.rmtree(os.path.join(OUT, "img", "worksheets"), ignore_errors=True)  # no leftover preview pages
+    shutil.copytree(os.path.join(PHOTOS, "worksheets"), os.path.join(OUT, "img", "worksheets"))
     shutil.copytree(os.path.join(PHOTOS, "gallery"), os.path.join(OUT, "img", "gallery"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "programs"), os.path.join(OUT, "img", "programs"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
