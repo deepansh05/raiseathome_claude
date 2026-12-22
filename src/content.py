@@ -536,14 +536,13 @@ TM_BODY = f"""
 <details><summary>What about phones and games?</summary><p>Agree on screen times together and write them into the day, after the Must jobs. Keep phones out of the room during homework bursts. It's much easier to stick to a rule your child helped to make.</p></details>
 <details><summary>How can Raise at Home help?</summary><p>Regular weekly classes give children a steady routine, and our teachers build focus, listening and step-by-step working into every session, live online or at your home. Book a demo class and we'll suggest the right plan for your child.</p></details>
 </div>
-<p class="pp-credit">Top photo: <a href="https://unsplash.com/photos/boy-adjusting-hands-on-a-yellow-heart-shaped-clock-CEv7stYkFQU" target="_blank" rel="noopener">Anna Zaro on Unsplash</a></p>
 """
 
 ARTICLES.insert(0, {
  "slug": "time-management-for-children",
  "title": "Time management for children: helping your child plan, focus and finish",
  "tag": "Life skills", "ages": "Ages 3 to 16", "mins": 8, "date": "16 December 2026",
- "img": "stock/time-clock-boy.jpg", "fit": True, "theme": "pastel",
+ "img": "gallery/coro-2.jpg", "theme": "pastel",
  "summary": "Why children run out of time, what time sense looks like at each age, and seven simple tools that help your child plan, focus and finish without the nagging.",
  "program": "skills",
  "body": TM_BODY,
