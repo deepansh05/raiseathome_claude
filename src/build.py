@@ -284,7 +284,7 @@ def partner_cta():
 NUMBERS = [(2004, "", "Children taught"), (49150, "", "Classes delivered"), (65, "", "Educators"), (12, "", "Counsellors"), (8, "", "Countries")]
 INDIA_CITIES = ["Bengaluru", "Hyderabad", "Goa (Panaji)", "Navi Mumbai", "Ahmedabad", "Kota", "Chandigarh", "Dehradun", "Kolkata", "Delhi", "Indore", "Bhopal"]  # from the user's map, 13 Dec
 COUNTRIES = ["India", "UAE (Dubai, Abu Dhabi)", "Qatar", "United Kingdom", "Hungary (Budapest)", "USA (California)", "Canada", "Australia"]  # from the user, 13 Dec
-WHERE_MAP = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "where-map.html"), encoding="utf-8").read()
+WHERE_MAP = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "where-map.html"), encoding="utf-8").read().split("<!-- split -->")  # [world, India]
 
 def numbers_strip():
     # a number with a prefix (the age range) stays still; the others count up
@@ -479,9 +479,10 @@ def about():
 </div></section>
 <section class="band band-soft where"><div class="wrap"><h2 class="h2">Where we are</h2>
 <p class="lead-p">Families in 8 countries learn with us live online, and our educators teach at home in cities across India.</p>
-<div class="wm">{WHERE_MAP}</div>
+{WHERE_MAP[0]}
+<div class="wm-row">{WHERE_MAP[1]}
 <div class="wm-lists"><div><h3 class="h3">Countries</h3><ul class="wm-tags">{"".join(f"<li>{c}</li>" for c in COUNTRIES)}</ul></div>
-<div><h3 class="h3">Cities in India</h3><ul class="wm-tags">{"".join(f"<li>{c}</li>" for c in INDIA_CITIES)}</ul></div></div>
+<div><h3 class="h3">Cities in India</h3><ul class="wm-tags">{"".join(f"<li>{c}</li>" for c in INDIA_CITIES)}</ul></div></div></div>
 </div></section>
 <section class="band founder"><div class="wrap founder-in">
   <video class="fvid" controls preload="none" playsinline poster="media/founder-intro-poster.jpg?v=2" width="480" height="854"><source src="media/founder-intro.mp4?v=2" type="video/mp4">Your browser can't play this video.</video>
@@ -1069,6 +1070,8 @@ def main():
     shutil.copytree(os.path.join(PHOTOS, "books"), os.path.join(OUT, "img", "books"), dirs_exist_ok=True)
     shutil.rmtree(os.path.join(OUT, "img", "worksheets"), ignore_errors=True)  # no leftover preview pages
     shutil.copytree(os.path.join(PHOTOS, "worksheets"), os.path.join(OUT, "img", "worksheets"))
+    shutil.copytree(os.path.join(PHOTOS, "map"), os.path.join(OUT, "img", "map"))
+    shutil.copytree(os.path.join(HERE, "fonts"), os.path.join(OUT, "fonts"))
     shutil.copytree(os.path.join(PHOTOS, "gallery"), os.path.join(OUT, "img", "gallery"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "programs"), os.path.join(OUT, "img", "programs"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "partners"), os.path.join(OUT, "img", "partners"), dirs_exist_ok=True)
