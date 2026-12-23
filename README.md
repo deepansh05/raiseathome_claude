@@ -19,6 +19,8 @@ Static website for Raise at Home (raiseathome.com): live online and at-home lear
 
 To update the brochure, replace `media/brochure/RAH-brochure-all-ages.pdf`, run `python3 -I src/make_brochure.py` (needs pdftoppm), then rebuild.
 
+To change the watercolour maps under "Where we are", edit the pins in `src/tools/make_map.js`, run it and then `python3 src/tools/map_webp.py` (steps are at the top of the file), then rebuild.
+
 To add a Parent Corner article, add an entry at the top of `ARTICLES` in `src/content.py` and rebuild.
 
 ## Payments and forms
