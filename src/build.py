@@ -833,7 +833,12 @@ def demo():
 <aside class="contact"><h3>Prefer to talk first?</h3><p><a href="{E(wa('Hi RAH, I have a question about the demo class.'))}" target="_blank" rel="noopener">WhatsApp {PHONE}</a></p><p><a href="tel:+917983755846">Call {PHONE}</a></p><p>Families worldwide, online and at home</p><p class="small">A paid demo means every slot goes to a family that is ready to start. The fee covers a full 1-hour session and assessment.</p></aside>
 </div></section>'''
 
-BROCHURE_PDF = "media/brochure/RAH-brochure-all-ages.pdf"
+def with_ver(path):
+    """Link to a repo file with a version made from its contents, so a replaced file is never served from an old cache."""
+    with open(os.path.join(ROOT, path), "rb") as fh:
+        return f"{path}?v={hashlib.sha1(fh.read()).hexdigest()[:8]}"
+
+BROCHURE_PDF = with_ver("media/brochure/RAH-brochure-all-ages.pdf")
 FI_DL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>'
 
 LAZY = ' loading="lazy"'
@@ -842,13 +847,13 @@ def brochure():
     spreads = sorted(f for f in os.listdir(os.path.join(ROOT, "media", "brochure", "pages")) if f.startswith("spread-"))
     n = len(spreads)
     pics = "".join(
-        f'<figure class="br-spread"><img src="media/brochure/pages/{f}?v={VER}" alt="Raise at Home brochure, spread {i} of {n}" width="1800" height="1273"{LAZY if i > 1 else ""}>'
+        f'<figure class="br-spread"><img src="{with_ver(f"media/brochure/pages/{f}")}" alt="Raise at Home brochure, spread {i} of {n}" width="1800" height="1273"{LAZY if i > 1 else ""}>'
         f'<figcaption>{i} / {n}</figcaption></figure>' for i, f in enumerate(spreads, 1))
     return f'''
 <section class="pagehead"><div class="wrap"><h1>Our Brochure</h1><p class="lead">Raise at Home for children of all ages: our philosophy, programs, books, events and how to start.</p>
-  <div class="br-actions"><a class="btn btn-sun" href="{BROCHURE_PDF}?v={VER}" download="Raise-at-Home-brochure.pdf">{FI_DL}<span>Download PDF</span></a><a class="btn btn-ghost" href="{BROCHURE_PDF}?v={VER}" target="_blank" rel="noopener">Open full PDF</a></div></div></section>
+  <div class="br-actions"><a class="btn btn-sun" href="{BROCHURE_PDF}" download="Raise-at-Home-brochure.pdf">{FI_DL}<span>Download PDF</span></a><a class="btn btn-ghost" href="{BROCHURE_PDF}" target="_blank" rel="noopener">Open full PDF</a></div></div></section>
 <section class="band"><div class="wrap br-pages">{pics}</div></section>
-<section class="band br-end"><div class="wrap"><a class="btn btn-sun" href="{BROCHURE_PDF}?v={VER}" download="Raise-at-Home-brochure.pdf">{FI_DL}<span>Download the brochure (PDF)</span></a></div></section>
+<section class="band br-end"><div class="wrap"><a class="btn btn-sun" href="{BROCHURE_PDF}" download="Raise-at-Home-brochure.pdf">{FI_DL}<span>Download the brochure (PDF)</span></a></div></section>
 '''
 
 def careers():
