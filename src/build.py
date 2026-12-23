@@ -127,7 +127,7 @@ def page(fname, title, desc, body, extra_js="", robots=""):
 {body}
 </main>
 <footer class="foot"><div class="wrap foot-in">
-  <div class="foot-brand"><img src="img/logo-white.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Magic of skills</p><p class="foot-blurb">Live online classes for families worldwide, and at-home classes where our teachers are based.</p>{IG_BTN}</div>
+  <div class="foot-brand"><img src="img/logo.png" alt="Raise at Home logo" width="72" height="72"><p class="tag">Magic of skills</p><p class="foot-blurb">Live online classes for families worldwide, and at-home classes where our teachers are based.</p>{IG_BTN}</div>
   <nav aria-label="Quick links"><h4>Quick links</h4><ul class="foot-list"><li><a href="programs.html">Our programs</a></li><li><a href="about.html">Our philosophy</a></li><li><a href="brochure.html">Our brochure</a></li><li><a href="parent-corner.html">Parent Corner</a></li><li><a href="resources.html">Free resources</a></li><li><a href="careers.html">Careers</a></li></ul></nav>
   <div><h4>Talk to us</h4><ul class="foot-list foot-contact"><li><a href="{E(wa('Hi RAH, I would like to know more about your classes.'))}" target="_blank" rel="noopener">{FI_WA}<span>Chat on WhatsApp</span></a></li><li><a href="tel:+917983755846">{FI_PHONE}<span>{PHONE}</span></a></li><li><a href="mailto:help@raiseathome.com">{FI_MAIL}<span>help@raiseathome.com</span></a></li><li><a class="foot-addr" href="https://www.google.com/maps/search/?api=1&amp;query=Whitefield%2C+Bangalore%2C+Karnataka" target="_blank" rel="noopener">{FI_PIN}<span><b>Head office</b>Whitefield, Bangalore (Karnataka)</span></a></li></ul></div>
   <nav aria-label="Policies"><h4>Policies</h4><ul class="foot-list"><li><a href="terms.html">Terms and Conditions</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="refunds.html">Refunds</a></li></ul></nav>
@@ -1052,12 +1052,6 @@ def main():
     # brochure PDF + its spread pictures (made by src/make_brochure.py)
     shutil.copytree(os.path.join(ROOT, "media", "brochure"), os.path.join(OUT, "media", "brochure"))
     Image.open(LOGO_SRC).convert("RGB").resize((192, 192), Image.LANCZOS).save(os.path.join(OUT, "img", "logo.png"), optimize=True)
-    # white-on-transparent logo for the dark footer: the green square drops out, the artwork turns white
-    lg = Image.open(LOGO_SRC).convert("RGB").resize((192, 192), Image.LANCZOS)
-    bg = lg.getpixel((4, 4)); bl = sum(bg) / 3
-    alpha = lg.convert("L").point(lambda v: 0 if v < bl + 28 else max(0, min(255, int((v - bl - 28) * 255 / max(1, 200 - bl) ))))
-    white = Image.new("RGBA", lg.size, (255, 255, 255, 0)); white.putalpha(alpha)
-    white.save(os.path.join(OUT, "img", "logo-white.png"), optimize=True)
     crops = {"storytelling-session": (0, 0, 968, 630), "creative-writing-books": None, "books-stall": None}
     for n, box in crops.items():
         im = Image.open(os.path.join(PHOTOS, n + ".png")).convert("RGB")
@@ -1071,6 +1065,7 @@ def main():
     shutil.rmtree(os.path.join(OUT, "img", "worksheets"), ignore_errors=True)  # no leftover preview pages
     shutil.copytree(os.path.join(PHOTOS, "worksheets"), os.path.join(OUT, "img", "worksheets"))
     shutil.copytree(os.path.join(PHOTOS, "map"), os.path.join(OUT, "img", "map"))
+    shutil.copytree(os.path.join(PHOTOS, "footer"), os.path.join(OUT, "img", "footer"))
     shutil.copytree(os.path.join(HERE, "fonts"), os.path.join(OUT, "fonts"))
     shutil.copytree(os.path.join(PHOTOS, "gallery"), os.path.join(OUT, "img", "gallery"), dirs_exist_ok=True)
     shutil.copytree(os.path.join(PHOTOS, "programs"), os.path.join(OUT, "img", "programs"), dirs_exist_ok=True)
