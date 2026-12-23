@@ -21,6 +21,8 @@ To update the brochure, replace `media/brochure/RAH-brochure-all-ages.pdf`, run 
 
 To change the watercolour maps under "Where we are", edit the pins in `src/tools/make_map.js`, run it and then `python3 src/tools/map_webp.py` (steps are at the top of the file), then rebuild.
 
+To change the painted garden behind the footer, edit `src/tools/footer-painting/garden.js` and follow the steps at the top of `paint.js` in that folder, then rebuild.
+
 To add a Parent Corner article, add an entry at the top of `ARTICLES` in `src/content.py` and rebuild.
 
 ## Payments and forms
