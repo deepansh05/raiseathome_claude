@@ -2,11 +2,12 @@
 //   photos/map/world.png, photos/map/india.png  (artwork, no words)   and   src/where-map.html (heart pins + labels on top)
 // Run: mkdir -p /tmp/geo && cd /tmp/geo && npm i world-atlas@2 topojson-client@3 playwright
 //      NODE_PATH=/tmp/geo/node_modules node src/tools/make_map.js && python3 src/tools/map_webp.py
-// Map data: Natural Earth via world-atlas (public domain / ISC). To add a place, edit WORLD_PINS or INDIA_PINS below.
+// Map data: Natural Earth (public domain). Coastlines via world-atlas; india-official.json is Natural Earth's India edition
+// (ne_10m_admin_0_countries_ind), which draws the country's outline as official Indian maps do, with all of Jammu & Kashmir and Ladakh. To add a place, edit WORLD_PINS or INDIA_PINS below.
 const fs = require('fs'), path = require('path');
 const topo = require('topojson-client');
 const { chromium } = require('playwright');
-const land = require('world-atlas/land-50m.json'), countries = require('world-atlas/countries-50m.json');
+const land = require('world-atlas/land-50m.json'), indiaView = require('./india-official.json');
 const ROOT = path.join(__dirname, '..', '..'), ART = path.join(ROOT, 'photos', 'map');
 
 // [lat, lon, label, label side: r l t b, heart nudge x, y in % of map width]
@@ -117,9 +118,9 @@ function world() {
 function india() {
   const W = 1300, lo0 = 63.5, lo1 = 99.5, la0 = 5, la1 = 38.2, k = W / (lo1 - lo0), H = Math.round((la1 - la0) * k * 1.06);
   const proj = (lo, la) => [(lo - lo0) * k, (la1 - la) * k * 1.06];
-  const fc = topo.feature(countries, countries.objects.countries), near = ['586', '524', '050', '064', '144', '104', '156', '004', '364', '762', '860', '417', '398', '764', '360', '795'];
+  const fc = indiaView, near = ['586', '524', '050', '064', '144', '104', '156', '004', '364', '762', '860', '417', '398', '764', '360', '795'];
   const d = f => polysOf({ geometry: f.geometry }).map(p => p.map(g => ringPath(g, proj, -999)).join('')).join('');
-  const home = d(fc.features.find(f => f.id === '356')), others = fc.features.filter(f => near.includes(f.id) || f.properties.name === 'Siachen Glacier').map(d).join('');
+  const home = d(fc.features.find(f => f.id === '356')), others = fc.features.filter(f => near.includes(f.id)).map(d).join('');
   const landSvg = `<path d="${others}${home}" fill="none" stroke="#2f69ad" stroke-width="18" opacity=".5" filter="url(#soft)"/>
 <g filter="url(#wobble)"><path d="${others}" fill="#f8ead2" stroke="#b9a98c" stroke-width="1.6"/><g clip-path="url(#c-in)"><rect width="${W}" height="${H}" fill="${PAPER}"/><g filter="url(#paint)">${PATTERN.india([0, 0, W, H])}</g></g>${outline(home, 1.5)}</g>`;
   return { W, H, proj, svg: sheet(W, H, landSvg, `<clipPath id="c-in"><path d="${home}"/></clipPath>`) };
